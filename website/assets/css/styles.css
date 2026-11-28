@@ -427,3 +427,27 @@ header.site{box-shadow:0 5px 26px rgba(29,76,120,.09),inset 0 -1px 0 rgba(255,25
 #calculators #calc-xirr .result.show .err{color:#a21e2c;font-weight:700}
 @media(max-width:760px){#calculators #calc-xirr.xirr-feature{margin:20px 0;padding:18px;border-radius:16px}#calculators #calc-xirr textarea{min-height:155px}}
 @media(prefers-reduced-motion:reduce){.btn:hover{filter:none}}
+
+
+/* Separate, dismissible third-party advertisement area — staging */
+.corb-ad-panel{margin:28px auto 34px;max-width:1120px;padding:0 18px}
+.corb-ad-panel-inner{position:relative;padding:clamp(18px,3vw,28px);border:1px solid #a9bfd5;border-top:4px solid #1769aa;border-radius:18px;background:linear-gradient(145deg,#f8fbff,#eaf2fa);box-shadow:0 12px 34px rgba(22,66,108,.10)}
+.corb-ad-panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding-right:2px;margin-bottom:18px}
+.corb-ad-panel-heading h2{margin:5px 0 4px;color:#173858;font-size:1.35rem}
+.corb-ad-panel-heading p{margin:0;max-width:760px;color:#586d83;font-size:.9rem}
+.corb-ad-label{display:inline-block;padding:4px 9px;border:1px solid #9eb8d2;border-radius:5px;background:#fff;color:#145b99;font-size:.68rem;font-weight:850;letter-spacing:.12em}
+.corb-ad-close{flex:0 0 42px;width:42px;height:42px;border:1px solid #9eb4ca;border-radius:50%;background:#fff;color:#234b70;font-size:1.8rem;line-height:1;cursor:pointer;box-shadow:0 3px 10px rgba(24,66,105,.10)}
+.corb-ad-close:hover{background:#e7f1fa;border-color:#1769aa}
+.corb-ad-close:focus-visible{outline:3px solid rgba(23,105,170,.35);outline-offset:3px}
+.corb-ad-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.corb-ad-grid>.grid{display:block;margin:0;min-width:0}
+.corb-ad-grid>.grid>.card{height:100%;margin:0}
+.corb-ad-grid .third-party-advertisements{grid-column:1/-1;padding:18px;border:1px solid #d5e1ed;border-radius:14px;background:rgba(255,255,255,.72)}
+.corb-ad-grid .third-party-advertisements>h3{margin:0 0 8px;color:#174d7c}
+.corb-ad-grid .third-party-advertisements>.sub{margin-bottom:14px}
+.corb-ad-grid .third-party-advertisements>.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.corb-ad-grid .third-party-advertisements .card{padding:16px}
+.corb-ad-grid .third-party-advertisements .card h3{font-size:1rem}
+.corb-ad-grid .third-party-advertisements .card p{font-size:.88rem}
+.corb-ad-grid .third-party-advertisements>.small{margin:14px 0 0;color:#52677d}
+@media(max-width:760px){.corb-ad-panel{padding:0 12px;margin:22px auto}.corb-ad-panel-inner{padding:16px}.corb-ad-panel-heading{gap:10px}.corb-ad-panel-heading h2{font-size:1.15rem}.corb-ad-grid{grid-template-columns:1fr}.corb-ad-grid .third-party-advertisements>.grid{grid-template-columns:1fr}.corb-ad-grid .third-party-advertisements{padding:13px}}
