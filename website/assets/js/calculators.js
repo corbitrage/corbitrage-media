@@ -218,7 +218,7 @@
         out.appendChild(gain);
         addBarChart(out, result.invested, result.gain);
       }
-      var timingNote = (type === "sip" || type === "goal") ? " SIP instalments are assumed to be invested at the beginning of each month." : "";
+      var timingNote = (type === "sip" || type === "goal") ? " SIP instalments are assumed to be invested at the beginning of each month. The annual return is treated as an effective annual rate and converted to an equivalent monthly rate; some calculators divide the annual rate by 12 and therefore show a slightly higher illustration." : "";
       out.appendChild(node("p", "small calc-disclaimer", DISCLAIMER + timingNote));
     }
 
