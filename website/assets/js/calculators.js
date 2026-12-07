@@ -55,7 +55,8 @@
         d = Date.UTC(+m[3], +m[2] - 1, +m[1]);
       }
       var dt = new Date(d);
-      if (isNaN(d) || dt.getUTCFullYear() < 1990 || dt.getUTCFullYear() > 2100) return { error: "Line " + (i + 1) + " has an invalid date." };
+      var parts = m[1].length === 4 ? [+m[1], +m[2], +m[3]] : [+m[3], +m[2], +m[1]];
+      if (isNaN(d) || dt.getUTCFullYear() !== parts[0] || dt.getUTCMonth() + 1 !== parts[1] || dt.getUTCDate() !== parts[2] || dt.getUTCFullYear() < 1990 || dt.getUTCFullYear() > 2100) return { error: "Line " + (i + 1) + " has an invalid date." };
       a = parseFloat(m[4].replace(/,/g, ""));
       if (!isFinite(a) || a === 0) return { error: "Line " + (i + 1) + " has an invalid amount." };
       flows.push({ t: d, a: a });
@@ -217,7 +218,7 @@
         out.appendChild(gain);
         addBarChart(out, result.invested, result.gain);
       }
-      var timingNote = (type === "sip" || type === "goal") ? " SIP instalments are assumed to be invested at the beginning of each month." : "";
+      var timingNote = (type === "sip" || type === "goal") ? " SIP instalments are assumed to be invested at the beginning of each month. The annual return is treated as an effective annual rate and converted to an equivalent monthly rate; some calculators divide the annual rate by 12 and therefore show a slightly higher illustration." : "";
       out.appendChild(node("p", "small calc-disclaimer", DISCLAIMER + timingNote));
     }
 
