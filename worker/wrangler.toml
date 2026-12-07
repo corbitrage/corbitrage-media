@@ -11,4 +11,4 @@ compatibility_date = "2026-01-01"
 ALLOWED_ORIGINS = "https://corbitrage.com,https://www.corbitrage.com,https://staging.corbitrage-media.pages.dev"
 
 # Enable non-production preview builds in Cloudflare Workers Builds.
-[previews]
+previews = {}
