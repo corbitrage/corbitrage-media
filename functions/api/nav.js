@@ -36,7 +36,10 @@ function normalize(value) {
 }
 function searchTerms(query) {
   const normalized = normalize(query);
-  return (LEGACY_ALIASES[normalized] || normalized).split(" ").filter(Boolean);
+  const mapped = LEGACY_ALIASES[normalized] || normalized;
+  // Replace legacy terms wherever they appear, so word order does not matter.
+  return mapped.replace(/\bblue\s*chip\b|\bbluechip\b|\btop\s*100\b|\btop100\b/g, "large cap")
+    .split(" ").filter(Boolean);
 }
 export async function onRequest({ request }) {
   if (request.method !== "GET") return json({ error: "Method not allowed" }, 405);
