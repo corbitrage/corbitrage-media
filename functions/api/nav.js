@@ -32,7 +32,7 @@ const LEGACY_ALIASES = {
   "top 100": "large cap"
 };
 function normalize(value) {
-  return String(value || "").toLocaleLowerCase("en-IN").replace(/[^\\p{L}\\p{N}]+/gu, " ").trim().replace(/\\s+/g, " ");
+  return String(value || "").toLocaleLowerCase("en-IN").replace(/[^\p{L}\p{N}]+/gu, " ").trim().replace(/\s+/g, " ");
 }
 function searchTerms(query) {
   const normalized = normalize(query);
@@ -41,7 +41,7 @@ function searchTerms(query) {
 export async function onRequest({ request }) {
   if (request.method !== "GET") return json({ error: "Method not allowed" }, 405);
   const url = new URL(request.url);
-  const query = (url.searchParams.get("q") || "").trim().replace(/\\s+/g, " ");
+  const query = (url.searchParams.get("q") || "").trim().replace(/\s+/g, " ");
   if (query.length < 3) return json({ error: "Enter at least 3 characters to search." }, 400);
   if (query.length > 100) return json({ error: "Search is too long." }, 400);
   const page = Math.max(1, Math.min(10000, Number.parseInt(url.searchParams.get("page") || "1", 10) || 1));
