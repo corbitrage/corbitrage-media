@@ -342,3 +342,29 @@ input[aria-invalid="true"],select[aria-invalid="true"]{border-color:#b42318;box-
 @media(max-width:1040px){
   nav.main a{display:inline-flex;align-items:center;min-height:44px;padding:7px 5px}
 }
+
+/* Third-party advertisements block */
+.corb-ad-panel{margin:28px auto 34px;max-width:1120px;padding:0 18px}
+.corb-ad-panel-inner{position:relative;padding:clamp(18px,3vw,28px);border:1px solid #c9d8d4;border-top:4px solid #0f6b6e;border-radius:18px;background:linear-gradient(145deg,#fbfaf5,#eef5f2);box-shadow:0 12px 34px rgba(22,66,108,.10)}
+.corb-ad-panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding-right:2px;margin-bottom:18px}
+.corb-ad-panel-heading h2{margin:5px 0 4px;color:#0f4d50;font-size:1.35rem}
+.corb-ad-panel-heading p{margin:0;max-width:760px;color:#5a6c70;font-size:.9rem}
+.corb-ad-label{display:inline-block;padding:4px 9px;border:1px solid #9fc3c0;border-radius:5px;background:#fff;color:#0f6b6e;font-size:.68rem;font-weight:850;letter-spacing:.12em}
+.corb-ad-close{flex:0 0 42px;width:42px;height:42px;border:1px solid #9fc3c0;border-radius:50%;background:#fff;color:#0f4d50;font-size:1.8rem;line-height:1;cursor:pointer;box-shadow:0 3px 10px rgba(24,66,105,.10)}
+.corb-ad-close:hover{background:#e3f0ed;border-color:#0f6b6e}
+.corb-ad-close:focus-visible{outline:3px solid rgba(23,105,170,.35);outline-offset:3px}
+.corb-ad-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.corb-ad-grid>.grid{display:block;margin:0;min-width:0}
+.corb-ad-grid>.grid>.card{height:100%;margin:0}
+.corb-ad-grid .third-party-advertisements{grid-column:1/-1;padding:18px;border:1px solid #d9e6e2;border-radius:14px;background:rgba(255,255,255,.72)}
+.corb-ad-grid .third-party-advertisements>h3{margin:0 0 8px;color:#0f4d50}
+.corb-ad-grid .third-party-advertisements>.sub{margin-bottom:14px}
+.corb-ad-grid .third-party-advertisements>.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.corb-ad-grid .third-party-advertisements .card{padding:16px}
+.corb-ad-grid .third-party-advertisements .card h3{font-size:1rem}
+.corb-ad-grid .third-party-advertisements .card p{font-size:.88rem}
+.corb-ad-grid .third-party-advertisements>.small{margin:14px 0 0;color:#5a6c70}
+@media(max-width:760px){.corb-ad-panel{padding:0 12px;margin:22px auto}.corb-ad-panel-inner{padding:16px}.corb-ad-panel-heading{gap:10px}.corb-ad-panel-heading h2{font-size:1.15rem}.corb-ad-grid{grid-template-columns:1fr}.corb-ad-grid .third-party-advertisements>.grid{grid-template-columns:1fr}.corb-ad-grid .third-party-advertisements{padding:13px}}
+.corb-ad-panel .distributor-area{margin-top:0}
+.corb-ad-panel .distributor-area>summary{font-weight:600}
+.corb-ad-panel .corb-ad-panel-inner{box-shadow:none;border:0;border-top:1px solid #e1e8e5;border-radius:0;background:transparent;padding-top:16px}
