@@ -342,3 +342,78 @@ input[aria-invalid="true"],select[aria-invalid="true"]{border-color:#b42318;box-
 @media(max-width:1040px){
   nav.main a{display:inline-flex;align-items:center;min-height:44px;padding:7px 5px}
 }
+
+/* Third-party advertisements block */
+.corb-ad-panel{margin:28px auto 34px;max-width:1120px;padding:0 18px}
+.corb-ad-panel-inner{position:relative;padding:clamp(18px,3vw,28px);border:1px solid #c9d8d4;border-top:4px solid #0f6b6e;border-radius:18px;background:linear-gradient(145deg,#fbfaf5,#eef5f2);box-shadow:0 12px 34px rgba(22,66,108,.10)}
+.corb-ad-panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding-right:2px;margin-bottom:18px}
+.corb-ad-panel-heading h2{margin:5px 0 4px;color:#0f4d50;font-size:1.35rem}
+.corb-ad-panel-heading p{margin:0;max-width:760px;color:#5a6c70;font-size:.9rem}
+.corb-ad-label{display:inline-block;padding:4px 9px;border:1px solid #9fc3c0;border-radius:5px;background:#fff;color:#0f6b6e;font-size:.68rem;font-weight:850;letter-spacing:.12em}
+.corb-ad-close{flex:0 0 42px;width:42px;height:42px;border:1px solid #9fc3c0;border-radius:50%;background:#fff;color:#0f4d50;font-size:1.8rem;line-height:1;cursor:pointer;box-shadow:0 3px 10px rgba(24,66,105,.10)}
+.corb-ad-close:hover{background:#e3f0ed;border-color:#0f6b6e}
+.corb-ad-close:focus-visible{outline:3px solid rgba(23,105,170,.35);outline-offset:3px}
+.corb-ad-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.corb-ad-grid>.grid{display:block;margin:0;min-width:0}
+.corb-ad-grid>.grid>.card{height:100%;margin:0}
+.corb-ad-grid .third-party-advertisements{grid-column:1/-1;padding:18px;border:1px solid #d9e6e2;border-radius:14px;background:rgba(255,255,255,.72)}
+.corb-ad-grid .third-party-advertisements>h3{margin:0 0 8px;color:#0f4d50}
+.corb-ad-grid .third-party-advertisements>.sub{margin-bottom:14px}
+.corb-ad-grid .third-party-advertisements>.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.corb-ad-grid .third-party-advertisements .card{padding:16px}
+.corb-ad-grid .third-party-advertisements .card h3{font-size:1rem}
+.corb-ad-grid .third-party-advertisements .card p{font-size:.88rem}
+.corb-ad-grid .third-party-advertisements>.small{margin:14px 0 0;color:#5a6c70}
+@media(max-width:760px){.corb-ad-panel{padding:0 12px;margin:22px auto}.corb-ad-panel-inner{padding:16px}.corb-ad-panel-heading{gap:10px}.corb-ad-panel-heading h2{font-size:1.15rem}.corb-ad-grid{grid-template-columns:1fr}.corb-ad-grid .third-party-advertisements>.grid{grid-template-columns:1fr}.corb-ad-grid .third-party-advertisements{padding:13px}}
+.corb-ad-panel .distributor-area{margin-top:0}
+.corb-ad-panel .distributor-area>summary{font-weight:600}
+.corb-ad-panel .corb-ad-panel-inner{box-shadow:none;border:0;border-top:1px solid #e1e8e5;border-radius:0;background:transparent;padding-top:16px}
+
+/* Advertisement side tab (middle right) and slide-in panel; enhanced by /assets/js/ads.js. Without JS it stays a collapsed block at the page end. */
+.ad-tab{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:40;writing-mode:vertical-rl;text-orientation:mixed;padding:16px 9px;border:1px solid rgba(255,255,255,.5);border-right:0;border-radius:12px 0 0 12px;background:linear-gradient(180deg,#14868b,#0b5a5e);color:#fff;font:700 .74rem/1 inherit;letter-spacing:.16em;cursor:pointer;box-shadow:-6px 8px 22px rgba(20,50,52,.22);min-height:120px}
+.ad-tab:hover{filter:brightness(1.08)}
+.ad-tab:focus-visible{outline:3px solid rgba(15,107,110,.5);outline-offset:2px}
+.ad-tab[hidden]{display:none}
+.corb-ad-panel.ad-side{position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:41;width:min(380px,calc(100vw - 24px));max-height:80vh;margin:0;padding:0;overflow:auto;border:1px solid #c9d8d4;border-top:4px solid #0f6b6e;border-radius:14px;background:#fffdf8;box-shadow:0 18px 44px rgba(20,50,52,.26)}
+.corb-ad-panel.ad-side[hidden]{display:none}
+.corb-ad-panel.ad-side .wrap{padding:0;position:relative}
+.corb-ad-panel.ad-side .distributor-area{margin:0;border:0;background:transparent;border-radius:0}
+.corb-ad-panel.ad-side .distributor-area>summary{pointer-events:none;padding:14px 56px 10px 14px;min-height:52px;font-size:.92rem}
+.corb-ad-panel.ad-side .distributor-area>summary:after{content:none}
+.corb-ad-panel.ad-side .corb-ad-close{position:absolute;top:8px;right:8px;z-index:2;flex:none;width:38px;height:38px;font-size:1.5rem;padding:0}
+.corb-ad-panel.ad-side .corb-ad-panel-heading{display:none}
+.corb-ad-panel.ad-side .corb-ad-panel-inner{padding:6px 14px 14px}
+.corb-ad-panel.ad-side .corb-ad-grid{grid-template-columns:1fr}
+.corb-ad-panel.ad-side .third-party-advertisements>.grid{grid-template-columns:1fr}
+@media(max-width:760px){.ad-tab{padding:14px 7px;min-height:104px;font-size:.7rem}.corb-ad-panel.ad-side{right:8px;width:min(340px,calc(100vw - 16px));max-height:78vh}}
+@media(prefers-reduced-motion:no-preference){.corb-ad-panel.ad-side:not([hidden]){animation:ad-slide .28s ease-out}@keyframes ad-slide{from{opacity:0;transform:translate(24px,-50%)}to{opacity:1;transform:translate(0,-50%)}}}
+
+/* Space motion (see /assets/js/space.js) */
+.space-bg{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
+main,footer.site{position:relative;z-index:1}
+.hero-visual{isolation:isolate}
+.space-orbit{position:absolute;right:30px;top:30px;width:0;height:0;z-index:-1;pointer-events:none}
+.so-ring{position:absolute;border-radius:50%;border:1px dashed rgba(15,107,110,.24)}
+.so-ring:after{content:"";position:absolute;border-radius:50%;top:50%;left:0;transform:translate(-50%,-50%)}
+.so-1{width:92px;height:92px;margin:-46px 0 0 -46px}
+.so-1:after{width:7px;height:7px;background:#c8871a;box-shadow:0 0 10px rgba(200,135,26,.55)}
+.so-2{width:168px;height:168px;margin:-84px 0 0 -84px;border-color:rgba(200,135,26,.26)}
+.so-2:after{width:9px;height:9px;background:#0f6b6e;box-shadow:0 0 12px rgba(15,107,110,.5)}
+.so-3{width:256px;height:256px;margin:-128px 0 0 -128px}
+.so-3:after{width:6px;height:6px;background:#c8871a;box-shadow:0 0 8px rgba(200,135,26,.5)}
+@media(prefers-reduced-motion:no-preference){
+.so-1{animation:so-spin 16s linear infinite}
+.so-2{animation:so-spin 30s linear infinite reverse}
+.so-3{animation:so-spin 52s linear infinite}
+@keyframes so-spin{to{transform:rotate(360deg)}}
+}
+@media(max-width:560px){.so-3{display:none}}
+
+/* Desktop header: keep logo, 10 links and the WhatsApp button on one row */
+@media(min-width:1180px){
+header.site .wrap{max-width:1280px;flex-wrap:nowrap;gap:14px}
+.brand-lockup img{width:150px;height:64px;max-height:64px}
+nav.main{flex-wrap:nowrap;gap:clamp(6px,.9vw,14px);font-size:.84rem;justify-content:flex-end}
+nav.main a{padding:7px 3px}
+nav.main a.btn{padding:9px 16px}
+}
