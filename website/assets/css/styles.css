@@ -387,3 +387,33 @@ input[aria-invalid="true"],select[aria-invalid="true"]{border-color:#b42318;box-
 .corb-ad-panel.ad-side .third-party-advertisements>.grid{grid-template-columns:1fr}
 @media(max-width:760px){.ad-tab{padding:14px 7px;min-height:104px;font-size:.7rem}.corb-ad-panel.ad-side{right:8px;width:min(340px,calc(100vw - 16px));max-height:78vh}}
 @media(prefers-reduced-motion:no-preference){.corb-ad-panel.ad-side:not([hidden]){animation:ad-slide .28s ease-out}@keyframes ad-slide{from{opacity:0;transform:translate(24px,-50%)}to{opacity:1;transform:translate(0,-50%)}}}
+
+/* Space motion (see /assets/js/space.js) */
+.space-bg{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
+main,footer.site{position:relative;z-index:1}
+.hero-visual{isolation:isolate}
+.space-orbit{position:absolute;right:30px;top:30px;width:0;height:0;z-index:-1;pointer-events:none}
+.so-ring{position:absolute;border-radius:50%;border:1px dashed rgba(15,107,110,.24)}
+.so-ring:after{content:"";position:absolute;border-radius:50%;top:50%;left:0;transform:translate(-50%,-50%)}
+.so-1{width:92px;height:92px;margin:-46px 0 0 -46px}
+.so-1:after{width:7px;height:7px;background:#c8871a;box-shadow:0 0 10px rgba(200,135,26,.55)}
+.so-2{width:168px;height:168px;margin:-84px 0 0 -84px;border-color:rgba(200,135,26,.26)}
+.so-2:after{width:9px;height:9px;background:#0f6b6e;box-shadow:0 0 12px rgba(15,107,110,.5)}
+.so-3{width:256px;height:256px;margin:-128px 0 0 -128px}
+.so-3:after{width:6px;height:6px;background:#c8871a;box-shadow:0 0 8px rgba(200,135,26,.5)}
+@media(prefers-reduced-motion:no-preference){
+.so-1{animation:so-spin 16s linear infinite}
+.so-2{animation:so-spin 30s linear infinite reverse}
+.so-3{animation:so-spin 52s linear infinite}
+@keyframes so-spin{to{transform:rotate(360deg)}}
+}
+@media(max-width:560px){.so-3{display:none}}
+
+/* Desktop header: keep logo, 10 links and the WhatsApp button on one row */
+@media(min-width:1180px){
+header.site .wrap{max-width:1280px;flex-wrap:nowrap;gap:14px}
+.brand-lockup img{width:150px;height:64px;max-height:64px}
+nav.main{flex-wrap:nowrap;gap:clamp(6px,.9vw,14px);font-size:.84rem;justify-content:flex-end}
+nav.main a{padding:7px 3px}
+nav.main a.btn{padding:9px 16px}
+}
