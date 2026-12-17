@@ -1,33 +1,21 @@
-# Corbitrage captions for the v2 plan (DRAFT, NOT SCHEDULED)
+# Corbitrage captions v3 (DRAFT, NOT SCHEDULED)
+Every caption: FIRST LINE + body + CONFLICT LINE + FOOTER. Telugu reels: native Telugu script and proofread still needed.
+FIRST LINE: Corbitrage Private Limited, AMFI-registered Mutual Fund Distributor, ARN-336411.
+CONFLICT LINE [founder to confirm it matches your arrangement]: Corbitrage may receive commission from fund houses on investments made through us. This can create a conflict of interest. Ask us for details.
+FOOTER: Mutual fund investments are subject to market risks. Read all scheme related documents carefully. Cartoon mascots, AI-generated (reels only). Our guide: link in bio.
+(Instagram captions do not make links clickable: use "link in bio" and add UTM links per platform.)
 
-Every caption starts with the first line below and ends with the footer. Telugu reels: write the Telugu script with a native writer and proofread before posting; only English drafts are given here.
+1. Wed 23 Dec, Reel, Ep 2: Chinnu asks how much to invest. Sippu says to write the goal first, then work back to a monthly amount. What is your first goal? CTA: see how to get started (link in bio).
+2. Fri 25 Dec, Carousel, KYC: Check your KYC status first. You may be asked for details such as PAN, Aadhaar-based verification, a bank account in your name and a photo. Requirements depend on the process. Never share OTP, password or UPI PIN, and do not send documents over chat. CTA: check your KYC status, then see the next step.
+3. Sun 27 Dec, Reel (Telugu): What is a CAN? MFU describes it as a common folio for all participating fund houses, a single reference for your mutual fund investments. One CAN fits one combination of holders and tax status. CTA: understand CAN and the onboarding steps. (Do NOT say it is free: MFU's investor FAQ does not state fees. Confirm with MFU first.)
+4. Wed 30 Dec, Carousel, SIP vs lumpsum: A SIP invests a chosen amount at a chosen interval, often monthly. A lumpsum invests once. Neither promises a result. CTA: understand both before deciding.
+5. Fri 1 Jan, Reel (Telugu), choosing your distributor: you choose who your distributor is. Where the MFU app asks for a distributor code, you may enter ARN-336411 only if you have chosen Corbitrage. We never need your PIN or OTP. CTA: see how to select your distributor.
+6. Sun 3 Jan, Reel, Ep 3: Chinnu missed one instalment. Sippu explains what to check first: bank balance on the SIP date and mandate status. Check your own fund documents for terms.
+7. Wed 6 Jan, Carousel, 3 goals: write three goals with a target date and an estimated cost in today's money. Costs can rise over time. This is a worksheet, not financial planning. CTA: use the worksheet, then see the onboarding guide.
+8. Fri 8 Jan, Reel, SIP step-up: raising your SIP amount at a set interval, as a plan you choose. Not a promise of any result.
+9. Sun 10 Jan, Reel (Telugu), 3 steps to start: KYC, CAN, SIP. CTA: see the three steps.
+10. Wed 13 Jan, Carousel, Start with the goal, not the news. CTA: onboarding guide.
+11. Fri 15 Jan, Reel, Ep 4: keep money aside for emergencies before committing to a recurring investment, as a general consideration, not a rule. CTA: what to consider before a recurring investment. (Move: 15 Jan is Sankranti.)
+12. Sun 17 Jan, HELD for adviser: Direct vs Regular.
 
-FIRST LINE (all posts): Corbitrage Private Limited, AMFI-registered Mutual Fund Distributor, ARN-336411.
-FOOTER (all posts): Mutual fund investments are subject to market risks. Read all scheme related documents carefully. Cartoon mascots, AI-generated. Start here: corbitrage.com/start-investing.html
-
-1. Wed 17 Dec, Reel, Sippu and Chinnu Ep 2
-   Chinnu asks: how much should I invest? Sippu says: first write the goal, then work back to a monthly amount. Goal first, amount second. What is your first goal?
-2. Fri 19 Dec, Carousel, KYC checklist
-   Before you open a mutual fund account, keep four things ready: PAN, Aadhaar, a bank account in your name, and a recent photo. Check your KYC status before you start. Message us on WhatsApp if you are unsure.
-3. Sun 21 Dec, Reel (Telugu), What is a CAN
-   A CAN is one account number on MF Utilities that lets you invest in many fund houses with one form. It is free to open. We show you the steps. Start here.
-4. Wed 24 Dec, Carousel, SIP vs lumpsum
-   A SIP invests a fixed amount on a fixed date each month. A lumpsum invests one amount at one time. Both are ways to invest, not promises of any result. Pick the one that fits your cash flow.
-5. Fri 26 Dec, Reel (Telugu), ARN in the MFU app
-   When the MFU app asks for a distributor code, enter ARN-336411. If you are unsure where it goes, ask us before you submit. We never need your PIN or OTP.
-6. Sun 28 Dec, Reel, Ep 3 Missing one instalment
-   Chinnu missed one SIP instalment. Sippu explains what to check first: your bank balance on the SIP date and your mandate status. Check the terms in your own fund documents.
-7. Wed 31 Dec, Carousel, Three goals for the new year
-   Write three goals: what, by when, and what it costs today. Then decide which one gets your first SIP. Template inside.
-8. Fri 2 Jan, Reel, SIP step-up explained
-   A step-up means raising your SIP amount at a set interval as your income grows. It is a plan you choose, not a promise of any result.
-9. Sun 4 Jan, Reel (Telugu), 3 steps to start
-   Step 1 KYC. Step 2 CAN. Step 3 your first SIP. We walk you through each one.
-10. Wed 7 Jan, Carousel, Start with the goal, not the news
-   Headlines change every day. Your goal does not. Start with the goal and the time you have, then choose a monthly amount you can keep up.
-11. Fri 9 Jan, Reel, Ep 4 Emergency fund first
-   Sippu says: keep money for emergencies before you start a SIP, so you are not forced to stop it. How many months of expenses do you keep aside?
-12. Sun 11 Jan, HELD for adviser, Direct vs Regular
-   Do not post until the adviser approves the wording on how each plan type pays.
-
-Rules: no scheme names, no returns, no AMC logos, no EUIN, no "free advice" or "financial planning" wording.
+Rules: no scheme names, returns, AMC logos, EUIN, "free advice" or "financial planning".

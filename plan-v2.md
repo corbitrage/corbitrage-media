@@ -1,4 +1,6 @@
-# Corbitrage 4-week content plan v2 (17 Dec 2026 to 13 Jan 2027)
+# Corbitrage 4-week content plan v3 (23 Dec 2026 to 17 Jan 2027)
+
+v3 fixes: dates corrected so Wed/Fri/Sun are real weekdays (v2 listed Thu/Sat/Mon); conflict-of-interest disclosure added (AMFI FAQ Q9(d)); CAN fee claim removed (not stated on MFU FAQ); ARN walkthrough made investor-choice-led. Note 25 Dec is Christmas, 1 Jan is New Year, 15 Jan is Sankranti (a greeting is already queued 08:00): consider moving those slots.
 
 STATUS: draft. NOTHING IS SCHEDULED OR POSTED. Hold all mutual fund posts until the adviser confirms the opening-disclosure wording (SEBI circular HO/(79)2026-MIRSD-PODMMC, effective 1 May 2026, which names MFDs as agents).
 
@@ -7,6 +9,7 @@ STATUS: draft. NOTHING IS SCHEDULED OR POSTED. Hold all mutual fund posts until 
    "Corbitrage Private Limited, AMFI-registered Mutual Fund Distributor, ARN-336411."
    (AMFI FAQ Q9(d)/(e) requires MFD affiliation with ARN on social posts.)
 2. [PENDING ADVISER] Principal-entity line required by SEBI before the line above. Do not invent it. Leave this slot empty until the adviser gives exact wording.
+2b. CONFLICT LINE (AMFI FAQ Q9(d): disclose potential conflicts) [FOUNDER TO CONFIRM it matches your actual arrangement]: "Corbitrage may receive commission from fund houses on investments made through us. This can create a conflict of interest. Ask us for details."
 3. After the body: "Mutual fund investments are subject to market risks. Read all scheme related documents carefully." plus "cartoon mascot, AI-generated" label where relevant.
 4. Link: corbitrage.com/start-investing.html. Never put the EUIN, scheme names, AMC logos or return claims.
 5. Profile bios on every platform need the same disclosure near the handle once the adviser confirms wording.
@@ -20,18 +23,18 @@ STATUS: draft. NOTHING IS SCHEDULED OR POSTED. Hold all mutual fund posts until 
 ## Plan (12:30 IST placeholder, check against Metricool best-time data)
 | Week | Day | Format | Topic (concept only) | CTA | Status |
 |---|---|---|---|---|---|
-| 1 | Wed 17 Dec | Reel | Sippu and Chinnu Ep 2: goal first, then monthly amount | Start investing | HOLD |
-| 1 | Fri 19 Dec | Carousel | KYC checklist before opening a mutual fund account | Check KYC on WhatsApp | HOLD |
-| 1 | Sun 21 Dec | Reel (Telugu) | What a CAN is, in 30 seconds | Start investing | HOLD |
-| 2 | Wed 24 Dec | Carousel | SIP vs lumpsum: how each works, no performance claims | Start investing | HOLD |
-| 2 | Fri 26 Dec | Reel (Telugu) | Enter ARN-336411 in the MFU app: where and when | Start investing | HOLD (new) |
-| 2 | Sun 28 Dec | Reel | Ep 3: missing one instalment | Start investing | HOLD |
-| 3 | Wed 31 Dec | Carousel | New year: write your 3 goals (template) | Start investing | HOLD |
-| 3 | Fri 2 Jan | Reel | SIP step-up explained, no return numbers | Start investing | HOLD |
-| 3 | Sun 4 Jan | Reel (Telugu) | 3 steps to start: KYC, CAN, SIP | Start investing | HOLD |
-| 4 | Wed 7 Jan | Carousel | Start with the goal, not the news | Start investing | HOLD (reworded) |
-| 4 | Fri 9 Jan | Reel | Ep 4: emergency fund before SIP | Start investing | HOLD |
-| 4 | Sun 11 Jan | Carousel | Direct vs Regular plans: how each pays | Ask us anything | HELD for adviser |
+| 1 | Wed 23 Dec | Reel | Sippu and Chinnu Ep 2: goal first, then monthly amount | Start investing | HOLD |
+| 1 | Fri 25 Dec | Carousel | KYC checklist before opening a mutual fund account | Check KYC on WhatsApp | HOLD |
+| 1 | Sun 27 Dec | Reel (Telugu) | What a CAN is, in 30 seconds | Start investing | HOLD |
+| 2 | Wed 30 Dec | Carousel | SIP vs lumpsum: how each works, no performance claims | Start investing | HOLD |
+| 2 | Fri 1 Jan | Reel (Telugu) | Enter ARN-336411 in the MFU app: where and when | Start investing | HOLD (new) |
+| 2 | Sun 3 Jan | Reel | Ep 3: missing one instalment | Start investing | HOLD |
+| 3 | Wed 6 Jan | Carousel | New year: write your 3 goals (template) | Start investing | HOLD |
+| 3 | Fri 8 Jan | Reel | SIP step-up explained, no return numbers | Start investing | HOLD |
+| 3 | Sun 10 Jan | Reel (Telugu) | 3 steps to start: KYC, CAN, SIP | Start investing | HOLD |
+| 4 | Wed 13 Jan | Carousel | Start with the goal, not the news | Start investing | HOLD (reworded) |
+| 4 | Fri 15 Jan | Reel | Ep 4: emergency fund before SIP | Start investing | HOLD |
+| 4 | Sun 17 Jan | Carousel | Direct vs Regular plans: how each pays | Ask us anything | HELD for adviser |
 
 Also 2 text posts on X and LinkedIn (Typefully, approval per post) linking the YouTube Shorts.
 
