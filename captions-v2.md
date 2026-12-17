@@ -1,21 +1,128 @@
-# Corbitrage captions v3 (DRAFT, NOT SCHEDULED)
-Every caption: FIRST LINE + body + CONFLICT LINE + FOOTER. Telugu reels: native Telugu script and proofread still needed.
-FIRST LINE: Corbitrage Private Limited, AMFI-registered Mutual Fund Distributor, ARN-336411.
-CONFLICT LINE [founder to confirm it matches your arrangement]: Corbitrage Private Limited may receive commission from mutual fund houses when investors choose Regular Plans through us. This may create a conflict of interest. Investors may request relevant commission details before investing.
-FOOTER: Mutual fund investments are subject to market risks. Read all scheme related documents carefully. Cartoon mascots, AI-generated (reels only). Our guide: link in bio.
-(Instagram captions do not make links clickable: use "link in bio" and add UTM links per platform.)
+# Corbitrage captions v4 (DRAFT, NOT SCHEDULED)
+Each caption below is COMPLETE: first line, body, call to action, conflict line, risk line. Copy as is. Telugu reels still need a native script and proofread. The conflict line must be confirmed by the founder against real remuneration and any other material conflicts (AMFI FAQ Q9(d)).
+Instagram captions are not clickable: always say 'link in bio'.
 
-1. Wed 23 Dec, Reel, Ep 2: Chinnu asks how much to invest. Sippu says to write the goal first, then work back to a monthly amount. What is your first goal? CTA: see how to get started (link in bio).
-2. Fri 25 Dec, Carousel, KYC: Check your KYC status first. You may be asked for details such as PAN, Aadhaar-based verification, a bank account in your name and a photo. Requirements depend on the process. Never share OTP, password or UPI PIN, and do not send documents over chat. CTA: check your KYC status, then see the next step.
-3. Sun 27 Dec, Reel (Telugu): What is a CAN? MFU describes it as a common folio for all participating fund houses, a single reference for your mutual fund investments. One CAN represents one combination of investor(s), holding order, mode of holding and tax status. CTA: understand CAN and the onboarding steps. (Do NOT say it is free: MFU's investor FAQ does not state fees. Confirm with MFU first.)
-4. Wed 30 Dec, Carousel, SIP vs lumpsum: A SIP invests a chosen amount at a chosen interval, often monthly. A lumpsum invests once. Neither promises a result. CTA: understand both before deciding.
-5. Fri 1 Jan, Reel (Telugu), choosing your distributor: you choose who your distributor is. Where the MFU app asks for a distributor code, you may enter ARN-336411 only if you have chosen Corbitrage. Entering a distributor ARN is relevant when choosing a Regular Plan; it is not compulsory for every MFU transaction. We never need your PIN or OTP. CTA: see how to select your distributor.
-6. Sun 3 Jan, Reel, Ep 3: Chinnu missed one instalment. Sippu explains what to check first: bank balance on the SIP date and mandate status. Check your own fund documents for terms. CTA: see how SIP servicing works in our guide (link in bio).
-7. Wed 6 Jan, Carousel, 3 goals: write three goals with a target date and an estimated cost in today's money. Costs can rise over time. This is a worksheet, not financial planning. CTA: use the worksheet, then see the onboarding guide.
-8. Fri 8 Jan, Reel, SIP step-up: raising your SIP amount at a set interval, as a plan you choose. Not a promise of any result. CTA: learn how a SIP step-up works (link in bio).
-9. Sun 10 Jan, Reel (Telugu), three parts of the onboarding journey: KYC, CAN, SIP. Your next step depends on your KYC status. CTA: find your next step (link in bio).
-10. Wed 13 Jan, Carousel, Start with the goal, not the news. CTA: onboarding guide.
-11. Sat 16 Jan (moved off Sankranti), Reel, Ep 4: keep money aside for emergencies before committing to a recurring investment, as a general consideration, not a rule. CTA: what to consider before a recurring investment.
-12. Sun 17 Jan, HELD for adviser: Direct vs Regular.
+## 1. Wed 23 Dec 2026, Reel (English, Sippu and Chinnu Ep 2)
+Corbitrage Private Limited, AMFI-registered Mutual Fund Distributor, ARN-336411.
 
-Rules: no scheme names, returns, AMC logos, EUIN, "free advice" or "financial planning".
+Chinnu asks: how much should I invest? Sippu says it helps to write the goal first, and then think about an amount you can keep up. What is your first goal? This is general education, not a recommendation for any person.
+
+See how to get started: link in bio.
+
+Corbitrage Private Limited may receive commission from mutual fund houses when investors choose Regular Plans through us. This may create a conflict of interest. Investors may request relevant commission details before investing.
+
+Mutual fund investments are subject to market risks. Read all scheme related documents carefully. Cartoon mascots, AI-generated.
+
+## 2. Fri 25 Dec 2026, Carousel (KYC)
+Corbitrage Private Limited, AMFI-registered Mutual Fund Distributor, ARN-336411.
+
+Check your KYC status first. You may be asked for details such as PAN details as applicable to your investor category, Aadhaar details if you use Aadhaar-based verification, bank account details accepted for your investor category, and a photo if the process asks for it. Requirements depend on the process. Never share your OTP, password or UPI PIN, and do not send documents over chat.
+
+Check your KYC status, then see the next step: link in bio.
+
+Corbitrage Private Limited may receive commission from mutual fund houses when investors choose Regular Plans through us. This may create a conflict of interest. Investors may request relevant commission details before investing.
+
+Mutual fund investments are subject to market risks. Read all scheme related documents carefully.
+
+## 3. Sun 27 Dec 2026, Reel (Telugu, script pending)
+Corbitrage Private Limited, AMFI-registered Mutual Fund Distributor, ARN-336411.
+
+What is a CAN? MFU describes it as a common folio for all participating fund houses, a single reference for your mutual fund investments. One CAN represents one combination of investor(s), holding order, mode of holding and tax status. [Native Telugu to explain these terms in plain words before use.]
+
+Understand CAN and the onboarding steps: link in bio.
+
+Corbitrage Private Limited may receive commission from mutual fund houses when investors choose Regular Plans through us. This may create a conflict of interest. Investors may request relevant commission details before investing.
+
+Mutual fund investments are subject to market risks. Read all scheme related documents carefully.
+
+## 4. Wed 30 Dec 2026, Carousel (SIP vs lumpsum)
+Corbitrage Private Limited, AMFI-registered Mutual Fund Distributor, ARN-336411.
+
+A SIP invests a chosen amount at a chosen interval, often monthly. A lumpsum invests once. Neither is better for everyone, and neither promises a result.
+
+Understand both before deciding: link in bio.
+
+Corbitrage Private Limited may receive commission from mutual fund houses when investors choose Regular Plans through us. This may create a conflict of interest. Investors may request relevant commission details before investing.
+
+Mutual fund investments are subject to market risks. Read all scheme related documents carefully.
+
+## 5. Fri 1 Jan 2027, Reel (Telugu, script pending)
+Corbitrage Private Limited, AMFI-registered Mutual Fund Distributor, ARN-336411.
+
+You choose who your distributor is. A Regular Plan is bought through a distributor, who may be paid commission by the fund house. A Direct Plan has no distributor commission. Where the MFU app asks for a distributor code, you may enter ARN-336411 only if you have chosen Corbitrage. Entering a distributor ARN is relevant when choosing a Regular Plan; it is not compulsory for every MFU transaction. We never need your PIN or OTP.
+
+See how to select your distributor: link in bio.
+
+Corbitrage Private Limited may receive commission from mutual fund houses when investors choose Regular Plans through us. This may create a conflict of interest. Investors may request relevant commission details before investing.
+
+Mutual fund investments are subject to market risks. Read all scheme related documents carefully.
+
+## 6. Sun 3 Jan 2027, Reel (English, Ep 3)
+Corbitrage Private Limited, AMFI-registered Mutual Fund Distributor, ARN-336411.
+
+Chinnu missed one SIP instalment. Sippu explains what to check first: your bank balance on the SIP date and your mandate status. Check your own fund documents for terms.
+
+See how SIP servicing works in our guide: link in bio.
+
+Corbitrage Private Limited may receive commission from mutual fund houses when investors choose Regular Plans through us. This may create a conflict of interest. Investors may request relevant commission details before investing.
+
+Mutual fund investments are subject to market risks. Read all scheme related documents carefully. Cartoon mascots, AI-generated.
+
+## 7. Wed 6 Jan 2027, Carousel (3 goals)
+Corbitrage Private Limited, AMFI-registered Mutual Fund Distributor, ARN-336411.
+
+Write three goals with a target date and an estimated cost in today's money. Costs can rise over time. This is a worksheet, not financial planning.
+
+Use the worksheet, then see the onboarding guide: link in bio.
+
+Corbitrage Private Limited may receive commission from mutual fund houses when investors choose Regular Plans through us. This may create a conflict of interest. Investors may request relevant commission details before investing.
+
+Mutual fund investments are subject to market risks. Read all scheme related documents carefully.
+
+## 8. Fri 8 Jan 2027, Reel (English, SIP step-up)
+Corbitrage Private Limited, AMFI-registered Mutual Fund Distributor, ARN-336411.
+
+A step-up means raising your SIP amount at an interval you choose. It is a plan you choose, not a promise of any result.
+
+Learn how a SIP step-up works: link in bio.
+
+Corbitrage Private Limited may receive commission from mutual fund houses when investors choose Regular Plans through us. This may create a conflict of interest. Investors may request relevant commission details before investing.
+
+Mutual fund investments are subject to market risks. Read all scheme related documents carefully. Cartoon mascots, AI-generated.
+
+## 9. Sun 10 Jan 2027, Reel (Telugu, script pending)
+Corbitrage Private Limited, AMFI-registered Mutual Fund Distributor, ARN-336411.
+
+Three parts of the onboarding journey: KYC, CAN and SIP. Your next step depends on your KYC status.
+
+Find your next step: link in bio.
+
+Corbitrage Private Limited may receive commission from mutual fund houses when investors choose Regular Plans through us. This may create a conflict of interest. Investors may request relevant commission details before investing.
+
+Mutual fund investments are subject to market risks. Read all scheme related documents carefully.
+
+## 10. Wed 13 Jan 2027, Carousel (goal first)
+Corbitrage Private Limited, AMFI-registered Mutual Fund Distributor, ARN-336411.
+
+Headlines change. Review your goals and time horizon before you invest. This is general education, not a recommendation.
+
+Read our onboarding guide: link in bio.
+
+Corbitrage Private Limited may receive commission from mutual fund houses when investors choose Regular Plans through us. This may create a conflict of interest. Investors may request relevant commission details before investing.
+
+Mutual fund investments are subject to market risks. Read all scheme related documents carefully.
+
+## 11. Sat 16 Jan 2027, Reel (English, Ep 4)
+Corbitrage Private Limited, AMFI-registered Mutual Fund Distributor, ARN-336411.
+
+A general consideration: many people keep some money aside for emergencies before they commit to a recurring investment. It is not a rule, and it is not advice for any person.
+
+What to consider before a recurring investment: link in bio.
+
+Corbitrage Private Limited may receive commission from mutual fund houses when investors choose Regular Plans through us. This may create a conflict of interest. Investors may request relevant commission details before investing.
+
+Mutual fund investments are subject to market risks. Read all scheme related documents carefully. Cartoon mascots, AI-generated.
+
+## 12. Sun 17 Jan 2027, Direct vs Regular: HELD until the adviser approves the wording.
+
+Rules: no scheme names, returns, AMC logos, EUIN, 'free advice' or 'financial planning'.

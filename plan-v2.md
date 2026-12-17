@@ -1,14 +1,13 @@
-# Corbitrage 4-week content plan v3 (23 Dec 2026 to 17 Jan 2027)
+# Corbitrage 4-week content plan v4 (23 Dec 2026 to 17 Jan 2027)
 
-v3 fixes: dates corrected so Wed/Fri/Sun are real weekdays (v2 listed Thu/Sat/Mon); conflict-of-interest disclosure added (AMFI FAQ Q9(d)); CAN fee claim removed (not stated on MFU FAQ); ARN walkthrough made investor-choice-led. 15 Jan Sankranti clash resolved by moving Ep 4 to Sat 16 Jan. Live Metricool queue (checked 17 Dec) holds no Christmas or New Year greeting; greetings queued: 15 Jan, 26 Jan, 13 Feb.
+v4 (v3 fixes plus:) principal-entity slot removed per founder decision; every caption now fully assembled in captions file. v3 fixes: dates corrected so Wed/Fri/Sun are real weekdays (v2 listed Thu/Sat/Mon); conflict-of-interest disclosure added (AMFI FAQ Q9(d)); CAN fee claim removed (not stated on MFU FAQ); ARN walkthrough made investor-choice-led. 15 Jan Sankranti clash resolved by moving Ep 4 to Sat 16 Jan. Live Metricool queue (checked 17 Dec) holds no Christmas or New Year greeting; greetings queued: 15 Jan, 26 Jan, 13 Feb.
 
-STATUS: draft. NOTHING IS SCHEDULED OR POSTED. Hold all mutual fund posts until the adviser confirms the opening-disclosure wording (SEBI circular HO/(79)2026-MIRSD-PODMMC, effective 1 May 2026, which names MFDs as agents).
+STATUS: draft. NOTHING IS SCHEDULED OR POSTED. Hold all mutual fund posts until the adviser reviews the wording and the Telugu scripts are proofread. Founder decision (17 Dec): SEBI principal-entity line is not being used; the circular names MFDs as agents and its application to an ARN-only distributor is unconfirmed, so this remains the founder's risk.
 
 ## Disclosure block (every post and video)
 1. First line of the caption AND spoken or on-screen in the first seconds of every video:
    "Corbitrage Private Limited, AMFI-registered Mutual Fund Distributor, ARN-336411."
    (AMFI FAQ Q9(d)/(e) requires MFD affiliation with ARN on social posts.)
-2. [PENDING ADVISER] Principal-entity line required by SEBI before the line above. Do not invent it. Leave this slot empty until the adviser gives exact wording.
 2b. CONFLICT LINE (AMFI FAQ Q9(d): disclose potential conflicts) [FOUNDER TO CONFIRM it matches your actual arrangement]: "Corbitrage Private Limited may receive commission from mutual fund houses when investors choose Regular Plans through us. This may create a conflict of interest. Investors may request relevant commission details before investing."
 3. After the body: "Mutual fund investments are subject to market risks. Read all scheme related documents carefully." plus "cartoon mascot, AI-generated" label where relevant.
 4. Link: corbitrage.com/start-investing.html. Never put the EUIN, scheme names, AMC logos or return claims.
