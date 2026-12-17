@@ -71,7 +71,7 @@ Mutual fund investments are subject to market risks. Read all scheme related doc
 ## 7. Wed 6 Jan 2027, Carousel (3 goals)
 Corbitrage Private Limited, AMFI-registered Mutual Fund Distributor, ARN-336411.
 
-Write three goals with a target date and an estimated cost in today's money. Costs can rise over time. This is a worksheet, not financial planning.
+Write three goals with a target date and an estimated cost in today's money. Costs can rise over time. This is a general educational worksheet, not a personal recommendation.
 
 Use the worksheet, then see the onboarding guide: link in bio.
 

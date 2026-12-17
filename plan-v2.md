@@ -2,7 +2,7 @@
 
 v4 (v3 fixes plus:) principal-entity slot removed per founder decision; every caption now fully assembled in captions file. v3 fixes: dates corrected so Wed/Fri/Sun are real weekdays (v2 listed Thu/Sat/Mon); conflict-of-interest disclosure added (AMFI FAQ Q9(d)); CAN fee claim removed (not stated on MFU FAQ); ARN walkthrough made investor-choice-led. 15 Jan Sankranti clash resolved by moving Ep 4 to Sat 16 Jan. Live Metricool queue (checked 17 Dec) holds no Christmas or New Year greeting; greetings queued: 15 Jan, 26 Jan, 13 Feb.
 
-STATUS: draft. NOTHING IS SCHEDULED OR POSTED. Hold all mutual fund posts until the adviser reviews the wording and the Telugu scripts are proofread. Founder decision (17 Dec): SEBI principal-entity line is not being used; the circular names MFDs as agents and its application to an ARN-only distributor is unconfirmed, so this remains the founder's risk.
+STATUS: draft. NOTHING FROM THIS PLAN IS SCHEDULED OR POSTED. (Separate from this plan, 20 tax and festival posts are already queued in Metricool: tax dates to 16 Feb, greetings 15 Jan, 26 Jan, 13 Feb, one tip 23 Feb.) Hold all mutual fund posts until the adviser reviews the wording and the Telugu scripts are proofread. Founder decision (17 Dec): SEBI principal-entity line is not being used; the circular names MFDs as agents and its application to an ARN-only distributor is unconfirmed, so this remains the founder's risk.
 
 ## Disclosure block (every post and video)
 1. First line of the caption AND spoken or on-screen in the first seconds of every video:
@@ -42,6 +42,6 @@ Also 2 text posts on X and LinkedIn (Typefully, approval per post) linking the Y
 Baseline: about 45 reach across 3 reels and 2 site visitors on 12 Dec. Set 8-week targets only after 2 weeks of real data; any figure before that is a guess.
 
 ## To release (needs the founder's explicit approval per step)
-1. Adviser gives the principal-entity wording (phone or WhatsApp; email did not work).
+1. Adviser reviews the pack (phone or WhatsApp; email did not work) and confirms the conflict line and any correction for the 12 Dec videos. Founder decision: no principal-entity line is used.
 2. Native Telugu proofread of the Telugu reels.
 3. Founder approves each post before it goes to Metricool as a scheduled post.
