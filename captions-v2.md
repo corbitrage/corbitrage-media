@@ -16,7 +16,7 @@ Mutual fund investments are subject to market risks. Read all scheme related doc
 ## 2. Fri 25 Dec 2026, Carousel (KYC)
 Corbitrage Private Limited, AMFI-registered Mutual Fund Distributor, ARN-336411.
 
-Check your KYC status first. You may be asked for details such as PAN details as applicable to your investor category, Aadhaar details if you use Aadhaar-based verification, bank account details accepted for your investor category, and a photo if the process asks for it. Requirements depend on the process. Never share your OTP, password or UPI PIN, and do not send documents over chat.
+Check your KYC status first. You may be asked for details such as PAN details as applicable to your investor category, Aadhaar details if you use Aadhaar-based verification, bank account details if the process asks for them, and a photo if the process asks for it. Requirements depend on the process. Never share your OTP, password or UPI PIN, and do not send documents over chat.
 
 Check your KYC status, then see the next step: link in bio.
 
@@ -40,7 +40,7 @@ Corbitrage Private Limited, AMFI-registered Mutual Fund Distributor, ARN-336411.
 
 A SIP invests a chosen amount at a chosen interval, often monthly. A lumpsum invests once. Neither is better for everyone, and neither promises a result.
 
-Understand both before deciding: link in bio.
+Read more in our guide: link in bio.
 
 Corbitrage Private Limited may receive commission from mutual fund houses when investors choose Regular Plans through us. This may create a conflict of interest. Investors may request relevant commission details before investing.
 
@@ -71,9 +71,9 @@ Mutual fund investments are subject to market risks. Read all scheme related doc
 ## 7. Wed 6 Jan 2027, Carousel (3 goals)
 Corbitrage Private Limited, AMFI-registered Mutual Fund Distributor, ARN-336411.
 
-Write three goals with a target date and an estimated cost in today's money. Costs can rise over time. This is a general educational worksheet, not a personal recommendation.
+An educational worksheet with three example goals, each with a target date and an estimated cost in today's money. Costs can rise over time. This is a general educational worksheet, not a personal recommendation or plan.
 
-Use the worksheet, then see the onboarding guide: link in bio.
+See the onboarding guide: link in bio.
 
 Corbitrage Private Limited may receive commission from mutual fund houses when investors choose Regular Plans through us. This may create a conflict of interest. Investors may request relevant commission details before investing.
 
@@ -104,7 +104,7 @@ Mutual fund investments are subject to market risks. Read all scheme related doc
 ## 10. Wed 13 Jan 2027, Carousel (goal first)
 Corbitrage Private Limited, AMFI-registered Mutual Fund Distributor, ARN-336411.
 
-Headlines change. Review your goals and time horizon before you invest. This is general education, not a recommendation.
+Headlines change. Goals and time horizons are ideas often discussed in investment education. This is general education, not a recommendation.
 
 Read our onboarding guide: link in bio.
 
