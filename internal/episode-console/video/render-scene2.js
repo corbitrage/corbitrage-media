@@ -61,3 +61,5 @@ const fs = require('fs');
   }, null, 2));
   if (errors.length) process.exitCode = 1;
 })();
+
+// Review render helper; FFmpeg is installed by the isolated workflow before encoding.
