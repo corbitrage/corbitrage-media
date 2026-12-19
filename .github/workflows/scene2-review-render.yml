@@ -1,0 +1,56 @@
+name: Scene 2 isolated review render
+
+on:
+  push:
+    branches:
+      - draft/episode1-cinematic-alignment
+    paths:
+      - "internal/episode-console/video/render-scene2.js"
+      - "internal/episode-console/video/scene.html"
+      - ".github/workflows/scene2-review-render.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render-scene2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: internal/episode-console/video
+    steps:
+      - name: Check out isolated draft branch
+        uses: actions/checkout@v4
+        with:
+          ref: draft/episode1-cinematic-alignment
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install render dependencies
+        run: |
+          npm init -y
+          npm install --no-save playwright @fontsource/noto-sans-telugu
+          npx playwright install --with-deps chromium
+      - name: Render Scene 2 frames and check browser errors
+        run: node render-scene2.js
+      - name: Encode silent review MP4
+        run: |
+          ffmpeg -y -framerate 24 -i scene2-frames/f%04d.jpg \
+            -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p \
+            -movflags +faststart scene2-review-silent.mp4
+          ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate \
+            -of json scene2-review-silent.mp4 > scene2-review-metadata.json
+          cat scene2-review-metadata.json
+      - name: Upload review-only artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: scene2-silent-review
+          path: |
+            internal/episode-console/video/scene2-review-silent.mp4
+            internal/episode-console/video/scene2-review-metadata.json
+            internal/episode-console/video/scene2-frames/browser-errors.txt
+          if-no-files-found: error
+          retention-days: 7
