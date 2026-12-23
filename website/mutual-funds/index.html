@@ -81,7 +81,7 @@
   const refreshEl=document.getElementById("scheme-refresh");
   let schemes=[], latestDate=null, returnsObserver=null;
   const selected=new Map();
-  const returnsCache=new Map();
+  const returnsCache=new Map(), returnsPending=new Map();
   function status(message){statusEl.textContent=message;}
   function renderReturns(el,data){
     if(!el||!el.isConnected)return;
@@ -91,20 +91,27 @@
     el.title=data?.reason||data?.sourceNote||data?.error||"Historical returns use MFapi.in NAV history matched to AMFI Growth ISIN; latest NAV is from AMFI.";
     if(!data?.available)el.classList.add("mf-warning");
   }
+  async function fetchReturns(code){
+    if(returnsCache.has(code))return returnsCache.get(code);
+    if(returnsPending.has(code))return returnsPending.get(code);
+    const pending=(async()=>{
+      try{
+        const response=await fetch(`/api/mf/returns?schemeCode=${encodeURIComponent(code)}`,{headers:{Accept:"application/json"}});
+        const data=await response.json();
+        if(!response.ok&&!data.returns)throw new Error(data.error||"Historical returns unavailable");
+        returnsCache.set(code,data);return data;
+      }catch(error){
+        const data={available:false,returns:{"1Y":null,"3Y":null,"5Y":null},reason:error.message||"Historical returns temporarily unavailable."};
+        returnsCache.set(code,data);return data;
+      }finally{returnsPending.delete(code);}
+    })();
+    returnsPending.set(code,pending);return pending;
+  }
   async function loadReturns(code,el){
     if(!code||!el)return;
     if(returnsCache.has(code)){renderReturns(el,returnsCache.get(code));return;}
-    if(el.dataset.loading==="1")return;
-    el.dataset.loading="1";el.textContent="Historical CAGR · loading…";
-    try{
-      const response=await fetch(`/api/mf/returns?schemeCode=${encodeURIComponent(code)}`,{headers:{Accept:"application/json"}});
-      const data=await response.json();
-      if(!response.ok&&!data.returns)throw new Error(data.error||"Historical returns unavailable");
-      returnsCache.set(code,data);renderReturns(el,data);
-    }catch(error){
-      const data={available:false,returns:{"1Y":null,"3Y":null,"5Y":null},reason:error.message||"Historical returns temporarily unavailable."};
-      returnsCache.set(code,data);renderReturns(el,data);
-    }
+    el.textContent="Historical CAGR · loading…";
+    renderReturns(el,await fetchReturns(code));
   }
   function fillSelect(el,values,label){
     const current=el.value;
@@ -131,7 +138,7 @@
       cells.push(...["1Y","3Y","5Y"].map(k=>vals[k]===null||vals[k]===undefined?"—":`${Number(vals[k]).toFixed(2)}%`));
       cells.forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td);});
       const td=document.createElement("td"),remove=document.createElement("button");remove.type="button";remove.textContent="Remove";remove.addEventListener("click",()=>{selected.delete(String(s.schemeCode));render();});td.append(remove);tr.append(td);tbody.append(tr);
-      if(!cached){loadReturns(String(s.schemeCode),{isConnected:true,dataset:{},set textContent(v){},get textContent(){return "";},classList:{add(){}}}).then(()=>renderCompare());}
+      if(!cached)fetchReturns(String(s.schemeCode)).then(()=>renderCompare());
     }
     table.append(tbody);compareEl.append(heading,clear,table);
   }
