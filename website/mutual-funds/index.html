@@ -200,7 +200,19 @@
       const add=document.createElement("button");add.type="button";add.className="btn";add.textContent=selected.has(String(s.schemeCode))?"Selected for comparison":"Add to comparison";
       add.disabled=!selected.has(String(s.schemeCode))&&selected.size>=4;
       add.addEventListener("click",()=>{if(selected.has(String(s.schemeCode)))selected.delete(String(s.schemeCode));else if(selected.size<4)selected.set(String(s.schemeCode),s);renderCompare();add.textContent=selected.has(String(s.schemeCode))?"Selected for comparison":"Add to comparison";});
-      card.append(title,meta,nav,detail,add);grid.append(card);
+      const analysisButton=document.createElement("button");analysisButton.type="button";analysisButton.className="btn btn-secondary";analysisButton.textContent="Load risk & benchmark analysis";
+      const analysisBox=document.createElement("div");analysisBox.className="sip-explain";analysisBox.hidden=true;
+      analysisButton.addEventListener("click",async()=>{analysisButton.disabled=true;analysisButton.textContent="Loading analysis…";analysisBox.hidden=false;analysisBox.textContent="Checking AMFI identity, historical NAV and benchmark data…";
+        try{const response=await fetch("/api/mf/analysis?schemeCode="+encodeURIComponent(s.schemeCode),{headers:{Accept:"application/json"}});const data=await response.json();if(!response.ok||!data.available)throw new Error(data.reason||data.error||"Analysis unavailable");
+          const lines=[];lines.push("As of "+data.asOfDate+" · Historical observations: "+data.observations);
+          for(const period of ["1Y","3Y","5Y"]){const m=data.metrics?.[period];if(m)lines.push(period+": CAGR "+(m.cagr??"—")+"% · Annualised volatility "+(m.annualisedVolatility??"—")+"% · Maximum drawdown "+(m.maxDrawdown??"—")+"% · Downside deviation "+(m.downsideDeviation??"—")+"%");else lines.push(period+": insufficient validated history");}
+          const b=data.benchmark||{};lines.push("Filed benchmark: "+(b.name||"Not available"));if(b.available)lines.push("Benchmark TRI: "+b.matchedName+" · Fund CAGR "+b.fundCagr+"% · Benchmark CAGR "+b.benchmarkCagr+"% · Active return "+b.annualisedActiveReturn+"% · Tracking error "+b.trackingError+"% · Beta "+b.beta+" · Information ratio "+b.informationRatio);else lines.push("Benchmark comparison withheld: "+(b.reason||"No exact TRI match"));
+          const m=data.metadata||{};if(m.riskometer)lines.push("AMFI riskometer: "+m.riskometer);if(m.aumCr!==null&&m.aumCr!==undefined)lines.push("Fund AUM: ₹"+Number(m.aumCr).toLocaleString("en-IN")+" crore · "+(m.aumDate||"date not supplied"));if(m.regularTer!==null&&m.regularTer!==undefined)lines.push("Regular Plan TER: "+m.regularTer+"% · "+(m.terDate||"date not supplied"));
+          lines.push(data.disclaimer||"Historical statistics are not forecasts.");analysisBox.textContent=lines.join("\\n");
+        }catch(error){analysisBox.textContent=error.message||"Analysis could not be loaded. Please try again later.";}
+        finally{analysisButton.disabled=false;analysisButton.textContent="Refresh risk & benchmark analysis";}
+      });
+      card.append(title,meta,nav,detail,analysisButton,analysisBox,add);grid.append(card);
     }
     sipResultsEl.append(grid);
     const browse=document.createElement("p");browse.className="small";browse.textContent="Need a wider view? Use Search schemes below to explore the complete directory and its filters.";sipResultsEl.append(browse);
