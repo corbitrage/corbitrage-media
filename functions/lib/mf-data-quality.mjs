@@ -33,7 +33,7 @@ export function compareNav(provider, official) {
   const officialDate = isoDate(official.navDate);
   if (!providerDate || !officialDate) return "invalid_date";
   if (providerDate !== officialDate) return "date_mismatch";
-  return Math.abs(providerNav - officialNav) > 0.00001 ? "nav_mismatch" : "matched";
+  return Math.abs(providerNav - officialNav) > 0.00005 ? "nav_mismatch" : "matched";
 }
 
 export function qualityFor(scheme, latestDateISO, historicalDays = 7) {
