@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mutual Fund Explorer | Corbitrage</title>
-<meta name="description" content="Explore Indian mutual fund scheme identifiers and latest NAVs from AMFI, with source dates and investor education.">
+<meta name="description" content="Explore Indian mutual fund schemes and latest published NAVs, with AMFI cross-check status and reported dates.">
 <meta name="robots" content="index,follow">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="/assets/css/styles.css?v=20261125-mobilehdr">
 <style>
-.mf-hero{padding:54px 0 28px}.mf-hero h1{max-width:760px;font-size:clamp(2rem,5vw,3.4rem);line-height:1.12;margin:12px 0}.mf-hero .lead{max-width:760px}.mf-note{border:1px solid #d9c58d;background:#fbf4df;border-radius:14px;padding:16px 18px;margin:22px 0}.mf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0}.mf-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}.mf-card h2{font-size:1.12rem;margin:0 0 8px}.mf-card p{margin:0;color:var(--muted)}.mf-search{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.mf-search input,.mf-search select{min-height:46px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:white;color:var(--ink);font:inherit}.mf-search input{flex:1;min-width:220px}.mf-search button{border:0;cursor:pointer}.mf-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}.mf-result{border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}.mf-result h3{font-size:1rem;margin:0 0 6px;overflow-wrap:anywhere}.mf-meta{font-size:.86rem;color:var(--muted);margin:4px 0}.mf-status{padding:12px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--line);margin:12px 0}.mf-footer{border-top:1px solid var(--line);margin-top:36px;padding:24px 0;color:var(--muted);font-size:.92rem}@media(max-width:760px){.mf-grid,.mf-results{grid-template-columns:1fr}.mf-hero{padding-top:32px}}
+.mf-hero{padding:54px 0 28px}.mf-hero h1{max-width:760px;font-size:clamp(2rem,5vw,3.4rem);line-height:1.12;margin:12px 0}.mf-hero .lead{max-width:760px}.mf-note{border:1px solid #d9c58d;background:#fbf4df;border-radius:14px;padding:16px 18px;margin:22px 0}.mf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0}.mf-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}.mf-card h2{font-size:1.12rem;margin:0 0 8px}.mf-card p{margin:0;color:var(--muted)}.mf-search{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.mf-search input,.mf-search select{min-height:46px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:white;color:var(--ink);font:inherit}.mf-search input{flex:1;min-width:220px}.mf-search button{border:0;cursor:pointer}.mf-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}.mf-result{border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}.mf-result h3{font-size:1rem;margin:0 0 6px;overflow-wrap:anywhere}.mf-meta{font-size:.86rem;color:var(--muted);margin:4px 0}.mf-status{padding:12px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--line);margin:12px 0}.mf-health{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}.mf-health div{padding:10px;border:1px solid var(--line);border-radius:10px;font-size:.84rem}.mf-health strong{display:block;font-size:1.15rem}.mf-warning{color:#8a4b08}.mf-footer{border-top:1px solid var(--line);margin-top:36px;padding:24px 0;color:var(--muted);font-size:.92rem}@media(max-width:760px){.mf-grid,.mf-results{grid-template-columns:1fr}.mf-health{grid-template-columns:repeat(2,minmax(0,1fr))}.mf-hero{padding-top:32px}}
 </style>
 </head>
 <body>
@@ -23,23 +23,22 @@
 <section class="mf-hero">
 <span class="tag">Mutual Fund Discovery · Investor Education</span>
 <h1>Explore mutual funds with clarity.</h1>
-<p class="lead">Search scheme names and AMCs, and review the latest NAV published by AMFI with its reported date.</p>
+<p class="lead">Search scheme names and AMCs, and review the latest published NAV with its reported date.</p>
 <p class="small">This public directory is factual and does not imply Corbitrage is empanelled with every AMC or authorised to distribute every listed scheme.</p>
-<div class="mf-note" role="note"><strong>Latest published NAV data — not intraday prices.</strong><p>NAVs are generally published after the valuation process, not continuously like share prices. This explorer retrieves the latest available dataset from MFapi.in, a third-party API describing its data as an AMFI-sourced mirror. Check the reported NAV date and verify important information with AMFI or the AMC.</p></div>
+<div class="mf-note" role="note"><strong>Latest published NAV data — not intraday prices.</strong><p>NAVs are generally published after the valuation process. Values are retrieved from MFapi.in and cross-checked against the current AMFI NAV extract when a scheme-code match is available. Check the NAV date and verify important information with AMFI or the AMC.</p></div>
 </section>
 <section aria-labelledby="explorer-title">
 <h2 id="explorer-title">Mutual Fund Explorer</h2>
-<p>Search by scheme name, scheme code or AMC. Filter by broad scheme group where AMFI provides that classification.</p>
+<p>Search by scheme name, scheme code or AMC. Category and plan labels use the AMFI record where a scheme-code match is available; missing source fields remain unspecified.</p>
 <div class="mf-search" aria-label="Explorer controls">
 <label class="sr-only" for="scheme-search">Search scheme, code or AMC</label>
 <input id="scheme-search" type="search" placeholder="Search scheme, scheme code or AMC" autocomplete="off">
 <label class="sr-only" for="scheme-category">Scheme category</label>
-<select id="scheme-category">
-<option value="All">All categories</option><option>Equity</option><option>Debt</option><option>Hybrid</option><option>Index / ETF</option><option>Other</option>
-</select>
+<select id="scheme-category"><option value="All">All categories</option><option>Equity</option><option>Debt</option><option>Hybrid</option><option>Index / ETF</option><option>Other</option></select>
 <button class="btn" id="scheme-refresh" type="button">Refresh data</button>
 </div>
-<div id="scheme-status" class="mf-status" role="status" aria-live="polite">Checking the AMFI data connection…</div>
+<div id="scheme-status" class="mf-status" role="status" aria-live="polite">Checking NAV data sources…</div>
+<div id="scheme-health" class="mf-health" aria-label="Data quality summary" hidden></div>
 <p id="scheme-count" class="small"></p>
 <div id="scheme-results" class="mf-results"></div>
 </section>
@@ -61,88 +60,60 @@
 </main>
 <script>
 (() => {
-  const statusEl = document.getElementById("scheme-status");
-  const countEl = document.getElementById("scheme-count");
-  const resultsEl = document.getElementById("scheme-results");
-  const searchEl = document.getElementById("scheme-search");
-  const categoryEl = document.getElementById("scheme-category");
-  const refreshEl = document.getElementById("scheme-refresh");
-  let schemes = [];
-  let dataLatestNavDate = null;
-
-  function showStatus(message) { statusEl.textContent = message; }
-  function render() {
-    const term = searchEl.value.trim().toLowerCase();
-    const category = categoryEl.value;
-    const filtered = schemes.filter((s) => {
-      const matchesTerm = !term || [s.schemeName, s.amc, s.schemeCode].some((v) => String(v || "").toLowerCase().includes(term));
-      return matchesTerm && (category === "All" || s.category === category);
-    }).slice(0, 100);
-    countEl.textContent = schemes.length ? `Showing ${filtered.length} of ${schemes.length.toLocaleString("en-IN")} schemes (maximum 100 results shown).` : "";
+  const statusEl=document.getElementById("scheme-status"), countEl=document.getElementById("scheme-count");
+  const resultsEl=document.getElementById("scheme-results"), healthEl=document.getElementById("scheme-health");
+  const searchEl=document.getElementById("scheme-search"), categoryEl=document.getElementById("scheme-category");
+  const refreshEl=document.getElementById("scheme-refresh");
+  let schemes=[], latestDate=null;
+  function status(message){statusEl.textContent=message;}
+  function render(){
+    const term=searchEl.value.trim().toLowerCase(), category=categoryEl.value;
+    const filtered=schemes.filter(s=>{
+      const matches=!term||[s.schemeName,s.amc,s.schemeCode].some(v=>String(v||"").toLowerCase().includes(term));
+      return matches&&(category==="All"||s.category===category);
+    }).slice(0,100);
+    countEl.textContent=schemes.length?`Showing ${filtered.length} of ${schemes.length.toLocaleString("en-IN")} schemes (maximum 100 results shown).`:"";
     resultsEl.replaceChildren();
-    for (const scheme of filtered) {
-      const card = document.createElement("article");
-      card.className = "mf-result";
-      const title = document.createElement("h3");
-      title.textContent = scheme.schemeName;
-      const amc = document.createElement("p");
-      amc.className = "mf-meta";
-      amc.textContent = scheme.amc || "AMC not identified in source row";
-      const details = document.createElement("p");
-      details.className = "mf-meta";
-      details.textContent = `Code: ${scheme.schemeCode} · ${scheme.category}`;
-      const plan = document.createElement("p");
-      plan.className = "mf-meta";
-      plan.textContent = `Plan: ${scheme.plan || "Not specified in AMFI extract"} · Option: ${scheme.option || "Not specified in AMFI extract"}`;
-      const group = document.createElement("p");
-      group.className = "mf-meta";
-      group.textContent = `AMFI source group: ${scheme.schemeGroup || "Not specified"}`;
-      const nav = document.createElement("p");
-      nav.className = "mf-meta";
-      if (Number(scheme.nav) === 0) {
-        nav.textContent = `NAV: ₹0.0000 · Date: ${scheme.navDate || "not supplied"} · Zero NAV — verify scheme status; not an investability indicator.`;
-      } else {
-        const older = dataLatestNavDate && scheme.navDate !== dataLatestNavDate;
-        nav.textContent = `NAV: ₹${Number(scheme.nav).toFixed(4)} · Date: ${scheme.navDate || "not supplied"}${older ? " · Older NAV date than the latest date in this AMFI extract — check current data before relying on it." : ""}`;
-      }
-      card.append(title, amc, details, plan, group, nav);
-      resultsEl.append(card);
+    for(const s of filtered){
+      const card=document.createElement("article");card.className="mf-result";
+      const title=document.createElement("h3");title.textContent=s.schemeName;
+      const amc=document.createElement("p");amc.className="mf-meta";amc.textContent=s.amc||"AMC not identified in source";
+      const details=document.createElement("p");details.className="mf-meta";details.textContent=`Code: ${s.schemeCode} · ${s.category}`;
+      const plan=document.createElement("p");plan.className="mf-meta";plan.textContent=`Plan: ${s.plan||"Not specified in AMFI extract"} · Option: ${s.option||"Not specified in AMFI extract"}`;
+      const group=document.createElement("p");group.className="mf-meta";group.textContent=`AMFI source group: ${s.schemeGroup||"Not available"}`;
+      const nav=document.createElement("p");nav.className="mf-meta";
+      nav.textContent=`NAV: ₹${Number(s.nav).toFixed(4)} · Date: ${s.navDate} · ${s.dataQuality?.label||"Date status unavailable"}`;
+      const verify=document.createElement("p");verify.className="mf-meta";
+      verify.textContent=s.verification==="matched"?"AMFI cross-check: NAV and date matched":s.verification==="nav_mismatch"?"AMFI cross-check: NAV differs — verify before relying":s.verification==="date_mismatch"?"AMFI cross-check: date differs — verify before relying":s.verification==="not_matched_to_current_amfi_extract"?"AMFI cross-check: no matching scheme code in current extract":"AMFI cross-check: "+String(s.verification||"not available");
+      if(s.verification!=="matched")verify.classList.add("mf-warning");
+      card.append(title,amc,details,plan,group,nav,verify);resultsEl.append(card);
     }
-    if (schemes.length && !filtered.length) showStatus("No schemes match those filters. Try a broader search.");
+    if(schemes.length&&!filtered.length)status("No schemes match those filters. Try a broader search.");
   }
-
-  async function load() {
-    refreshEl.disabled = true;
-    showStatus("Requesting the AMFI scheme data…");
-    try {
-      const response = await fetch("/api/mf/schemes", { headers: { Accept: "application/json" }, cache: "no-store" });
-      const data = await response.json();
-      if (!response.ok) {
-        if (data.code === "MF_DATA_GATED") {
-          showStatus("The NAV data service is currently unavailable. Please retry shortly; no sample NAVs are shown.");
-        } else {
-          showStatus(data.message || data.error || "AMFI data is temporarily unavailable.");
-        }
-        schemes = [];
-        countEl.textContent = "";
-        resultsEl.replaceChildren();
-        return;
-      }
-      schemes = Array.isArray(data.schemes) ? data.schemes : [];
-      dataLatestNavDate = data.latestNavDate || null;
-      showStatus(`Source: ${data.source || "NAV data provider"} · Retrieved: ${new Date(data.fetchedAt).toLocaleString("en-IN")} · Latest NAV date in provider dataset: ${dataLatestNavDate || "not supplied"}. NAV is not an intraday price. ${data.sourceNote || ""}`);
-      render();
-    } catch {
-      showStatus("Could not reach the scheme data service. Please try again later.");
-    } finally {
-      refreshEl.disabled = false;
-    }
+  function renderHealth(h){
+    const items=[
+      ["AMFI matched",h.amfiMatchedCount],["Not matched",h.amfiUnmatchedCount],
+      ["NAV mismatches",h.navMismatchCount],["Historical records",h.historicalCount],
+      ["Zero NAV",h.zeroNavCount],["Plan unspecified",h.unspecifiedPlanCount]
+    ];
+    healthEl.replaceChildren();
+    for(const [label,value] of items){const cell=document.createElement("div"),strong=document.createElement("strong");strong.textContent=Number(value||0).toLocaleString("en-IN");cell.append(strong,document.createTextNode(label));healthEl.append(cell);}
+    healthEl.hidden=false;
   }
-
-  searchEl.addEventListener("input", render);
-  categoryEl.addEventListener("change", render);
-  refreshEl.addEventListener("click", load);
-  load();
+  async function load(){
+    refreshEl.disabled=true;status("Retrieving latest published NAVs and checking AMFI records…");
+    try{
+      const response=await fetch("/api/mf/schemes",{headers:{Accept:"application/json"},cache:"no-store"});
+      const data=await response.json();
+      if(!response.ok){status(data.message||data.error||"NAV data is temporarily unavailable.");schemes=[];countEl.textContent="";resultsEl.replaceChildren();healthEl.hidden=true;return;}
+      schemes=Array.isArray(data.schemes)?data.schemes:[];latestDate=data.latestNavDate||null;
+      const health=data.health||{};
+      status(`Provider: ${data.source} · Retrieved: ${new Date(data.fetchedAt).toLocaleString("en-IN")} · Latest NAV date: ${latestDate||"not supplied"} · AMFI cross-check: ${health.amfiStatus||"not available"}. ${data.sourceNote||""}`);
+      renderHealth(health);render();
+    }catch{status("Could not reach the NAV data service. Please retry later.");}
+    finally{refreshEl.disabled=false;}
+  }
+  searchEl.addEventListener("input",render);categoryEl.addEventListener("change",render);refreshEl.addEventListener("click",load);load();
 })();
 </script>
 </body>
