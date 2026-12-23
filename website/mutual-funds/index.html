@@ -44,7 +44,7 @@
 </div>
 <div class="sip-actions"><button class="btn" id="sip-find" type="button">Show matching schemes</button><button class="btn btn-secondary" id="sip-clear" type="button">Reset</button></div>
 <div id="sip-results" class="sip-results" aria-live="polite"></div>
-<p class="sip-disclaimer">This tool only groups schemes using broad category labels, time horizon and stated risk comfort. It does not assess your finances, capacity for loss, tax position, or suitability. Review the Scheme Information Document and Risk-o-meter, and consider professional advice where needed. Scheme returns are not guaranteed. The directory does not establish Corbitrage’s authorisation to distribute every listed scheme.</p>
+<p class="sip-disclaimer">This tool only filters Regular Plan schemes from Corbitrage’s empanelled AMCs and groups them using broad category labels, time horizon and stated risk comfort. It does not assess your finances, capacity for loss, tax position, or suitability. Review the Scheme Information Document and Risk-o-meter, and consider professional advice where needed. Scheme returns are not guaranteed. The directory does not establish Corbitrage’s authorisation to distribute every listed scheme.</p>
 </section>
 <section aria-labelledby="explorer-title">
 <h2 id="explorer-title">Search schemes</h2>
@@ -172,13 +172,19 @@
     else if(horizon==="3to5")groups=["debt","hybrid"];
     else if(horizon==="5to7")groups=risk==="low"?["debt","hybrid"]:["hybrid","equity"];
     else groups=risk==="low"?["hybrid","debt"]:risk==="moderate"?["hybrid","equity","index"]:["equity","index","hybrid"];
-    const matches=schemes.filter(s=>sipCategoryMatch(s,groups)&&Number(s.nav)>0&&s.plan&&/regular/i.test(String(s.plan)));
+    const empanelledAmcMatchers=[
+      /axis/i,/canara\s+robeco/i,/hdfc/i,/icici\s+prudential/i,/nippon/i,/\bsbi\b/i,/tata/i
+    ];
+    const isEmpanelledAmc=s=>empanelledAmcMatchers.some(pattern=>pattern.test(String(s.amc||"")));
+    const matches=schemes.filter(s=>sipCategoryMatch(s,groups)&&Number(s.nav)>0&&s.plan&&/regular/i.test(String(s.plan))&&isEmpanelledAmc(s));
+    // Commission schedules are not present in the public NAV feed. Until verified schedule data is connected,
+    // do not fabricate commission rankings; show eligible empanelled-AMC schemes alphabetically.
     matches.sort((a,b)=>String(a.schemeName||"").localeCompare(String(b.schemeName||"")));
     const shown=matches.slice(0,12);
     sipResultsEl.replaceChildren();
     const intro=document.createElement("div");intro.className="sip-explain";
     const goal=sipGoalEl.options[sipGoalEl.selectedIndex].text,amount=Number(sipAmountEl.value);
-    let message="For "+goal.toLowerCase()+" over "+sipHorizonEl.options[sipHorizonEl.selectedIndex].text.toLowerCase()+", with "+sipRiskEl.options[sipRiskEl.selectedIndex].text.toLowerCase()+", explore "+groups.map(g=>g==="index"?"Index / ETF":g[0].toUpperCase()+g.slice(1)).join(", ")+" categories. "+matches.length.toLocaleString("en-IN")+" Regular Plan scheme records matched the broad category filters; showing up to 12 in alphabetical order. ";
+    let message="For "+goal.toLowerCase()+" over "+sipHorizonEl.options[sipHorizonEl.selectedIndex].text.toLowerCase()+", with "+sipRiskEl.options[sipRiskEl.selectedIndex].text.toLowerCase()+", explore "+groups.map(g=>g==="index"?"Index / ETF":g[0].toUpperCase()+g.slice(1)).join(", ")+" categories. "+matches.length.toLocaleString("en-IN")+" Regular Plan scheme records from Corbitrage’s empanelled AMCs matched; showing up to 12 in alphabetical order. Commission rates are not currently available in this public feed, so this list is not ranked by commission. ";
     message+=amount>=100?"Your stated SIP amount is ₹"+amount.toLocaleString("en-IN")+" per month; it is not used to rank schemes.":"The monthly SIP amount is optional and does not rank schemes.";
     intro.textContent=message;sipResultsEl.append(intro);
     if(!shown.length){const empty=document.createElement("p");empty.textContent="No matching Regular Plan records were found in the current data. Try a different time horizon or risk comfort, or browse the full directory.";sipResultsEl.append(empty);return;}
@@ -186,7 +192,7 @@
     for(const s of shown){
       const card=document.createElement("article");card.className="sip-result-card";
       const title=document.createElement("h3");title.textContent=s.schemeName;
-      const meta=document.createElement("p");meta.textContent=(s.amc||"AMC not identified")+" · "+(s.category||"Category not specified");
+      const meta=document.createElement("p");meta.textContent=(s.amc||"AMC not identified")+" · Empanelled AMC · Regular Plan · "+(s.category||"Category not specified");
       const nav=document.createElement("p");nav.textContent="Latest AMFI NAV: ₹"+Number(s.nav).toFixed(4)+" · "+s.navDate;
       const detail=document.createElement("details"),summary=document.createElement("summary");summary.textContent="View historical CAGR";
       const ret=document.createElement("p");ret.className="mf-returns";ret.textContent="Historical CAGR loads when opened; unavailable or unmatched values are withheld.";
