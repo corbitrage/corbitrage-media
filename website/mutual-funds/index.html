@@ -182,7 +182,7 @@
     // remain available in the full directory, but should not appear as duplicate SIP Finder choices.
     const unique=new Map();
     for(const s of eligible){
-      const key=[String(s.amc||"").toLowerCase(),String(s.schemeName||"").toLowerCase().replace(/\\s+/g," ").trim()].join("|");
+      const key=[String(s.amc||"").toLowerCase(),String(s.schemeName||"").toLowerCase().replace(/\s+/g," ").trim()].join("|");
       const prior=unique.get(key);
       if(!prior||String(s.navDateISO)>String(prior.navDateISO))unique.set(key,s);
     }
@@ -211,7 +211,7 @@
       const analysisButton=document.createElement("button");analysisButton.type="button";analysisButton.className="btn btn-secondary";analysisButton.textContent="Load risk & benchmark analysis";
       const analysisBox=document.createElement("div");analysisBox.className="sip-explain";analysisBox.hidden=true;
       analysisButton.addEventListener("click",async()=>{analysisButton.disabled=true;analysisButton.textContent="Loading analysis…";analysisBox.hidden=false;analysisBox.textContent="Checking AMFI identity, historical NAV and benchmark data…";
-        try{const response=await fetch("/api/mf/analysis?schemeCode="+encodeURIComponent(s.schemeCode),{headers:{Accept:"application/json"}});const raw=await response.text();let data=null;try{data=raw?JSON.parse(raw):null;}catch{data=null;}if(!response.ok||!data){const edgeCode=(raw.match(/error code:\\s*(\\d+)/i)||[])[1];throw new Error(edgeCode==="1016"?"Analysis service is temporarily unreachable (Cloudflare origin error 1016). Please retry later.":"Analysis service returned an invalid response. Please retry later.");}if(!data.available)throw new Error(data.reason||data.error||"Analysis unavailable");
+        try{const response=await fetch("/api/mf/analysis?schemeCode="+encodeURIComponent(s.schemeCode),{headers:{Accept:"application/json"}});const raw=await response.text();let data=null;try{data=raw?JSON.parse(raw):null;}catch{data=null;}if(!response.ok||!data){const edgeCode=(raw.match(/error code:\s*(\d+)/i)||[])[1];throw new Error(edgeCode==="1016"?"Analysis service is temporarily unreachable (Cloudflare origin error 1016). Please retry later.":"Analysis service returned an invalid response. Please retry later.");}if(!data.available)throw new Error(data.reason||data.error||"Analysis unavailable");
           const lines=[];lines.push("As of "+data.asOfDate+" · Historical observations: "+data.observations);
           for(const period of ["1Y","3Y","5Y"]){const m=data.metrics?.[period];if(m)lines.push(period+": CAGR "+(m.cagr??"—")+"% · Annualised volatility "+(m.annualisedVolatility??"—")+"% · Maximum drawdown "+(m.maxDrawdown??"—")+"% · Downside deviation "+(m.downsideDeviation??"—")+"%");else lines.push(period+": insufficient validated history");}
           const b=data.benchmark||{};lines.push("Filed benchmark: "+(b.name||"Not available"));if(b.available)lines.push("Benchmark TRI: "+b.matchedName+" · Fund CAGR "+b.fundCagr+"% · Benchmark CAGR "+b.benchmarkCagr+"% · Active return "+b.annualisedActiveReturn+"% · Tracking error "+b.trackingError+"% · Beta "+b.beta+" · Information ratio "+b.informationRatio);else lines.push("Benchmark comparison withheld: "+(b.reason||"No exact TRI match"));
