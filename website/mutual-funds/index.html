@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mutual Fund Explorer | Corbitrage</title>
 <meta name="description" content="Explore Indian mutual fund scheme identifiers and latest NAVs from AMFI, with source dates and investor education.">
-<meta name="robots" content="noindex,nofollow">
+<meta name="robots" content="index,follow">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="/assets/css/styles.css?v=20261125-mobilehdr">
 <style>
@@ -26,8 +26,8 @@
 <p class="lead">Search scheme names and AMCs, and review the latest NAV published by AMFI with its reported date.</p>
 <p class="small">This public directory is factual and does not imply Corbitrage is empanelled with every AMC or authorised to distribute every listed scheme.</p>
 <div class="mf-note" role="note">
-<strong>Controlled preview — live data access is gated.</strong>
-<p>The AMFI NAV source adapter is implemented. Live retrieval remains disabled until source reuse permission and compliance approval are recorded in the deployment environment. No invented or sample NAVs are displayed.</p>
+<strong>Public information directory — live NAV access is currently gated.</strong>
+<p>This page is publicly accessible for scheme discovery and investor education. Live NAV data will be displayed only after AMFI source-reuse permission and compliance approval are documented. No invented or sample NAVs are displayed.</p>
 </div>
 </section>
 <section aria-labelledby="explorer-title">
@@ -71,6 +71,7 @@
   const categoryEl = document.getElementById("scheme-category");
   const refreshEl = document.getElementById("scheme-refresh");
   let schemes = [];
+  let dataLatestNavDate = null;
 
   function showStatus(message) { statusEl.textContent = message; }
   function render() {
@@ -93,10 +94,21 @@
       const details = document.createElement("p");
       details.className = "mf-meta";
       details.textContent = `Code: ${scheme.schemeCode} · ${scheme.category}`;
+      const plan = document.createElement("p");
+      plan.className = "mf-meta";
+      plan.textContent = `Plan: ${scheme.plan || "Not specified in AMFI extract"} · Option: ${scheme.option || "Not specified in AMFI extract"}`;
+      const group = document.createElement("p");
+      group.className = "mf-meta";
+      group.textContent = `AMFI source group: ${scheme.schemeGroup || "Not specified"}`;
       const nav = document.createElement("p");
       nav.className = "mf-meta";
-      nav.textContent = `Latest NAV: ₹${Number(scheme.nav).toFixed(4)} · Date: ${scheme.navDate || "not supplied"}`;
-      card.append(title, amc, details, nav);
+      if (Number(scheme.nav) === 0) {
+        nav.textContent = `NAV: ₹0.0000 · Date: ${scheme.navDate || "not supplied"} · Zero NAV — verify scheme status; not an investability indicator.`;
+      } else {
+        const older = dataLatestNavDate && scheme.navDate !== dataLatestNavDate;
+        nav.textContent = `NAV: ₹${Number(scheme.nav).toFixed(4)} · Date: ${scheme.navDate || "not supplied"}${older ? " · Older NAV date than the latest date in this AMFI extract — check current data before relying on it." : ""}`;
+      }
+      card.append(title, amc, details, plan, group, nav);
       resultsEl.append(card);
     }
     if (schemes.length && !filtered.length) showStatus("No schemes match those filters. Try a broader search.");
@@ -120,7 +132,8 @@
         return;
       }
       schemes = Array.isArray(data.schemes) ? data.schemes : [];
-      showStatus(`Source: AMFI · Retrieved: ${new Date(data.fetchedAt).toLocaleString("en-IN")} · NAV date is shown separately for each scheme.`);
+      dataLatestNavDate = data.latestNavDate || null;
+      showStatus(`Source: AMFI · Retrieved: ${new Date(data.fetchedAt).toLocaleString("en-IN")} · Latest NAV date in this extract: ${dataLatestNavDate || "not supplied"}. Older dates and zero NAVs are explicitly flagged; these labels do not establish scheme status.`);
       render();
     } catch {
       showStatus("Could not reach the scheme data service. Please try again later.");
