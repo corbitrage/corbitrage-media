@@ -10,6 +10,9 @@
 <link rel="stylesheet" href="/assets/css/styles.css?v=20261215-space">
 <style>
 .mf-hero{padding:54px 0 28px}.mf-hero h1{max-width:760px;font-size:clamp(2rem,5vw,3.4rem);line-height:1.12;margin:12px 0}.mf-hero .lead{max-width:760px}.mf-note{border:1px solid #d9c58d;background:#fbf4df;border-radius:14px;padding:16px 18px;margin:22px 0}.mf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0}.mf-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}.mf-card h2{font-size:1.12rem;margin:0 0 8px}.mf-card p{margin:0;color:var(--muted)}.mf-search{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.mf-search input,.mf-search select{min-height:46px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:white;color:var(--ink);font:inherit}.mf-search input{flex:1;min-width:220px}.mf-search button{border:0;cursor:pointer}.mf-search{align-items:center}.mf-search input[type=number]{max-width:140px}.mf-search input[type=date]{max-width:170px}.mf-filter-panel,.mf-data-panel{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:14px 0;background:var(--surface)}.mf-filter-panel summary,.mf-data-panel summary,.mf-result details summary{cursor:pointer;font-weight:650;color:var(--brand-dark)}.mf-filter-panel[open] summary,.mf-data-panel[open] summary{margin-bottom:12px}.mf-result details{margin-top:10px}.mf-result-details{padding-top:10px}.mf-result-details .mf-meta{overflow-wrap:anywhere}.mf-result .mf-primary-action{margin-top:8px}#scheme-compare{overflow-x:auto}#scheme-compare table{border-collapse:collapse;font-size:.84rem}#scheme-compare th,#scheme-compare td{padding:8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.mf-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}.mf-result{border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}.mf-result h3{font-size:1rem;margin:0 0 6px;overflow-wrap:anywhere}.mf-meta{font-size:.86rem;color:var(--muted);margin:4px 0}.mf-status{padding:12px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--line);margin:12px 0}.mf-health{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}.mf-health div{padding:10px;border:1px solid var(--line);border-radius:10px;font-size:.84rem}.mf-health strong{display:block;font-size:1.15rem}.mf-warning{color:#8a4b08}.mf-returns{font-size:.9rem;font-weight:600;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);color:var(--ink)}.mf-returns-note{font-size:.78rem;font-weight:400;color:var(--muted)}.mf-footer{border-top:1px solid var(--line);margin-top:36px;padding:24px 0;color:var(--muted);font-size:.92rem}@media(max-width:760px){.mf-grid,.mf-results{grid-template-columns:1fr}.mf-health{grid-template-columns:repeat(2,minmax(0,1fr))}.mf-hero{padding-top:32px}}
+
+/* On-page SIP Finder */
+.sip-finder{border:1px solid var(--line);border-radius:18px;padding:22px;margin:8px 0 30px;background:var(--surface)}.sip-finder h2{margin:0 0 8px}.sip-finder-intro{color:var(--muted);max-width:760px}.sip-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}.sip-field{display:flex;flex-direction:column;gap:7px}.sip-field label{font-weight:650;font-size:.9rem}.sip-field select,.sip-field input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:white;color:var(--ink);font:inherit}.sip-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sip-results{margin-top:18px}.sip-results-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.sip-result-card{border:1px solid var(--line);border-radius:12px;padding:15px;min-width:0}.sip-result-card h3{font-size:1rem;margin:0 0 5px;overflow-wrap:anywhere}.sip-result-card p{font-size:.86rem;color:var(--muted);margin:5px 0}.sip-explain{border-left:3px solid var(--brand);padding:10px 12px;margin:12px 0;background:var(--surface)}.sip-disclaimer{font-size:.82rem;color:var(--muted);margin-top:14px}@media(max-width:760px){.sip-steps,.sip-results-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -19,15 +22,29 @@
 <nav class="main" aria-label="Main">
 <a href="/">Home</a><a href="/start-investing.html">Start investing</a><a href="/#services">Services</a><a href="/#calculators">Calculators</a><a href="/mutual-funds/" aria-current="page">Explore funds</a><a href="/#markets">Markets</a><a href="/#videos">Videos</a><a href="/#partners">Investors &amp; distributors</a><a href="/#contact">Contact</a><a href="/blog/">Blog</a><a href="/disclosures.html">Disclosures</a>
 </nav>
-<a class="btn" href="https://wa.me/918332904448">WhatsApp us</a>
+<a class="btn" href="#sip-finder">Find a SIP</a>
 </div></header>
 <main id="main" class="wrap">
 <section class="mf-hero">
 <span class="tag">Mutual Fund Discovery · Investor Education</span>
 <h1>Find a mutual fund for your SIP.</h1>
 <p class="lead">Search a scheme, or get help comparing options for your goal.</p>
-<p><a class="btn" href="https://wa.me/918332904448?text=Hi%20Corbitrage%2C%20please%20help%20me%20compare%20mutual%20fund%20options%20for%20a%20SIP.">Get help choosing a SIP</a></p>
+
 <details class="mf-note"><summary>Data sources and important information</summary><p>AMFI is the primary source for displayed NAVs, reported dates and scheme metadata. Historical CAGR uses MFapi.in NAV history only when its latest NAV and date reconcile to AMFI by exact Growth ISIN. Unverified returns are withheld. CAGR is shown for Growth options only; IDCW returns are not calculated because distributions require total-return treatment. NAVs are not intraday prices. This directory does not imply Corbitrage is empanelled with every AMC or authorised to distribute every listed scheme. Verify scheme details with <a href="https://www.amfiindia.com/net-asset-value/nav-download" target="_blank" rel="noopener noreferrer">AMFI</a> or the relevant AMC.</p></details>
+</section>
+
+<section id="sip-finder" class="sip-finder" aria-labelledby="sip-finder-title">
+<h2 id="sip-finder-title">Find funds to explore for your SIP</h2>
+<p class="sip-finder-intro">Answer three quick questions to narrow the scheme directory. Your answers create an educational category shortlist—not a personalised investment recommendation.</p>
+<div class="sip-steps">
+<div class="sip-field"><label for="sip-goal">1. What are you investing for?</label><select id="sip-goal"><option value="wealth">Long-term wealth</option><option value="education">Child’s education</option><option value="retirement">Retirement</option><option value="other">Another goal</option></select></div>
+<div class="sip-field"><label for="sip-horizon">2. When may you need the money?</label><select id="sip-horizon"><option value="lt3">Under 3 years</option><option value="3to5">3–5 years</option><option value="5to7">5–7 years</option><option value="gt7" selected>More than 7 years</option></select></div>
+<div class="sip-field"><label for="sip-risk">3. How comfortable are you with market ups and downs?</label><select id="sip-risk"><option value="low">Prefer lower fluctuations</option><option value="moderate" selected>Can accept some fluctuations</option><option value="high">Comfortable with higher fluctuations</option></select></div>
+<div class="sip-field"><label for="sip-amount">Monthly SIP amount (optional)</label><input id="sip-amount" type="number" min="100" step="100" inputmode="numeric" placeholder="e.g. 3000"></div>
+</div>
+<div class="sip-actions"><button class="btn" id="sip-find" type="button">Show matching schemes</button><button class="btn btn-secondary" id="sip-clear" type="button">Reset</button></div>
+<div id="sip-results" class="sip-results" aria-live="polite"></div>
+<p class="sip-disclaimer">This tool only groups schemes using broad category labels, time horizon and stated risk comfort. It does not assess your finances, capacity for loss, tax position, or suitability. Review the Scheme Information Document and Risk-o-meter, and consider professional advice where needed. Scheme returns are not guaranteed. The directory does not establish Corbitrage’s authorisation to distribute every listed scheme.</p>
 </section>
 <section aria-labelledby="explorer-title">
 <h2 id="explorer-title">Search schemes</h2>
@@ -96,8 +113,7 @@
     if(returnsCache.has(code))return returnsCache.get(code);
     if(returnsPending.has(code))return returnsPending.get(code);
     const pending=(async()=>{
-      try{
-        const response=await fetch(`/api/mf/returns?schemeCode=${encodeURIComponent(code)}`,{headers:{Accept:"application/json"}});
+      try{        const response=await fetch(`/api/mf/returns?schemeCode=${encodeURIComponent(code)}`,{headers:{Accept:"application/json"}});
         const data=await response.json();
         if(!response.ok&&!data.returns)throw new Error(data.error||"Historical returns unavailable");
         returnsCache.set(code,data);return data;
@@ -143,6 +159,48 @@
     }
     table.append(tbody);compareEl.append(heading,clear,table);
   }
+  const sipGoalEl=document.getElementById("sip-goal"),sipHorizonEl=document.getElementById("sip-horizon"),sipRiskEl=document.getElementById("sip-risk"),sipAmountEl=document.getElementById("sip-amount"),sipResultsEl=document.getElementById("sip-results");
+  function sipCategoryMatch(s,groups){
+    const text=(String(s.category||"")+" "+String(s.schemeGroup||"")).toLowerCase();
+    return groups.some(g=>g==="debt"?/debt|liquid|money market|gilt|duration|credit risk|overnight|floater/.test(text):g==="hybrid"?/hybrid|balanced|multi asset|equity savings|arbitrage/.test(text):g==="equity"?/equity|large cap|mid cap|small cap|flexi cap|focused|value|contra|elss|thematic|sectoral/.test(text):g==="index"?/index|etf|exchange traded/.test(text):false);
+  }
+  function findSipSchemes(){
+    if(!schemes.length){sipResultsEl.textContent="Scheme data is still loading. Please try again shortly.";return;}
+    const horizon=sipHorizonEl.value,risk=sipRiskEl.value;
+    let groups=[];
+    if(horizon==="lt3")groups=["debt"];
+    else if(horizon==="3to5")groups=["debt","hybrid"];
+    else if(horizon==="5to7")groups=risk==="low"?["debt","hybrid"]:["hybrid","equity"];
+    else groups=risk==="low"?["hybrid","debt"]:risk==="moderate"?["hybrid","equity","index"]:["equity","index","hybrid"];
+    const matches=schemes.filter(s=>sipCategoryMatch(s,groups)&&Number(s.nav)>0&&s.plan&&/regular/i.test(String(s.plan)));
+    matches.sort((a,b)=>String(a.schemeName||"").localeCompare(String(b.schemeName||"")));
+    const shown=matches.slice(0,12);
+    sipResultsEl.replaceChildren();
+    const intro=document.createElement("div");intro.className="sip-explain";
+    const goal=sipGoalEl.options[sipGoalEl.selectedIndex].text,amount=Number(sipAmountEl.value);
+    let message="For "+goal.toLowerCase()+" over "+sipHorizonEl.options[sipHorizonEl.selectedIndex].text.toLowerCase()+", with "+sipRiskEl.options[sipRiskEl.selectedIndex].text.toLowerCase()+", explore "+groups.map(g=>g==="index"?"Index / ETF":g[0].toUpperCase()+g.slice(1)).join(", ")+" categories. "+matches.length.toLocaleString("en-IN")+" Regular Plan scheme records matched the broad category filters; showing up to 12 in alphabetical order. ";
+    message+=amount>=100?"Your stated SIP amount is ₹"+amount.toLocaleString("en-IN")+" per month; it is not used to rank schemes.":"The monthly SIP amount is optional and does not rank schemes.";
+    intro.textContent=message;sipResultsEl.append(intro);
+    if(!shown.length){const empty=document.createElement("p");empty.textContent="No matching Regular Plan records were found in the current data. Try a different time horizon or risk comfort, or browse the full directory.";sipResultsEl.append(empty);return;}
+    const grid=document.createElement("div");grid.className="sip-results-grid";
+    for(const s of shown){
+      const card=document.createElement("article");card.className="sip-result-card";
+      const title=document.createElement("h3");title.textContent=s.schemeName;
+      const meta=document.createElement("p");meta.textContent=(s.amc||"AMC not identified")+" · "+(s.category||"Category not specified");
+      const nav=document.createElement("p");nav.textContent="Latest AMFI NAV: ₹"+Number(s.nav).toFixed(4)+" · "+s.navDate;
+      const detail=document.createElement("details"),summary=document.createElement("summary");summary.textContent="View historical CAGR";
+      const ret=document.createElement("p");ret.className="mf-returns";ret.textContent="Historical CAGR loads when opened; unavailable or unmatched values are withheld.";
+      detail.addEventListener("toggle",()=>{if(detail.open)loadReturns(s.schemeCode,ret);});detail.append(summary,ret);
+      const add=document.createElement("button");add.type="button";add.className="btn";add.textContent=selected.has(String(s.schemeCode))?"Selected for comparison":"Add to comparison";
+      add.disabled=!selected.has(String(s.schemeCode))&&selected.size>=4;
+      add.addEventListener("click",()=>{if(selected.has(String(s.schemeCode)))selected.delete(String(s.schemeCode));else if(selected.size<4)selected.set(String(s.schemeCode),s);renderCompare();add.textContent=selected.has(String(s.schemeCode))?"Selected for comparison":"Add to comparison";});
+      card.append(title,meta,nav,detail,add);grid.append(card);
+    }
+    sipResultsEl.append(grid);
+    const browse=document.createElement("p");browse.className="small";browse.textContent="Need a wider view? Use Search schemes below to explore the complete directory and its filters.";sipResultsEl.append(browse);
+  }
+  document.getElementById("sip-find").addEventListener("click",findSipSchemes);
+  document.getElementById("sip-clear").addEventListener("click",()=>{sipGoalEl.value="wealth";sipHorizonEl.value="gt7";sipRiskEl.value="moderate";sipAmountEl.value="";sipResultsEl.replaceChildren();});
   function render(){
     if(returnsObserver)returnsObserver.disconnect();
     const term=searchEl.value.trim().toLowerCase();
