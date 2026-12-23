@@ -58,7 +58,7 @@ export async function onRequest({ request, env }) {
     }
     const body = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     const schemes = parseAmfi(body);
-    const latestNavDate = schemes.reduce((latest, scheme) => !latest || scheme.navDate > latest ? scheme.navDate : latest, null);
+    const latestNavDate = schemes.reduce((latest, scheme) => !latest || Date.parse(scheme.navDate) > Date.parse(latest) ? scheme.navDate : latest, null);
     if (!schemes.length) return json({ error: "AMFI response could not be validated" }, 502, { "Cache-Control": "no-store" });
 
     return json({
