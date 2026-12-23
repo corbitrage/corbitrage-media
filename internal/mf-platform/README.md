@@ -36,3 +36,14 @@ Status: planning and non-production foundation. This directory is internal and i
 - `schema.sql`: proposed D1 schema; not yet applied to any database.
 - `screening-policy.md`: eligibility and review controls.
 - `data-source-register.csv`: source onboarding checklist; entries are candidates, not verified permissions.
+
+
+## AMFI directory adapter (implementation status)
+- Pages Function: `functions/api/mf/schemes.js`, exposed as `GET /api/mf/schemes`.
+- Source endpoint: `https://www.amfiindia.com/spages/NAVAll.txt` (AMFI's public latest-NAV text download).
+- The adapter parses scheme code, scheme name, AMC heading, broad source scheme group, NAV and NAV date; it does not calculate returns, rank schemes, or generate recommendations.
+- The explorer UI supports text search and broad category filtering, displays a maximum of 100 matches at a time, and shows source retrieval time separately from each NAV date.
+- **Fail-closed deployment flags:** set both `MF_EXPLORER_ENABLED=true` and `MF_DATA_REUSE_APPROVED=true` only after documented legal/source-reuse approval. If either is absent/false, the endpoint returns HTTP 503 with `MF_DATA_GATED`; no scheme data is served.
+- The AMFI page confirms that latest NAV reports are downloadable, but public availability alone is not treated as a licence or permission to republish. Permission status remains `review_required`.
+- Parser validation against a fresh AMFI response, source terms review, AMC classification reconciliation, security review and compliance approval remain launch blockers.
+- No database, schedule, production environment variable, deployment, or existing lead/social integration was changed by this commit.
