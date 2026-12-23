@@ -25,10 +25,7 @@
 <h1>Explore mutual funds with clarity.</h1>
 <p class="lead">Search scheme names and AMCs, and review the latest NAV published by AMFI with its reported date.</p>
 <p class="small">This public directory is factual and does not imply Corbitrage is empanelled with every AMC or authorised to distribute every listed scheme.</p>
-<div class="mf-note" role="note">
-<strong>Public information directory — live NAV access is currently gated.</strong>
-<p>This page is publicly accessible for scheme discovery and investor education. Live NAV data will be displayed only after AMFI source-reuse permission and compliance approval are documented. No invented or sample NAVs are displayed.</p>
-</div>
+<div class="mf-note" role="note"><strong>Latest published NAV data — not intraday prices.</strong><p>NAVs are generally published after the valuation process, not continuously like share prices. This explorer retrieves the latest available dataset from MFapi.in, a third-party API describing its data as an AMFI-sourced mirror. Check the reported NAV date and verify important information with AMFI or the AMC.</p></div>
 </section>
 <section aria-labelledby="explorer-title">
 <h2 id="explorer-title">Mutual Fund Explorer</h2>
@@ -122,7 +119,7 @@
       const data = await response.json();
       if (!response.ok) {
         if (data.code === "MF_DATA_GATED") {
-          showStatus("Live data is intentionally gated pending confirmation of source reuse permission and compliance approval. The interface is ready; no NAV data has been fabricated.");
+          showStatus("The NAV data service is currently unavailable. Please retry shortly; no sample NAVs are shown.");
         } else {
           showStatus(data.message || data.error || "AMFI data is temporarily unavailable.");
         }
@@ -133,7 +130,7 @@
       }
       schemes = Array.isArray(data.schemes) ? data.schemes : [];
       dataLatestNavDate = data.latestNavDate || null;
-      showStatus(`Source: AMFI · Retrieved: ${new Date(data.fetchedAt).toLocaleString("en-IN")} · Latest NAV date in this extract: ${dataLatestNavDate || "not supplied"}. Older dates and zero NAVs are explicitly flagged; these labels do not establish scheme status.`);
+      showStatus(`Source: ${data.source || "NAV data provider"} · Retrieved: ${new Date(data.fetchedAt).toLocaleString("en-IN")} · Latest NAV date in provider dataset: ${dataLatestNavDate || "not supplied"}. NAV is not an intraday price. ${data.sourceNote || ""}`);
       render();
     } catch {
       showStatus("Could not reach the scheme data service. Please try again later.");
