@@ -2,7 +2,7 @@ import { parseAmfi } from "../../lib/amfi-parser.mjs";
 import { qualityFor, compareNav } from "../../lib/mf-data-quality.mjs";
 
 const MFAPI_URL = "https://api.mfapi.in/mf/latest";
-const AMFI_URL = "https://www.amfiindia.com/spages/NAVAll.txt";
+const AMFI_URLS = ["https://portal.amfiindia.com/spages/NAVAll.txt", "https://www.amfiindia.com/spages/NAVAll.txt"];
 const MAX_BYTES = 15 * 1024 * 1024;
 const TIMEOUT_MS = 20000;
 
@@ -89,12 +89,24 @@ async function getSource(url, accept) {
   return boundedText(response, MAX_BYTES);
 }
 
+async function getAmfiSource() {
+  const errors = [];
+  for (const url of AMFI_URLS) {
+    try {
+      return { text: await getSource(url, "text/plain, text/*;q=0.9"), url };
+    } catch (error) {
+      errors.push(`${url}: ${error instanceof Error ? error.message : "request failed"}`);
+    }
+  }
+  throw new Error(errors.join("; "));
+}
+
 export async function onRequest({ request }) {
   if (request.method !== "GET") return json({ error: "Method not allowed" }, 405, { Allow: "GET" });
   try {
     const [providerResult, amfiResult] = await Promise.allSettled([
       getSource(MFAPI_URL, "application/json"),
-      getSource(AMFI_URL, "text/plain, text/*;q=0.9"),
+      getAmfiSource(),
     ]);
     if (providerResult.status !== "fulfilled") {
       return json({ error: "NAV data provider is temporarily unavailable", code: "MF_SOURCE_UNAVAILABLE" }, 502, { "Cache-Control": "no-store" });
@@ -112,10 +124,11 @@ export async function onRequest({ request }) {
     let amfiError = null;
     if (amfiResult.status === "fulfilled") {
       try {
-        const officialRows = parseAmfi(amfiResult.value);
+        const officialRows = parseAmfi(amfiResult.value.text);
         if (!officialRows.length) throw new Error("AMFI response contained no recognised eight-column NAV rows");
         amfiMap = new Map(officialRows.map((row) => [row.schemeCode, row]));
         amfiStatus = "available";
+        var amfiSourceUrl = amfiResult.value.url;
       } catch (error) {
         amfiError = error instanceof Error ? error.message : "AMFI parse failed";
       }
@@ -158,12 +171,14 @@ export async function onRequest({ request }) {
       historicalCount: schemes.filter((s) => s.dataQuality.status === "historical").length,
       unspecifiedPlanCount: schemes.filter((s) => !s.plan).length,
       amfiError,
+      amfiSourceUrl: amfiStatus === "available" ? amfiSourceUrl : null,
     };
     const latest = schemes.reduce((best, s) => !best || s.navDateISO > best.navDateISO ? s : best, null);
     return json({
       source: "MFapi.in",
       sourceUrl: MFAPI_URL,
       officialCrossCheck: "AMFI NAVAll.txt",
+      officialCrossCheckUrl: amfiStatus === "available" ? amfiSourceUrl : null,
       sourceNote: amfiStatus === "available"
         ? "NAV values are sourced from MFapi.in and cross-checked by scheme code against the current AMFI NAV extract where a matching record exists. MFapi.in is a third-party API; verify important values with AMFI or the AMC."
         : "NAV values are sourced from MFapi.in. The official AMFI cross-check is temporarily unavailable; scheme metadata and values are not independently verified in this response.",
