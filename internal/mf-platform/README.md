@@ -12,10 +12,10 @@ Status: isolated implementation branch; not yet merged into production.
 
 ## Source architecture
 - Primary NAV retrieval provider: MFapi.in bulk latest endpoint, `https://api.mfapi.in/mf/latest`.
-- Official cross-check: AMFI NAVAll text feed, `https://www.amfiindia.com/spages/NAVAll.txt`.
+- Official cross-check: AMFI NAVAll text feed, `https://portal.amfiindia.com/spages/NAVAll.txt` (primary) with `https://www.amfiindia.com/spages/NAVAll.txt` as fallback.
 - AMFI's official NAV download page: `https://www.amfiindia.com/net-asset-value/nav-download`.
 - MFapi.in is a third-party API describing its dataset as an AMFI-sourced mirror. Public API availability is not proof of commercial redistribution rights; written rights and legal/compliance review remain production launch checks.
-- The adapter fetches provider and AMFI data independently. Provider data is served only when the provider payload validates. AMFI cross-check failures are surfaced as unavailable; the page does not pretend that a cross-check succeeded.
+- The adapter fetches provider and AMFI data independently. The AMFI adapter tries the official portal host first because the `www` host reset connections from the preview runtime during live testing, then falls back to the `www` host. Provider data is served only when the provider payload validates. AMFI cross-check failures are surfaced as unavailable; the page does not pretend that a cross-check succeeded.
 - Scheme-code matches are enriched with AMFI scheme name, AMC heading, original scheme-group heading, category, plan, option and ISIN fields. Missing plan/option values remain null; no name-based inference is used.
 - NAV comparison is by scheme code, reported NAV date and NAV value (tolerance 0.00005). Differences and unmatched records are explicitly labelled.
 - Freshness labels are relative to the newest NAV date in the same provider dataset: same date, older by fewer than seven days, historical (seven or more days behind), or zero NAV. A historical label is not a claim that a scheme is closed.
