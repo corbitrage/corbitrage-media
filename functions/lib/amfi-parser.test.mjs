@@ -24,6 +24,7 @@ test("parses the actual eight-column AMFI NAVAll layout", () => {
     plan: "Direct Plan",
     option: "Growth Option",
     amc: "Example Mutual Fund",
+    schemeGroup: "Open Ended Schemes( Equity Scheme - Large Cap )",
     category: "Equity",
     nav: 25.1234,
     navDate: "22-Dec-2026",
