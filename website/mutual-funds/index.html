@@ -72,7 +72,7 @@
       const matches=!term||[s.schemeName,s.amc,s.schemeCode].some(v=>String(v||"").toLowerCase().includes(term));
       return matches&&(category==="All"||s.category===category);
     }).slice(0,100);
-    countEl.textContent=schemes.length?`Showing ${filtered.length} of ${schemes.length.toLocaleString("en-IN")} schemes (maximum 100 results shown).`:"";
+    countEl.textContent=schemes.length?`Showing ${filtered.length} of ${schemes.length.toLocaleString("en-IN")} schemes. Latest NAV dates first; zero-NAV records appear last. Maximum 100 results shown.`:"";
     resultsEl.replaceChildren();
     for(const s of filtered){
       const card=document.createElement("article");card.className="mf-result";
@@ -113,6 +113,7 @@
       const data=await response.json();
       if(!response.ok){status(data.message||data.error||"NAV data is temporarily unavailable.");schemes=[];countEl.textContent="";resultsEl.replaceChildren();healthEl.hidden=true;return;}
       schemes=Array.isArray(data.schemes)?data.schemes:[];latestDate=data.latestNavDate||null;
+      schemes.sort((a,b)=>(Number(a.nav)===0)-(Number(b.nav)===0)||String(b.navDateISO||"").localeCompare(String(a.navDateISO||""))||String(a.schemeName||"").localeCompare(String(b.schemeName||"")));
       const health=data.health||{};
       status(`Provider: ${data.source} · Retrieved: ${new Date(data.fetchedAt).toLocaleString("en-IN")} · Latest NAV date: ${latestDate||"not supplied"} · AMFI cross-check: ${health.amfiStatus||"not available"}. ${data.sourceNote||""}`);
       renderHealth(health);render();
