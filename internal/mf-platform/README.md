@@ -1,0 +1,38 @@
+# Corbitrage Mutual Fund Platform — Foundation
+
+Status: planning and non-production foundation. This directory is internal and is outside the Pages output directory (`website/`).
+
+## Scope
+- Public factual mutual-fund explorer covering the Indian scheme universe where source data and reuse permissions are verified.
+- Client-only scheme-selection assistance within the permitted incidental MFD scope.
+- Automated screening with mandatory authorised human approval.
+- Regular Plan distribution through existing authorised infrastructure only.
+
+## Regulatory guardrails
+- Corbitrage Private Limited: AMFI-registered Mutual Fund Distributor, ARN-336411.
+- Do not describe ARN/EUIN as SEBI registration numbers.
+- Do not describe Corbitrage as a SEBI-registered Investment Adviser.
+- Public directory coverage does not imply AMC empanelment or distribution authorisation.
+- Only currently empanelled/authorised schemes may enter a client distribution shortlist.
+- Do not independently execute transactions, hold client money/securities, or collect bank/KYC credentials in the public website.
+- No recommendation is client-visible until human approval and disclosure checks pass.
+- Legal/compliance owner must approve final scope, disclosures, source permissions and partner handoff before any client launch.
+
+## Existing-system protection
+- Work only on branch `mf-platform-foundation`, created from `staging`.
+- Do not modify `main`, production Pages settings, DNS, current lead functions, current webhook safeguards, Make scenario 8646802, social schedules or connected accounts.
+- The prototype at `website/mutual-funds/` is a static shell. It has no live scheme data, no investor login, no recommendation or transaction capability.
+- No deployment is performed by this change.
+
+## Planned phases
+1. Verify legal scope, AMC empanelment and data licences.
+2. Build and reconcile scheme master and official data ingestion.
+3. Build public explorer against verified data.
+4. Add protected client profiling and screening.
+5. Add human approval, disclosures and authorised Regular Plan handoff.
+6. Security, compliance, UAT and separately approved staging deployment.
+
+## Files
+- `schema.sql`: proposed D1 schema; not yet applied to any database.
+- `screening-policy.md`: eligibility and review controls.
+- `data-source-register.csv`: source onboarding checklist; entries are candidates, not verified permissions.
