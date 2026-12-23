@@ -45,5 +45,7 @@ Status: planning and non-production foundation. This directory is internal and i
 - The explorer UI supports text search and broad category filtering, displays a maximum of 100 matches at a time, and shows source retrieval time separately from each NAV date.
 - **Fail-closed deployment flags:** set both `MF_EXPLORER_ENABLED=true` and `MF_DATA_REUSE_APPROVED=true` only after documented legal/source-reuse approval. If either is absent/false, the endpoint returns HTTP 503 with `MF_DATA_GATED`; no scheme data is served.
 - The AMFI page confirms that latest NAV reports are downloadable, but public availability alone is not treated as a licence or permission to republish. Permission status remains `review_required`.
+- Parser unit tests use a clearly synthetic AMFI-shaped fixture and can be run with `node --test functions/lib/amfi-parser.test.mjs`; these tests passed in the development runtime (4/4). They do not establish compatibility with a live AMFI download.
+- The parser is isolated in `functions/lib/amfi-parser.mjs`; the endpoint now enforces the 8 MB limit while streaming the upstream response, before buffering the complete file.
 - Parser validation against a fresh AMFI response, source terms review, AMC classification reconciliation, security review and compliance approval remain launch blockers.
 - No database, schedule, production environment variable, deployment, or existing lead/social integration was changed by this commit.
