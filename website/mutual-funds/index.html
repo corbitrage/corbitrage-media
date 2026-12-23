@@ -30,11 +30,13 @@
 <details class="mf-note"><summary>Data sources and important information</summary><p>AMFI is the primary source for displayed NAVs, reported dates and scheme metadata. Historical CAGR uses MFapi.in NAV history only when its latest NAV and date reconcile to AMFI by exact Growth ISIN. Unverified returns are withheld. CAGR is shown for Growth options only; IDCW returns are not calculated because distributions require total-return treatment. NAVs are not intraday prices. This directory does not imply Corbitrage is empanelled with every AMC or authorised to distribute every listed scheme. Verify scheme details with <a href="https://www.amfiindia.com/net-asset-value/nav-download" target="_blank" rel="noopener noreferrer">AMFI</a> or the relevant AMC.</p></details>
 </section>
 <section aria-labelledby="explorer-title">
-<h2 id="explorer-title">Mutual Fund Explorer</h2>
-
-<div class="mf-search" aria-label="Scheme filters">
+<h2 id="explorer-title">Find a mutual fund scheme</h2>
+<div class="mf-search" aria-label="Scheme search">
 <label class="sr-only" for="scheme-search">Search scheme, code or AMC</label>
-<input id="scheme-search" type="search" placeholder="Search scheme, scheme code or AMC" autocomplete="off">
+<input id="scheme-search" type="search" placeholder="Type a scheme name, code or AMC" autocomplete="off">
+</div>
+<details class="mf-filter-panel"><summary>Filters and sorting</summary>
+<div class="mf-search" aria-label="Additional scheme filters">
 <label class="sr-only" for="scheme-amc">AMC / fund house</label><select id="scheme-amc"><option value="All">All AMCs</option></select>
 <label class="sr-only" for="scheme-category">Scheme category</label>
 <select id="scheme-category"><option value="All">All categories</option><option>Equity</option><option>Debt</option><option>Hybrid</option><option>Index / ETF</option><option>Other</option></select>
@@ -45,12 +47,12 @@
 <label class="sr-only" for="scheme-date-from">NAV date from</label><input id="scheme-date-from" type="date" aria-label="NAV date from">
 <label class="sr-only" for="scheme-date-to">NAV date to</label><input id="scheme-date-to" type="date" aria-label="NAV date to">
 <label class="sr-only" for="scheme-sort">Sort schemes</label><select id="scheme-sort"><option value="date-desc">Latest NAV date</option><option value="name-asc">Scheme name A–Z</option><option value="nav-desc">NAV high to low</option><option value="nav-asc">NAV low to high</option></select>
-<button class="btn" id="scheme-reset" type="button">Clear filters</button>
-<button class="btn" id="scheme-refresh" type="button">Refresh data</button>
+<button class="btn" id="scheme-reset" type="button">Reset filters</button>
 </div>
+</details>
 <div id="scheme-compare" class="mf-status" aria-live="polite" hidden></div>
 <div id="scheme-status" class="mf-status" role="status" aria-live="polite">Checking NAV data sources…</div>
-<details class="mf-data-panel"><summary>Data quality and source information</summary><div id="scheme-health" class="mf-health" aria-label="Data quality summary" hidden></div><p id="scheme-source-note" class="small">AMFI is the primary source for displayed NAVs. Historical CAGR is shown only when the historical NAV series is matched to AMFI.</p><button class="btn" id="scheme-refresh" type="button">Refresh NAV data</button></details>
+<details class="mf-data-panel"><summary>Data quality and source information</summary><details class="mf-data-panel"><summary>Data quality and source information</summary><div id="scheme-health" class="mf-health" aria-label="Data quality summary" hidden></div><p id="scheme-source-note" class="small">AMFI is the primary source for displayed NAVs. Historical CAGR is shown only when the historical NAV series is matched to AMFI.</p><button class="btn" id="scheme-refresh" type="button">Refresh NAV data</button></details><p id="scheme-source-note" class="small">AMFI is the primary source for displayed NAVs. Historical CAGR is shown only when the historical NAV series is matched to AMFI.</p><button class="btn" id="scheme-refresh" type="button">Refresh NAV data</button></details>
 <p id="scheme-count" class="small"></p>
 <div id="scheme-results" class="mf-results"></div>
 </section>
@@ -62,7 +64,8 @@
 <article class="mf-card"><h2>Solution-oriented funds</h2><p>Learn about scheme objectives, restrictions and applicable conditions.</p></article>
 <article class="mf-card"><h2>Other schemes</h2><p>Review official scheme classification and documents before investing.</p></article>
 </section></details>
-<p class="small mf-legal">A mutual fund distributor can help you understand and compare Regular Plan options based on your goals, time horizon and risk comfort, and assist with onboarding and ongoing service.</p>\n<p class="small mf-legal">Corbitrage Private Limited is an AMFI-registered Mutual Fund Distributor (ARN-336411), not a SEBI-registered Investment Adviser. We may receive commission from fund houses on Regular Plans. Mutual fund investments are subject to market risks. Read all scheme-related documents carefully. <a href="/disclosures.html">Full disclosures</a>.</p>
+<p class="small mf-legal">A mutual fund distributor can help you understand and compare Regular Plan options based on your goals, time horizon and risk comfort, and assist with onboarding and ongoing service.</p>\n<p class="small mf-legal">A mutual fund distributor can help you understand and compare Regular Plan options based on your goals, time horizon and risk comfort, and assist with onboarding and ongoing service.</p>
+<p class="small mf-legal">Corbitrage Private Limited is an AMFI-registered Mutual Fund Distributor (ARN-336411), not a SEBI-registered Investment Adviser. We may receive commission from fund houses on Regular Plans. Mutual fund investments are subject to market risks. Read all scheme-related documents carefully. <a href="/disclosures.html">Full disclosures</a>.</p>
 <div class="mf-footer">Corbitrage Private Limited · AMFI-registered Mutual Fund Distributor · ARN-336411</div>
 </main>
 <script>
@@ -211,7 +214,8 @@
       fillSelect(optionEl,schemes.map(s=>s.option),"All options");
       schemes.sort((a,b)=>(Number(a.nav)===0)-(Number(b.nav)===0)||String(b.navDateISO||"").localeCompare(String(a.navDateISO||""))||String(a.schemeName||"").localeCompare(String(b.schemeName||"")));
       const health=data.health||{};
-      status(`NAV data loaded · Latest published NAV date: ${latestDate||"not supplied"}.`);\n      document.getElementById("scheme-source-note").textContent=`Primary NAV source: ${data.source}. Historical cross-check: MFapi.in (${health.providerStatus||"unavailable"}). Retrieved: ${new Date(data.fetchedAt).toLocaleString("en-IN")}. ${data.sourceNote||""} Unmatched or unreconciled returns are withheld.`;
+      status(`NAV data loaded · Latest published NAV date: ${latestDate||"not supplied"}.`);
+      document.getElementById("scheme-source-note").textContent=`Primary NAV source: ${data.source}. Historical cross-check: MFapi.in (${health.providerStatus||"unavailable"}). Retrieved: ${new Date(data.fetchedAt).toLocaleString("en-IN")}. ${data.sourceNote||""} Unmatched or unreconciled returns are withheld.`;
       renderHealth(health);render();
     }catch{status("Could not reach the NAV data service. Please retry later.");}
     finally{refreshEl.disabled=false;}
