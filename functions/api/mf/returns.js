@@ -50,7 +50,7 @@ export async function onRequest({ request }) {
   if (request.method !== "GET") return json({ error:"Method not allowed" }, 405, { Allow:"GET" });
   const url = new URL(request.url);
   const schemeCode = url.searchParams.get("schemeCode") || "";
-  if (!/^\\d{4,8}$/.test(schemeCode)) return json({ error:"A valid AMFI scheme code is required.", code:"INVALID_SCHEME_CODE" }, 400);
+  if (!/^\d{4,8}$/.test(schemeCode)) return json({ error:"A valid AMFI scheme code is required.", code:"INVALID_SCHEME_CODE" }, 400);
   try {
     const { text:amfiTextValue } = await amfiText();
     const amfiScheme = parseAmfi(amfiTextValue).find((item) => item.schemeCode === schemeCode);
