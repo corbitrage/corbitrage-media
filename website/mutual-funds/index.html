@@ -9,7 +9,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="/assets/css/styles.css?v=20261125-mobilehdr">
 <style>
-.mf-hero{padding:54px 0 28px}.mf-hero h1{max-width:760px;font-size:clamp(2rem,5vw,3.4rem);line-height:1.12;margin:12px 0}.mf-hero .lead{max-width:760px}.mf-note{border:1px solid #d9c58d;background:#fbf4df;border-radius:14px;padding:16px 18px;margin:22px 0}.mf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0}.mf-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}.mf-card h2{font-size:1.12rem;margin:0 0 8px}.mf-card p{margin:0;color:var(--muted)}.mf-search{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.mf-search input,.mf-search select{min-height:46px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:white;color:var(--ink);font:inherit}.mf-search input{flex:1;min-width:220px}.mf-search button{border:0;cursor:pointer}.mf-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}.mf-result{border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}.mf-result h3{font-size:1rem;margin:0 0 6px;overflow-wrap:anywhere}.mf-meta{font-size:.86rem;color:var(--muted);margin:4px 0}.mf-status{padding:12px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--line);margin:12px 0}.mf-health{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}.mf-health div{padding:10px;border:1px solid var(--line);border-radius:10px;font-size:.84rem}.mf-health strong{display:block;font-size:1.15rem}.mf-warning{color:#8a4b08}.mf-returns{font-size:.9rem;font-weight:600;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);color:var(--ink)}.mf-returns-note{font-size:.78rem;font-weight:400;color:var(--muted)}.mf-footer{border-top:1px solid var(--line);margin-top:36px;padding:24px 0;color:var(--muted);font-size:.92rem}@media(max-width:760px){.mf-grid,.mf-results{grid-template-columns:1fr}.mf-health{grid-template-columns:repeat(2,minmax(0,1fr))}.mf-hero{padding-top:32px}}
+.mf-hero{padding:54px 0 28px}.mf-hero h1{max-width:760px;font-size:clamp(2rem,5vw,3.4rem);line-height:1.12;margin:12px 0}.mf-hero .lead{max-width:760px}.mf-note{border:1px solid #d9c58d;background:#fbf4df;border-radius:14px;padding:16px 18px;margin:22px 0}.mf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0}.mf-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}.mf-card h2{font-size:1.12rem;margin:0 0 8px}.mf-card p{margin:0;color:var(--muted)}.mf-search{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.mf-search input,.mf-search select{min-height:46px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:white;color:var(--ink);font:inherit}.mf-search input{flex:1;min-width:220px}.mf-search button{border:0;cursor:pointer}.mf-search{align-items:center}.mf-search input[type=number]{max-width:140px}.mf-search input[type=date]{max-width:170px}#scheme-compare{overflow-x:auto}#scheme-compare table{border-collapse:collapse;font-size:.84rem}#scheme-compare th,#scheme-compare td{padding:8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.mf-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}.mf-result{border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}.mf-result h3{font-size:1rem;margin:0 0 6px;overflow-wrap:anywhere}.mf-meta{font-size:.86rem;color:var(--muted);margin:4px 0}.mf-status{padding:12px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--line);margin:12px 0}.mf-health{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}.mf-health div{padding:10px;border:1px solid var(--line);border-radius:10px;font-size:.84rem}.mf-health strong{display:block;font-size:1.15rem}.mf-warning{color:#8a4b08}.mf-returns{font-size:.9rem;font-weight:600;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);color:var(--ink)}.mf-returns-note{font-size:.78rem;font-weight:400;color:var(--muted)}.mf-footer{border-top:1px solid var(--line);margin-top:36px;padding:24px 0;color:var(--muted);font-size:.92rem}@media(max-width:760px){.mf-grid,.mf-results{grid-template-columns:1fr}.mf-health{grid-template-columns:repeat(2,minmax(0,1fr))}.mf-hero{padding-top:32px}}
 </style>
 </head>
 <body>
@@ -30,13 +30,23 @@
 <section aria-labelledby="explorer-title">
 <h2 id="explorer-title">Mutual Fund Explorer</h2>
 <p>Search by scheme name, scheme code or AMC. Category and plan labels use the AMFI record where a scheme-code match is available; missing source fields remain unspecified.</p>
-<div class="mf-search" aria-label="Explorer controls">
+<div class="mf-search" aria-label="Scheme filters">
 <label class="sr-only" for="scheme-search">Search scheme, code or AMC</label>
 <input id="scheme-search" type="search" placeholder="Search scheme, scheme code or AMC" autocomplete="off">
+<label class="sr-only" for="scheme-amc">AMC / fund house</label><select id="scheme-amc"><option value="All">All AMCs</option></select>
 <label class="sr-only" for="scheme-category">Scheme category</label>
 <select id="scheme-category"><option value="All">All categories</option><option>Equity</option><option>Debt</option><option>Hybrid</option><option>Index / ETF</option><option>Other</option></select>
+<label class="sr-only" for="scheme-plan">Plan</label><select id="scheme-plan"><option value="All">All plans</option></select>
+<label class="sr-only" for="scheme-option">Option</label><select id="scheme-option"><option value="All">All options</option></select>
+<label class="sr-only" for="scheme-nav-min">Minimum NAV</label><input id="scheme-nav-min" type="number" min="0" step="any" placeholder="Min NAV">
+<label class="sr-only" for="scheme-nav-max">Maximum NAV</label><input id="scheme-nav-max" type="number" min="0" step="any" placeholder="Max NAV">
+<label class="sr-only" for="scheme-date-from">NAV date from</label><input id="scheme-date-from" type="date" aria-label="NAV date from">
+<label class="sr-only" for="scheme-date-to">NAV date to</label><input id="scheme-date-to" type="date" aria-label="NAV date to">
+<label class="sr-only" for="scheme-sort">Sort schemes</label><select id="scheme-sort"><option value="date-desc">Latest NAV date</option><option value="name-asc">Scheme name A–Z</option><option value="nav-desc">NAV high to low</option><option value="nav-asc">NAV low to high</option></select>
+<button class="btn" id="scheme-reset" type="button">Clear filters</button>
 <button class="btn" id="scheme-refresh" type="button">Refresh data</button>
 </div>
+<div id="scheme-compare" class="mf-status" aria-live="polite" hidden></div>
 <div id="scheme-status" class="mf-status" role="status" aria-live="polite">Checking NAV data sources…</div>
 <div id="scheme-health" class="mf-health" aria-label="Data quality summary" hidden></div>
 <p id="scheme-count" class="small"></p>
@@ -63,8 +73,14 @@
   const statusEl=document.getElementById("scheme-status"), countEl=document.getElementById("scheme-count");
   const resultsEl=document.getElementById("scheme-results"), healthEl=document.getElementById("scheme-health");
   const searchEl=document.getElementById("scheme-search"), categoryEl=document.getElementById("scheme-category");
+  const amcEl=document.getElementById("scheme-amc"), planEl=document.getElementById("scheme-plan"), optionEl=document.getElementById("scheme-option");
+  const navMinEl=document.getElementById("scheme-nav-min"), navMaxEl=document.getElementById("scheme-nav-max");
+  const dateFromEl=document.getElementById("scheme-date-from"), dateToEl=document.getElementById("scheme-date-to");
+  const sortEl=document.getElementById("scheme-sort"), resetEl=document.getElementById("scheme-reset");
+  const compareEl=document.getElementById("scheme-compare");
   const refreshEl=document.getElementById("scheme-refresh");
   let schemes=[], latestDate=null, returnsObserver=null;
+  const selected=new Map();
   const returnsCache=new Map();
   function status(message){statusEl.textContent=message;}
   function renderReturns(el,data){
@@ -90,15 +106,52 @@
       returnsCache.set(code,data);renderReturns(el,data);
     }
   }
+  function fillSelect(el,values,label){
+    const current=el.value;
+    el.replaceChildren(new Option(label,"All"));
+    [...new Set(values.filter(Boolean).map(String))].sort((a,b)=>a.localeCompare(b)).forEach(v=>el.add(new Option(v,v)));
+    if([...el.options].some(o=>o.value===current))el.value=current;
+  }
+  function renderCompare(){
+    compareEl.replaceChildren();
+    const chosen=[...selected.values()];
+    if(!chosen.length){compareEl.hidden=true;return;}
+    compareEl.hidden=false;
+    const heading=document.createElement("strong");heading.textContent=`Compare schemes (${chosen.length}/4 selected)`;
+    const clear=document.createElement("button");clear.type="button";clear.className="btn";clear.textContent="Clear comparison";clear.addEventListener("click",()=>{selected.clear();render();});
+    const table=document.createElement("table");table.style.width="100%";table.style.marginTop="12px";
+    const headers=["Scheme","AMC","Latest NAV","NAV date","1Y CAGR","3Y CAGR","5Y CAGR","Remove"];
+    const thead=document.createElement("thead"),hr=document.createElement("tr");
+    headers.forEach(v=>{const th=document.createElement("th");th.scope="col";th.textContent=v;hr.append(th);});thead.append(hr);table.append(thead);
+    const tbody=document.createElement("tbody");
+    for(const s of chosen){
+      const tr=document.createElement("tr");
+      const cells=[s.schemeName,s.amc||"—",`₹${Number(s.nav).toFixed(4)}`,s.navDate];
+      const cached=returnsCache.get(String(s.schemeCode)), vals=cached?.returns||{};
+      cells.push(...["1Y","3Y","5Y"].map(k=>vals[k]===null||vals[k]===undefined?"—":`${Number(vals[k]).toFixed(2)}%`));
+      cells.forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td);});
+      const td=document.createElement("td"),remove=document.createElement("button");remove.type="button";remove.textContent="Remove";remove.addEventListener("click",()=>{selected.delete(String(s.schemeCode));render();});td.append(remove);tr.append(td);tbody.append(tr);
+      if(!cached){loadReturns(String(s.schemeCode),{isConnected:true,dataset:{},set textContent(v){},get textContent(){return "";},classList:{add(){}}}).then(()=>renderCompare());}
+    }
+    table.append(tbody);compareEl.append(heading,clear,table);
+  }
   function render(){
     if(returnsObserver)returnsObserver.disconnect();
     returnsObserver="IntersectionObserver" in window?new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting){returnsObserver.unobserve(entry.target);loadReturns(entry.target.dataset.schemeCode,entry.target.querySelector(".mf-returns"));}}},{rootMargin:"180px"}):null;
-    const term=searchEl.value.trim().toLowerCase(), category=categoryEl.value;
-    const filtered=schemes.filter(s=>{
+    const term=searchEl.value.trim().toLowerCase(), category=categoryEl.value, amc=amcEl.value, plan=planEl.value, option=optionEl.value;
+    const navMin=navMinEl.value===""?null:Number(navMinEl.value), navMax=navMaxEl.value===""?null:Number(navMaxEl.value);
+    const dateFrom=dateFromEl.value, dateTo=dateToEl.value;
+    let filtered=schemes.filter(s=>{
       const matches=!term||[s.schemeName,s.amc,s.schemeCode].some(v=>String(v||"").toLowerCase().includes(term));
-      return matches&&(category==="All"||s.category===category);
-    }).slice(0,100);
-    countEl.textContent=schemes.length?`Showing ${filtered.length} of ${schemes.length.toLocaleString("en-IN")} schemes. Latest NAV dates first; zero-NAV records appear last. Maximum 100 results shown.`:"";
+      const nav=Number(s.nav), date=String(s.navDateISO||"");
+      return matches&&(category==="All"||s.category===category)&&(amc==="All"||s.amc===amc)&&(plan==="All"||s.plan===plan)&&(option==="All"||s.option===option)
+        &&(navMin===null||nav>=navMin)&&(navMax===null||nav<=navMax)&&(!dateFrom||date>=dateFrom)&&(!dateTo||date<=dateTo);
+    });
+    const sort=sortEl.value;
+    filtered.sort((a,b)=>sort==="name-asc"?String(a.schemeName).localeCompare(String(b.schemeName)):sort==="nav-desc"?Number(b.nav)-Number(a.nav):sort==="nav-asc"?Number(a.nav)-Number(b.nav):String(b.navDateISO||"").localeCompare(String(a.navDateISO||""))||String(a.schemeName).localeCompare(String(b.schemeName)));
+    const totalFiltered=filtered.length;
+    filtered=filtered.slice(0,100);
+    countEl.textContent=schemes.length?`Showing ${filtered.length} of ${totalFiltered.toLocaleString("en-IN")} matching schemes (${schemes.length.toLocaleString("en-IN")} total). Maximum 100 results shown.`:"";
     resultsEl.replaceChildren();
     for(const s of filtered){
       const card=document.createElement("article");card.className="mf-result";
@@ -112,7 +165,8 @@
       const verify=document.createElement("p");verify.className="mf-meta";
       verify.textContent=s.verification==="matched"?"MFapi comparison: NAV and date matched":s.verification==="nav_mismatch"?"MFapi comparison: NAV differs — AMFI value displayed":s.verification==="date_mismatch"?"MFapi comparison: date differs — AMFI value displayed":s.verification==="not_matched_to_mfapi"?"MFapi comparison: no matching scheme code":"MFapi comparison: "+String(s.verification||"not available");
       if(s.verification!=="matched")verify.classList.add("mf-warning");
-      card.append(title,amc,details,plan,group,nav,verify);
+      const pick=document.createElement("label"),check=document.createElement("input");check.type="checkbox";check.checked=selected.has(String(s.schemeCode));check.disabled=!check.checked&&selected.size>=4;check.addEventListener("change",()=>{if(check.checked)selected.set(String(s.schemeCode),s);else selected.delete(String(s.schemeCode));renderCompare();render();});pick.append(check,document.createTextNode(" Add to comparison"));
+      card.append(title,amc,details,plan,group,nav,verify,pick);
       if(s.verification==="nav_mismatch"||s.verification==="date_mismatch"){
         const provider=document.createElement("p");provider.className="mf-meta mf-warning";
         provider.textContent=`MFapi reference: ₹${Number(s.providerNav).toFixed(4)} · Date: ${s.providerNavDate||"not supplied"}`;
@@ -122,6 +176,7 @@
       card.append(returns);card.dataset.schemeCode=s.schemeCode;resultsEl.append(card);
       if(returnsObserver)returnsObserver.observe(card);else if(filtered.indexOf(s)<12)loadReturns(s.schemeCode,returns);
     }
+    renderCompare();
     if(schemes.length&&!filtered.length)status("No schemes match those filters. Try a broader search.");
   }
   function renderHealth(h){
@@ -141,6 +196,9 @@
       const data=await response.json();
       if(!response.ok){status(data.message||data.error||"NAV data is temporarily unavailable.");schemes=[];countEl.textContent="";resultsEl.replaceChildren();healthEl.hidden=true;return;}
       schemes=Array.isArray(data.schemes)?data.schemes:[];latestDate=data.latestNavDate||null;
+      fillSelect(amcEl,schemes.map(s=>s.amc),"All AMCs");
+      fillSelect(planEl,schemes.map(s=>s.plan),"All plans");
+      fillSelect(optionEl,schemes.map(s=>s.option),"All options");
       schemes.sort((a,b)=>(Number(a.nav)===0)-(Number(b.nav)===0)||String(b.navDateISO||"").localeCompare(String(a.navDateISO||""))||String(a.schemeName||"").localeCompare(String(b.schemeName||"")));
       const health=data.health||{};
       status(`Primary source: ${data.source} · Secondary comparison: MFapi.in ${health.providerStatus||"unavailable"} · Retrieved: ${new Date(data.fetchedAt).toLocaleString("en-IN")} · Latest NAV date: ${latestDate||"not supplied"}. ${data.sourceNote||""}`);
@@ -148,7 +206,13 @@
     }catch{status("Could not reach the NAV data service. Please retry later.");}
     finally{refreshEl.disabled=false;}
   }
-  searchEl.addEventListener("input",render);categoryEl.addEventListener("change",render);refreshEl.addEventListener("click",load);load();
+  function resetFilters(){
+    searchEl.value="";amcEl.value="All";categoryEl.value="All";planEl.value="All";optionEl.value="All";
+    navMinEl.value="";navMaxEl.value="";dateFromEl.value="";dateToEl.value="";sortEl.value="date-desc";render();
+  }
+  searchEl.addEventListener("input",render);
+  [categoryEl,amcEl,planEl,optionEl,navMinEl,navMaxEl,dateFromEl,dateToEl,sortEl].forEach(el=>el.addEventListener("change",render));
+  resetEl.addEventListener("click",resetFilters);refreshEl.addEventListener("click",load);load();
 })();
 </script>
 </body>
