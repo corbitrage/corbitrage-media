@@ -51,7 +51,8 @@ export async function onRequest({request}){
   if(!navResponse.ok)throw new Error("Historical NAV provider unavailable");
   const navData=await navResponse.json();
   if(String(navData.scheme_code||code)!==code||!Array.isArray(navData.data))throw new Error("Historical NAV identity did not match requested AMFI code");
-  const orderedHistory=[...navData.data].sort((a,b)=>String(a.date||"").localeCompare(String(b.date||"")));\n  const latest=orderedHistory.at(-1),latestDate=latest?.date,latestNav=Number(latest?.nav);
+  const orderedHistory=[...navData.data].sort((a,b)=>String(a.date||"").localeCompare(String(b.date||"")));
+  const latest=orderedHistory.at(-1),latestDate=latest?.date,latestNav=Number(latest?.nav);
   if(latestDate!==endDate||!Number.isFinite(latestNav)||Math.abs(latestNav-Number(scheme.nav))>0.00005)return json({available:false,reason:"Historical provider latest NAV/date did not reconcile to the current AMFI record. Analysis withheld."},200);
   let benchmark={rows:[],name:null,reason:"Benchmark TRI unavailable or not matched."};
   if(benchmarkName)benchmark=await niftyHistory(benchmarkName,since,endDate);
