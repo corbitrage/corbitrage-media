@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mutual Fund Explorer | Corbitrage</title>
-<meta name="description" content="Explore mutual fund categories, understand scheme information and learn about mutual fund risks with Corbitrage.">
+<meta name="description" content="Explore Indian mutual fund scheme identifiers and latest NAVs from AMFI, with source dates and investor education.">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="/assets/css/styles.css?v=20261125-mobilehdr">
 <style>
-.mf-hero{padding:54px 0 28px}.mf-hero h1{max-width:760px;font-size:clamp(2rem,5vw,3.4rem);line-height:1.12;margin:12px 0}.mf-hero .lead{max-width:760px}.mf-note{border:1px solid #d9c58d;background:#fbf4df;border-radius:14px;padding:16px 18px;margin:22px 0}.mf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0}.mf-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}.mf-card h2{font-size:1.12rem;margin:0 0 8px}.mf-card p{margin:0;color:var(--muted)}.mf-search{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.mf-search input,.mf-search select{min-height:46px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:white;color:var(--ink);font:inherit}.mf-search input{flex:1;min-width:220px}.mf-search button{border:0;cursor:pointer}.mf-footer{border-top:1px solid var(--line);margin-top:36px;padding:24px 0;color:var(--muted);font-size:.92rem}@media(max-width:760px){.mf-grid{grid-template-columns:1fr}.mf-hero{padding-top:32px}}
+.mf-hero{padding:54px 0 28px}.mf-hero h1{max-width:760px;font-size:clamp(2rem,5vw,3.4rem);line-height:1.12;margin:12px 0}.mf-hero .lead{max-width:760px}.mf-note{border:1px solid #d9c58d;background:#fbf4df;border-radius:14px;padding:16px 18px;margin:22px 0}.mf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0}.mf-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}.mf-card h2{font-size:1.12rem;margin:0 0 8px}.mf-card p{margin:0;color:var(--muted)}.mf-search{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.mf-search input,.mf-search select{min-height:46px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:white;color:var(--ink);font:inherit}.mf-search input{flex:1;min-width:220px}.mf-search button{border:0;cursor:pointer}.mf-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}.mf-result{border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}.mf-result h3{font-size:1rem;margin:0 0 6px;overflow-wrap:anywhere}.mf-meta{font-size:.86rem;color:var(--muted);margin:4px 0}.mf-status{padding:12px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--line);margin:12px 0}.mf-footer{border-top:1px solid var(--line);margin-top:36px;padding:24px 0;color:var(--muted);font-size:.92rem}@media(max-width:760px){.mf-grid,.mf-results{grid-template-columns:1fr}.mf-hero{padding-top:32px}}
 </style>
 </head>
 <body>
@@ -23,31 +23,36 @@
 <section class="mf-hero">
 <span class="tag">Mutual Fund Discovery · Investor Education</span>
 <h1>Explore mutual funds with clarity.</h1>
-<p class="lead">Understand scheme categories, costs, risks and official documents before making an investment decision.</p>
-<p class="small">Browse the mutual fund universe using factual information. Scheme discovery does not mean Corbitrage is empanelled with every AMC or authorised to distribute every scheme.</p>
-<div class="mf-note" role="status">
-<strong>Preview — live scheme data is not connected.</strong>
-<p>This non-production explorer shell is being prepared. No NAVs, returns, rankings or scheme recommendations are shown until source permissions, data validation and compliance review are complete.</p>
+<p class="lead">Search scheme names and AMCs, and review the latest NAV published by AMFI with its reported date.</p>
+<p class="small">This public directory is factual and does not imply Corbitrage is empanelled with every AMC or authorised to distribute every listed scheme.</p>
+<div class="mf-note" role="note">
+<strong>Controlled preview — live data access is gated.</strong>
+<p>The AMFI NAV source adapter is implemented. Live retrieval remains disabled until source reuse permission and compliance approval are recorded in the deployment environment. No invented or sample NAVs are displayed.</p>
 </div>
 </section>
 <section aria-labelledby="explorer-title">
 <h2 id="explorer-title">Mutual Fund Explorer</h2>
-<p>Search and category filters will be enabled after the official scheme master is validated.</p>
-<div class="mf-search" aria-label="Explorer preview controls">
-<label class="sr-only" for="scheme-search">Search scheme or AMC</label>
-<input id="scheme-search" type="search" placeholder="Search scheme or AMC" disabled>
+<p>Search by scheme name, scheme code or AMC. Filter by broad scheme group where AMFI provides that classification.</p>
+<div class="mf-search" aria-label="Explorer controls">
+<label class="sr-only" for="scheme-search">Search scheme, code or AMC</label>
+<input id="scheme-search" type="search" placeholder="Search scheme, scheme code or AMC" autocomplete="off">
 <label class="sr-only" for="scheme-category">Scheme category</label>
-<select id="scheme-category" disabled><option>All categories</option><option>Equity</option><option>Debt</option><option>Hybrid</option><option>Index / ETF</option><option>Other</option></select>
-<button class="btn" type="button" disabled>Search</button>
+<select id="scheme-category">
+<option value="All">All categories</option><option>Equity</option><option>Debt</option><option>Hybrid</option><option>Index / ETF</option><option>Other</option>
+</select>
+<button class="btn" id="scheme-refresh" type="button">Refresh data</button>
 </div>
-<div class="mf-grid">
+<div id="scheme-status" class="mf-status" role="status" aria-live="polite">Checking the AMFI data connection…</div>
+<p id="scheme-count" class="small"></p>
+<div id="scheme-results" class="mf-results"></div>
+</section>
+<section class="mf-grid" aria-label="Investor education categories">
 <article class="mf-card"><h2>Equity funds</h2><p>Learn about market-linked schemes, equity exposure and volatility.</p></article>
 <article class="mf-card"><h2>Debt funds</h2><p>Understand duration, credit quality, liquidity and interest-rate risk.</p></article>
 <article class="mf-card"><h2>Hybrid funds</h2><p>Explore schemes with different combinations of equity and debt exposure.</p></article>
 <article class="mf-card"><h2>Index funds and ETFs</h2><p>Understand benchmark tracking, tracking difference and costs.</p></article>
 <article class="mf-card"><h2>Solution-oriented funds</h2><p>Learn about scheme objectives, restrictions and applicable conditions.</p></article>
 <article class="mf-card"><h2>Other schemes</h2><p>Review official scheme classification and documents before investing.</p></article>
-</div>
 </section>
 <section class="mf-card" aria-labelledby="disclosure-title">
 <h2 id="disclosure-title">Important distribution disclosure</h2>
@@ -57,5 +62,78 @@
 </section>
 <div class="mf-footer">Corbitrage Private Limited · AMFI-registered Mutual Fund Distributor · ARN-336411</div>
 </main>
+<script>
+(() => {
+  const statusEl = document.getElementById("scheme-status");
+  const countEl = document.getElementById("scheme-count");
+  const resultsEl = document.getElementById("scheme-results");
+  const searchEl = document.getElementById("scheme-search");
+  const categoryEl = document.getElementById("scheme-category");
+  const refreshEl = document.getElementById("scheme-refresh");
+  let schemes = [];
+
+  function showStatus(message) { statusEl.textContent = message; }
+  function render() {
+    const term = searchEl.value.trim().toLowerCase();
+    const category = categoryEl.value;
+    const filtered = schemes.filter((s) => {
+      const matchesTerm = !term || [s.schemeName, s.amc, s.schemeCode].some((v) => String(v || "").toLowerCase().includes(term));
+      return matchesTerm && (category === "All" || s.category === category);
+    }).slice(0, 100);
+    countEl.textContent = schemes.length ? `Showing ${filtered.length} of ${schemes.length.toLocaleString("en-IN")} schemes (maximum 100 results shown).` : "";
+    resultsEl.replaceChildren();
+    for (const scheme of filtered) {
+      const card = document.createElement("article");
+      card.className = "mf-result";
+      const title = document.createElement("h3");
+      title.textContent = scheme.schemeName;
+      const amc = document.createElement("p");
+      amc.className = "mf-meta";
+      amc.textContent = scheme.amc || "AMC not identified in source row";
+      const details = document.createElement("p");
+      details.className = "mf-meta";
+      details.textContent = `Code: ${scheme.schemeCode} · ${scheme.category}`;
+      const nav = document.createElement("p");
+      nav.className = "mf-meta";
+      nav.textContent = `Latest NAV: ₹${Number(scheme.nav).toFixed(4)} · Date: ${scheme.navDate || "not supplied"}`;
+      card.append(title, amc, details, nav);
+      resultsEl.append(card);
+    }
+    if (schemes.length && !filtered.length) showStatus("No schemes match those filters. Try a broader search.");
+  }
+
+  async function load() {
+    refreshEl.disabled = true;
+    showStatus("Requesting the AMFI scheme data…");
+    try {
+      const response = await fetch("/api/mf/schemes", { headers: { Accept: "application/json" }, cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok) {
+        if (data.code === "MF_DATA_GATED") {
+          showStatus("Live data is intentionally gated pending confirmation of source reuse permission and compliance approval. The interface is ready; no NAV data has been fabricated.");
+        } else {
+          showStatus(data.message || data.error || "AMFI data is temporarily unavailable.");
+        }
+        schemes = [];
+        countEl.textContent = "";
+        resultsEl.replaceChildren();
+        return;
+      }
+      schemes = Array.isArray(data.schemes) ? data.schemes : [];
+      showStatus(`Source: AMFI · Retrieved: ${new Date(data.fetchedAt).toLocaleString("en-IN")} · NAV date is shown separately for each scheme.`);
+      render();
+    } catch {
+      showStatus("Could not reach the scheme data service. Please try again later.");
+    } finally {
+      refreshEl.disabled = false;
+    }
+  }
+
+  searchEl.addEventListener("input", render);
+  categoryEl.addEventListener("change", render);
+  refreshEl.addEventListener("click", load);
+  load();
+})();
+</script>
 </body>
 </html>
