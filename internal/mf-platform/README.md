@@ -21,7 +21,7 @@ Status: planning and non-production foundation. This directory is internal and i
 ## Existing-system protection
 - Work only on branch `mf-platform-foundation`, created from `staging`.
 - Do not modify `main`, production Pages settings, DNS, current lead functions, current webhook safeguards, Make scenario 8646802, social schedules or connected accounts.
-- The prototype at `website/mutual-funds/` is a static shell. It has no live scheme data, no investor login, no recommendation or transaction capability.
+- The page at `website/mutual-funds/` is a public factual information and education shell. Live NAV data remains disabled by default; it has no investor login, client recommendation or transaction capability.
 - No deployment is performed by this change.
 
 ## Planned phases
@@ -42,7 +42,7 @@ Status: planning and non-production foundation. This directory is internal and i
 - Pages Function: `functions/api/mf/schemes.js`, exposed as `GET /api/mf/schemes`.
 - Source endpoint: `https://www.amfiindia.com/spages/NAVAll.txt` (AMFI's public latest-NAV text download).
 - The adapter parses AMFI's eight-column layout: scheme code, both ISIN fields, scheme name, plan, option, NAV and NAV date, plus the current AMC heading, exact source scheme-group label and a derived broad category. Blank or `-` ISINs and blank plan/option values are preserved as null; zero NAV values are retained as source facts and must not be treated as proof that a scheme is currently investable. It does not calculate returns, rank schemes, or generate recommendations.
-- The explorer UI supports text search and broad category filtering, displays a maximum of 100 matches at a time, and shows source retrieval time separately from each NAV date.
+- The public explorer UI supports text search and broad category filtering, displays a maximum of 100 matches at a time, and shows source retrieval time separately from each NAV date. It explicitly labels blank plan/option fields as unspecified, displays the original AMFI scheme-group label, flags zero NAV for status verification, and marks NAV dates older than the latest date present in the same AMFI extract. This is a relative data-date warning only; it does not assert that a scheme is inactive or closed. The public page is indexable, but the NAV API remains fail-closed unless both documented approval flags are enabled.
 - **Fail-closed deployment flags:** set both `MF_EXPLORER_ENABLED=true` and `MF_DATA_REUSE_APPROVED=true` only after documented legal/source-reuse approval. If either is absent/false, the endpoint returns HTTP 503 with `MF_DATA_GATED`; no scheme data is served.
 - The AMFI page confirms that latest NAV reports are downloadable, but public availability alone is not treated as a licence or permission to republish. Permission status remains `review_required`.
 - Parser unit tests use synthetic fixtures matching the actual eight-column AMFI layout and can be run with `node --test functions/lib/amfi-parser.test.mjs`. The updated fixture suite passed 5/5 tests with `node --test functions/lib/amfi-parser.test.mjs`. The uploaded 22-Dec-2026 NAV extract was also run through the corrected JavaScript parser: 14,549 records parsed, mapped to 56 AMC headings, with no missing AMC labels; 8,853 records carry NAV date 22-Dec-2026 and 5,696 have older NAV dates; 247 records have zero NAV, and 5,711 / 5,714 records have blank plan / option fields respectively. These counts are file-specific and do not establish source permission, active status or distribution eligibility.
