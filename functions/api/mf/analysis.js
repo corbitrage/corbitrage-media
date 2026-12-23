@@ -40,7 +40,9 @@ export async function onRequest({request}){
  try{
   const official=await amfi();
   const scheme=official.rows.find(x=>String(x.schemeCode)===code);
-  if(!scheme||!/regular/i.test(String(scheme.plan||""))||!/growth/i.test(String(scheme.option||"")))return json({available:false,reason:"Only current AMFI Regular Plan Growth records can be analysed."},200);
+  const empanelled=[/axis/i,/canara\\s+robeco/i,/hdfc/i,/icici\\s+prudential/i,/nippon/i,/\\bsbi\\b/i,/tata/i];
+  const eligible=scheme&&empanelled.some(pattern=>pattern.test(String(scheme.amc||"")));
+  if(!eligible||!/regular/i.test(String(scheme.plan||""))||!/growth/i.test(String(scheme.option||"")))return json({available:false,reason:"Analysis is limited to current Regular Plan Growth records from Corbitrage’s empanelled AMCs."},200);
   const detailsResponse=await fetch(MF_BASE+"/schemes/"+encodeURIComponent(code)+"/details?view=compact",{signal:AbortSignal.timeout(TIMEOUT)});
   const details=detailsResponse.ok?await detailsResponse.json():null;
   const meta=details?.data||{};
