@@ -8,18 +8,19 @@ Status: isolated implementation branch; not merged into production.
 - Corbitrage Private Limited is an AMFI-registered Mutual Fund Distributor, ARN-336411; it is not a SEBI-registered Investment Adviser.
 - Do not infer Regular/Direct plan, scheme status, investability, suitability or empanelment from a scheme name.
 - Only independently verified and currently empanelled/authorised Regular Plans may enter a distribution shortlist.
-- No transaction execution, custody or investor login is part of the public explorer.
+- No transaction execution or custody is part of the public explorer.
 
 ## Investor account foundation
 - Anonymous public browsing remains the default.
 - Account creation is triggered only when a user saves research or opens a personal workspace.
-- Approved initial sign-in design: Indian mobile number + one-time password; no password.
+- Initial sign-in channel: WhatsApp OTP through the official Meta WhatsApp Business Platform Cloud API; no password.
 - Proposed D1 migration: `migrations/0002_investor_accounts.sql`.
-- Security, API and compliance requirements: `investor-account-spec.md`.
-- These are source-controlled proposals only. No D1 database was provisioned or migrated; no OTP provider or secret is configured; no OTP can be sent.
+- Security, API and onboarding requirements: `investor-account-spec.md`.
+- These are source-controlled proposals only. No D1 database was provisioned or migrated; no Meta WABA, approved OTP template, access token or secret is configured; no OTP can be sent.
 - The private workspace is designed for saved schemes, comparisons, goals and notes. All records must be scoped to the authenticated account on the server.
 - Do not collect PAN, Aadhaar, bank credentials or KYC documents during account registration.
 - OTP verification is separate from marketing consent.
+- SMS may be considered as a separate fallback only after DLT-compliant provider onboarding and explicit approval.
 
 ## Source architecture
 - Primary public NAV and scheme source: official AMFI NAVAll feed at https://portal.amfiindia.com/spages/NAVAll.txt (primary) with https://www.amfiindia.com/spages/NAVAll.txt as fallback.
@@ -40,7 +41,7 @@ Status: isolated implementation branch; not merged into production.
 ## Outstanding production checks
 - Confirm applicable AMFI data-reuse terms in writing or obtain compliance/legal sign-off for the intended public factual display.
 - Obtain written permission from MFapi.in before any future redistribution of its data.
-- Confirm SMS provider, Indian DLT registration, sender ID and approved OTP template before enabling OTP.
+- Complete Meta Business Portfolio verification, WABA/phone onboarding and authentication-template approval before enabling WhatsApp OTP.
 - Approve privacy notice, consent wording, retention/deletion policy and security controls.
 - Validate live endpoint behavior, source coverage and mismatch thresholds over multiple business days.
 - Complete legal/compliance review, security review and UAT before a separately approved production release.
