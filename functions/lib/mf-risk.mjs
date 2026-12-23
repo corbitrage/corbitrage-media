@@ -52,7 +52,7 @@ function relativeMetrics(fundRows,indexRows){
 }
 export function calculateRiskProfile(navInput,benchmarkInput=[]){
   const nav=cleanRows(navInput),benchmark=cleanRows(benchmarkInput);
-  if(nav.length<100)return {available:false,reason:"Insufficient clean historical NAV observations.",periods:{}};
+  if(nav.length<100)return {available:false,reason:"Insufficient clean historical NAV observations.",periods:{}};\n  for(let i=1;i<nav.length;i++){const ratio=nav[i].value/nav[i-1].value;if(ratio>2||ratio<0.5)return {available:false,reason:"A possible unit split or extreme NAV discontinuity was detected. Corporate-action-adjusted history is required before calculating risk metrics.",periods:{}};}
   const periods={"1Y":periodMetrics(nav,1),"3Y":periodMetrics(nav,3),"5Y":periodMetrics(nav,5)};
   const latest=nav.at(-1);
   const benchmarkMatched=benchmark.length?relativeMetrics(nav,benchmark):null;
