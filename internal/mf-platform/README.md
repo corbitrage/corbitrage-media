@@ -27,7 +27,7 @@ Status: isolated implementation branch; not yet merged into production.
 - Cloudflare preview page and API were tested using a headless browser.
 - AMFI portal NAVAll endpoint returned HTTP 200 and the expected eight-column header.
 - MFapi.in returned 38,166 records through the deployed API.
-- In the comparison run, the AMFI feed contained 14,549 records; 14,414 matched MFapi NAV and date exactly, 23 had NAV differences, and 112 had date differences. The remaining AMFI rows did not have a valid matching MFapi record.
+- In the comparison run, the AMFI feed contained 14,549 records; 14,549 AMFI scheme codes had a valid MFapi comparison record; 14,414 matched NAV and date exactly, 23 had NAV differences, and 112 had date differences. No AMFI scheme codes were missing from the MFapi dataset in this test.
 - These are point-in-time operational checks, not a guarantee of future availability or accuracy.
 
 ## Tests
