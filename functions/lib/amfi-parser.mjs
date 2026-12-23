@@ -78,6 +78,7 @@ export function parseAmfi(sourceText) {
         plan: plan || null,
         option: option || null,
         amc,
+        schemeGroup,
         category: categoryFromHeader(schemeGroup),
         nav,
         navDate,
