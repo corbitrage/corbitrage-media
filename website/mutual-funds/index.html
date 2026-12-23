@@ -176,15 +176,23 @@
       /axis/i,/canara\s+robeco/i,/hdfc/i,/icici\s+prudential/i,/nippon/i,/\bsbi\b/i,/tata/i
     ];
     const isEmpanelledAmc=s=>empanelledAmcMatchers.some(pattern=>pattern.test(String(s.amc||"")));
-    const matches=schemes.filter(s=>sipCategoryMatch(s,groups)&&Number(s.nav)>0&&s.plan&&/regular/i.test(String(s.plan))&&isEmpanelledAmc(s));
-    // Commission schedules are not present in the public NAV feed. Until verified schedule data is connected,
-    // do not fabricate commission rankings; show eligible empanelled-AMC schemes alphabetically.
-    matches.sort((a,b)=>String(a.schemeName||"").localeCompare(String(b.schemeName||"")));
+    const freshestNavDate=schemes.reduce((latest,s)=>String(s.navDateISO||"")>latest?String(s.navDateISO):latest,"");
+    const eligible=schemes.filter(s=>sipCategoryMatch(s,groups)&&Number(s.nav)>0&&s.plan&&/regular/i.test(String(s.plan))&&/growth/i.test(String(s.option||""))&&isEmpanelledAmc(s)&&s.navDateISO&&freshestNavDate&&((Date.parse(freshestNavDate+"T00:00:00Z")-Date.parse(String(s.navDateISO)+"T00:00:00Z"))/86400000)<=7);
+    // Keep one current Regular Growth record per AMC and scheme name. Other options and stale NAV records
+    // remain available in the full directory, but should not appear as duplicate SIP Finder choices.
+    const unique=new Map();
+    for(const s of eligible){
+      const key=[String(s.amc||"").toLowerCase(),String(s.schemeName||"").toLowerCase().replace(/\\s+/g," ").trim()].join("|");
+      const prior=unique.get(key);
+      if(!prior||String(s.navDateISO)>String(prior.navDateISO))unique.set(key,s);
+    }
+    const matches=[...unique.values()].sort((a,b)=>String(a.schemeName||"").localeCompare(String(b.schemeName||""))||String(a.amc||"").localeCompare(String(b.amc||"")));
+    // Commission schedules are not present in the public NAV feed. Do not fabricate commission rankings.
     const shown=matches.slice(0,12);
     sipResultsEl.replaceChildren();
     const intro=document.createElement("div");intro.className="sip-explain";
     const goal=sipGoalEl.options[sipGoalEl.selectedIndex].text,amount=Number(sipAmountEl.value);
-    let message="For "+goal.toLowerCase()+" over "+sipHorizonEl.options[sipHorizonEl.selectedIndex].text.toLowerCase()+", with "+sipRiskEl.options[sipRiskEl.selectedIndex].text.toLowerCase()+", explore "+groups.map(g=>g==="index"?"Index / ETF":g[0].toUpperCase()+g.slice(1)).join(", ")+" categories. "+matches.length.toLocaleString("en-IN")+" Regular Plan scheme records from Corbitrage’s empanelled AMCs matched; showing up to 12 in alphabetical order. Commission rates are not currently available in this public feed, so this list is not ranked by commission. ";
+    let message="For "+goal.toLowerCase()+" over "+sipHorizonEl.options[sipHorizonEl.selectedIndex].text.toLowerCase()+", with "+sipRiskEl.options[sipRiskEl.selectedIndex].text.toLowerCase()+", explore "+groups.map(g=>g==="index"?"Index / ETF":g[0].toUpperCase()+g.slice(1)).join(", ")+" categories. "+matches.length.toLocaleString("en-IN")+" current Regular Plan Growth schemes from Corbitrage’s empanelled AMCs matched after removing duplicate scheme names and NAV records older than 7 days; showing up to 12 alphabetically. Commission rates are not available in this public feed, so this list is not ranked by commission. ";
     message+=amount>=100?"Your stated SIP amount is ₹"+amount.toLocaleString("en-IN")+" per month; it is not used to rank schemes.":"The monthly SIP amount is optional and does not rank schemes.";
     intro.textContent=message;sipResultsEl.append(intro);
     if(!shown.length){const empty=document.createElement("p");empty.textContent="No matching Regular Plan records were found in the current data. Try a different time horizon or risk comfort, or browse the full directory.";sipResultsEl.append(empty);return;}
@@ -203,7 +211,7 @@
       const analysisButton=document.createElement("button");analysisButton.type="button";analysisButton.className="btn btn-secondary";analysisButton.textContent="Load risk & benchmark analysis";
       const analysisBox=document.createElement("div");analysisBox.className="sip-explain";analysisBox.hidden=true;
       analysisButton.addEventListener("click",async()=>{analysisButton.disabled=true;analysisButton.textContent="Loading analysis…";analysisBox.hidden=false;analysisBox.textContent="Checking AMFI identity, historical NAV and benchmark data…";
-        try{const response=await fetch("/api/mf/analysis?schemeCode="+encodeURIComponent(s.schemeCode),{headers:{Accept:"application/json"}});const data=await response.json();if(!response.ok||!data.available)throw new Error(data.reason||data.error||"Analysis unavailable");
+        try{const response=await fetch("/api/mf/analysis?schemeCode="+encodeURIComponent(s.schemeCode),{headers:{Accept:"application/json"}});const raw=await response.text();let data=null;try{data=raw?JSON.parse(raw):null;}catch{data=null;}if(!response.ok||!data){const edgeCode=(raw.match(/error code:\\s*(\\d+)/i)||[])[1];throw new Error(edgeCode==="1016"?"Analysis service is temporarily unreachable (Cloudflare origin error 1016). Please retry later.":"Analysis service returned an invalid response. Please retry later.");}if(!data.available)throw new Error(data.reason||data.error||"Analysis unavailable");
           const lines=[];lines.push("As of "+data.asOfDate+" · Historical observations: "+data.observations);
           for(const period of ["1Y","3Y","5Y"]){const m=data.metrics?.[period];if(m)lines.push(period+": CAGR "+(m.cagr??"—")+"% · Annualised volatility "+(m.annualisedVolatility??"—")+"% · Maximum drawdown "+(m.maxDrawdown??"—")+"% · Downside deviation "+(m.downsideDeviation??"—")+"%");else lines.push(period+": insufficient validated history");}
           const b=data.benchmark||{};lines.push("Filed benchmark: "+(b.name||"Not available"));if(b.available)lines.push("Benchmark TRI: "+b.matchedName+" · Fund CAGR "+b.fundCagr+"% · Benchmark CAGR "+b.benchmarkCagr+"% · Active return "+b.annualisedActiveReturn+"% · Tracking error "+b.trackingError+"% · Beta "+b.beta+" · Information ratio "+b.informationRatio);else lines.push("Benchmark comparison withheld: "+(b.reason||"No exact TRI match"));
