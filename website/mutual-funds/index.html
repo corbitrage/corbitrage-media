@@ -24,18 +24,18 @@
 <main id="main" class="wrap">
 <section class="mf-hero">
 <span class="tag">Mutual Fund Discovery · Investor Education</span>
-<h1>Explore mutual funds with clarity.</h1>
-<p class="lead">Search for a scheme and check its latest NAV.</p>
-<p class="small">Public scheme information. Latest NAVs are from AMFI; historical CAGR is shown only when independently matched and verified.</p>
+<h1>Find a mutual fund for your SIP.</h1>
+<p class="lead">Search a scheme, or get help comparing options for your goal.</p>
+<p><a class="btn" href="https://wa.me/918332904448?text=Hi%20Corbitrage%2C%20please%20help%20me%20compare%20mutual%20fund%20options%20for%20a%20SIP.">Get help choosing a SIP</a></p>
 <details class="mf-note"><summary>Data sources and important information</summary><p>AMFI is the primary source for displayed NAVs, reported dates and scheme metadata. Historical CAGR uses MFapi.in NAV history only when its latest NAV and date reconcile to AMFI by exact Growth ISIN. Unverified returns are withheld. CAGR is shown for Growth options only; IDCW returns are not calculated because distributions require total-return treatment. NAVs are not intraday prices. This directory does not imply Corbitrage is empanelled with every AMC or authorised to distribute every listed scheme. Verify scheme details with <a href="https://www.amfiindia.com/net-asset-value/nav-download" target="_blank" rel="noopener noreferrer">AMFI</a> or the relevant AMC.</p></details>
 </section>
 <section aria-labelledby="explorer-title">
-<h2 id="explorer-title">Find a mutual fund scheme</h2>
+<h2 id="explorer-title">Search schemes</h2>
 <div class="mf-search" aria-label="Scheme search">
 <label class="sr-only" for="scheme-search">Search scheme, code or AMC</label>
 <input id="scheme-search" type="search" placeholder="Type a scheme name, code or AMC" autocomplete="off">
 </div>
-<details class="mf-filter-panel"><summary>Filters and sorting</summary>
+<details id="all-schemes" class="mf-filter-panel"><summary>Browse all 14,546 schemes · Filters</summary>
 <div class="mf-search" aria-label="Additional scheme filters">
 <label class="sr-only" for="scheme-amc">AMC / fund house</label><select id="scheme-amc"><option value="All">All AMCs</option></select>
 <label class="sr-only" for="scheme-category">Scheme category</label>
@@ -64,7 +64,7 @@
 <article class="mf-card"><h2>Solution-oriented funds</h2><p>Learn about scheme objectives, restrictions and applicable conditions.</p></article>
 <article class="mf-card"><h2>Other schemes</h2><p>Review official scheme classification and documents before investing.</p></article>
 </section></details>
-<p class="small mf-legal">A mutual fund distributor can help you understand and compare Regular Plan options based on your goals, time horizon and risk comfort, and assist with onboarding and ongoing service.</p>\n<p class="small mf-legal">A mutual fund distributor can help you understand and compare Regular Plan options based on your goals, time horizon and risk comfort, and assist with onboarding and ongoing service.</p>
+<p class="small mf-legal">A mutual fund distributor can help you compare Regular Plan options for your goals and risk comfort, and assist with onboarding and ongoing service.</p>
 <p class="small mf-legal">Corbitrage Private Limited is an AMFI-registered Mutual Fund Distributor (ARN-336411), not a SEBI-registered Investment Adviser. We may receive commission from fund houses on Regular Plans. Mutual fund investments are subject to market risks. Read all scheme-related documents carefully. <a href="/disclosures.html">Full disclosures</a>.</p>
 <div class="mf-footer">Corbitrage Private Limited · AMFI-registered Mutual Fund Distributor · ARN-336411</div>
 </main>
@@ -78,6 +78,7 @@
   const dateFromEl=document.getElementById("scheme-date-from"), dateToEl=document.getElementById("scheme-date-to");
   const sortEl=document.getElementById("scheme-sort"), resetEl=document.getElementById("scheme-reset");
   const compareEl=document.getElementById("scheme-compare");
+  const browsePanel=document.getElementById("all-schemes");
   const refreshEl=document.getElementById("scheme-refresh");
   let schemes=[], latestDate=null, returnsObserver=null;
   const selected=new Map();
@@ -144,8 +145,10 @@
   }
   function render(){
     if(returnsObserver)returnsObserver.disconnect();
+    const term=searchEl.value.trim().toLowerCase();
+    if(!browsePanel.open&&!term){countEl.textContent="";resultsEl.replaceChildren();compareEl.hidden=true;return;}
     returnsObserver="IntersectionObserver" in window?new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting){returnsObserver.unobserve(entry.target);loadReturns(entry.target.dataset.schemeCode,entry.target.querySelector(".mf-returns"));}}},{rootMargin:"180px"}):null;
-    const term=searchEl.value.trim().toLowerCase(), category=categoryEl.value, amc=amcEl.value, plan=planEl.value, option=optionEl.value;
+    const category=categoryEl.value, amc=amcEl.value, plan=planEl.value, option=optionEl.value;
     const navMin=navMinEl.value===""?null:Number(navMinEl.value), navMax=navMaxEl.value===""?null:Number(navMaxEl.value);
     const dateFrom=dateFromEl.value, dateTo=dateToEl.value;
     let filtered=schemes.filter(s=>{
@@ -224,7 +227,8 @@
     searchEl.value="";amcEl.value="All";categoryEl.value="All";planEl.value="All";optionEl.value="All";
     navMinEl.value="";navMaxEl.value="";dateFromEl.value="";dateToEl.value="";sortEl.value="date-desc";render();
   }
-  searchEl.addEventListener("input",render);
+  searchEl.addEventListener("input",()=>{if(searchEl.value.trim())browsePanel.open=true;render();});
+  browsePanel.addEventListener("toggle",render);
   [categoryEl,amcEl,planEl,optionEl,navMinEl,navMaxEl,dateFromEl,dateToEl,sortEl].forEach(el=>el.addEventListener("change",render));
   resetEl.addEventListener("click",resetFilters);refreshEl.addEventListener("click",load);load();
 })();
