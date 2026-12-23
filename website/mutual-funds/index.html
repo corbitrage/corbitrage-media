@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mutual Fund Explorer | Corbitrage</title>
+<meta name="description" content="Explore Indian mutual fund schemes and the latest published NAVs from AMFI, with reported dates and data-quality checks.">
+<meta name="robots" content="index,follow">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/assets/css/styles.css?v=20261125-mobilehdr">
+<style>
+.mf-hero{padding:54px 0 28px}.mf-hero h1{max-width:760px;font-size:clamp(2rem,5vw,3.4rem);line-height:1.12;margin:12px 0}.mf-hero .lead{max-width:760px}.mf-note{border:1px solid #d9c58d;background:#fbf4df;border-radius:14px;padding:16px 18px;margin:22px 0}.mf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0}.mf-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}.mf-card h2{font-size:1.12rem;margin:0 0 8px}.mf-card p{margin:0;color:var(--muted)}.mf-search{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.mf-search input,.mf-search select{min-height:46px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:white;color:var(--ink);font:inherit}.mf-search input{flex:1;min-width:220px}.mf-search button{border:0;cursor:pointer}.mf-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}.mf-result{border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}.mf-result h3{font-size:1rem;margin:0 0 6px;overflow-wrap:anywhere}.mf-meta{font-size:.86rem;color:var(--muted);margin:4px 0}.mf-status{padding:12px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--line);margin:12px 0}.mf-health{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}.mf-health div{padding:10px;border:1px solid var(--line);border-radius:10px;font-size:.84rem}.mf-health strong{display:block;font-size:1.15rem}.mf-warning{color:#8a4b08}.mf-footer{border-top:1px solid var(--line);margin-top:36px;padding:24px 0;color:var(--muted);font-size:.92rem}@media(max-width:760px){.mf-grid,.mf-results{grid-template-columns:1fr}.mf-health{grid-template-columns:repeat(2,minmax(0,1fr))}.mf-hero{padding-top:32px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="brand-lockup" href="/" aria-label="Corbitrage home"><img src="/assets/img/corbitrage-logo.png" alt="Corbitrage — Compounding + Arbitrage" decoding="async"></a>
+<nav class="main" aria-label="Main"><a href="/">Home</a><a href="/disclosures.html">Disclosures</a><a href="/#contact">Contact</a></nav>
+<a class="btn" href="https://wa.me/918332904448">Talk to Corbitrage</a>
+</div></header>
+<main id="main" class="wrap">
+<section class="mf-hero">
+<span class="tag">Mutual Fund Discovery · Investor Education</span>
+<h1>Explore mutual funds with clarity.</h1>
+<p class="lead">Search scheme names and AMCs, and review the latest published NAV with its reported date.</p>
+<p class="small">This public directory is factual and does not imply Corbitrage is empanelled with every AMC or authorised to distribute every listed scheme.</p>
+<div class="mf-note" role="note"><strong>Latest published NAV data — not intraday prices.</strong><p>AMFI is the primary source for displayed NAVs, reported dates and scheme metadata. MFapi.in is used only as a secondary comparison source; the AMFI value remains displayed when records differ. NAVs are not intraday prices. Check the NAV date and verify important information with <a href="https://www.amfiindia.com/net-asset-value/nav-download" target="_blank" rel="noopener noreferrer">AMFI</a> or the relevant AMC.</p></div>
+</section>
+<section aria-labelledby="explorer-title">
+<h2 id="explorer-title">Mutual Fund Explorer</h2>
+<p>Search by scheme name, scheme code or AMC. Category and plan labels use the AMFI record where a scheme-code match is available; missing source fields remain unspecified.</p>
+<div class="mf-search" aria-label="Explorer controls">
+<label class="sr-only" for="scheme-search">Search scheme, code or AMC</label>
+<input id="scheme-search" type="search" placeholder="Search scheme, scheme code or AMC" autocomplete="off">
+<label class="sr-only" for="scheme-category">Scheme category</label>
+<select id="scheme-category"><option value="All">All categories</option><option>Equity</option><option>Debt</option><option>Hybrid</option><option>Index / ETF</option><option>Other</option></select>
+<button class="btn" id="scheme-refresh" type="button">Refresh data</button>
+</div>
+<div id="scheme-status" class="mf-status" role="status" aria-live="polite">Checking NAV data sources…</div>
+<div id="scheme-health" class="mf-health" aria-label="Data quality summary" hidden></div>
+<p id="scheme-count" class="small"></p>
+<div id="scheme-results" class="mf-results"></div>
+</section>
+<section class="mf-grid" aria-label="Investor education categories">
+<article class="mf-card"><h2>Equity funds</h2><p>Learn about market-linked schemes, equity exposure and volatility.</p></article>
+<article class="mf-card"><h2>Debt funds</h2><p>Understand duration, credit quality, liquidity and interest-rate risk.</p></article>
+<article class="mf-card"><h2>Hybrid funds</h2><p>Explore schemes with different combinations of equity and debt exposure.</p></article>
+<article class="mf-card"><h2>Index funds and ETFs</h2><p>Understand benchmark tracking, tracking difference and costs.</p></article>
+<article class="mf-card"><h2>Solution-oriented funds</h2><p>Learn about scheme objectives, restrictions and applicable conditions.</p></article>
+<article class="mf-card"><h2>Other schemes</h2><p>Review official scheme classification and documents before investing.</p></article>
+</section>
+<section class="mf-card" aria-labelledby="disclosure-title">
+<h2 id="disclosure-title">Important distribution disclosure</h2>
+<p>Corbitrage Private Limited is an AMFI-registered Mutual Fund Distributor (ARN-336411). Corbitrage distributes Regular Plans of mutual fund schemes and may receive commission from Asset Management Companies. Corbitrage is not a SEBI-registered Investment Adviser. Any scheme-selection assistance is limited to activities permitted for an AMFI-registered Mutual Fund Distributor.</p>
+<p>Mutual fund investments are subject to market risks. Read all scheme-related documents carefully. Past performance is not indicative of future returns.</p>
+<p><a href="/disclosures.html">Read disclosures</a></p>
+</section>
+<div class="mf-footer">Corbitrage Private Limited · AMFI-registered Mutual Fund Distributor · ARN-336411</div>
+</main>
+<script>
+(() => {
+  const statusEl=document.getElementById("scheme-status"), countEl=document.getElementById("scheme-count");
+  const resultsEl=document.getElementById("scheme-results"), healthEl=document.getElementById("scheme-health");
+  const searchEl=document.getElementById("scheme-search"), categoryEl=document.getElementById("scheme-category");
+  const refreshEl=document.getElementById("scheme-refresh");
+  let schemes=[], latestDate=null;
+  function status(message){statusEl.textContent=message;}
+  function render(){
+    const term=searchEl.value.trim().toLowerCase(), category=categoryEl.value;
+    const filtered=schemes.filter(s=>{
+      const matches=!term||[s.schemeName,s.amc,s.schemeCode].some(v=>String(v||"").toLowerCase().includes(term));
+      return matches&&(category==="All"||s.category===category);
+    }).slice(0,100);
+    countEl.textContent=schemes.length?`Showing ${filtered.length} of ${schemes.length.toLocaleString("en-IN")} schemes. Latest NAV dates first; zero-NAV records appear last. Maximum 100 results shown.`:"";
+    resultsEl.replaceChildren();
+    for(const s of filtered){
+      const card=document.createElement("article");card.className="mf-result";
+      const title=document.createElement("h3");title.textContent=s.schemeName;
+      const amc=document.createElement("p");amc.className="mf-meta";amc.textContent=s.amc||"AMC not identified in source";
+      const details=document.createElement("p");details.className="mf-meta";details.textContent=`Code: ${s.schemeCode} · ${s.category}`;
+      const plan=document.createElement("p");plan.className="mf-meta";plan.textContent=`Plan: ${s.plan||"Not specified in AMFI extract"} · Option: ${s.option||"Not specified in AMFI extract"}`;
+      const group=document.createElement("p");group.className="mf-meta";group.textContent=`AMFI source group: ${s.schemeGroup||"Not available"}`;
+      const nav=document.createElement("p");nav.className="mf-meta";
+      nav.textContent=`NAV: ₹${Number(s.nav).toFixed(4)} · Date: ${s.navDate} · ${s.dataQuality?.label||"Date status unavailable"}`;
+      const verify=document.createElement("p");verify.className="mf-meta";
+      verify.textContent=s.verification==="matched"?"MFapi comparison: NAV and date matched":s.verification==="nav_mismatch"?"MFapi comparison: NAV differs — AMFI value displayed":s.verification==="date_mismatch"?"MFapi comparison: date differs — AMFI value displayed":s.verification==="not_matched_to_mfapi"?"MFapi comparison: no matching scheme code":"MFapi comparison: "+String(s.verification||"not available");
+      if(s.verification!=="matched")verify.classList.add("mf-warning");
+      card.append(title,amc,details,plan,group,nav,verify);
+      if(s.verification==="nav_mismatch"||s.verification==="date_mismatch"){
+        const provider=document.createElement("p");provider.className="mf-meta mf-warning";
+        provider.textContent=`MFapi reference: ₹${Number(s.providerNav).toFixed(4)} · Date: ${s.providerNavDate||"not supplied"}`;
+        card.append(provider);
+      }
+      resultsEl.append(card);
+    }
+    if(schemes.length&&!filtered.length)status("No schemes match those filters. Try a broader search.");
+  }
+  function renderHealth(h){
+    const items=[
+      ["MFapi exact matches",h.providerExactMatchedCount],["No MFapi record",h.providerUnmatchedCount],
+      ["NAV differences",h.navMismatchCount],["Date differences",h.dateMismatchCount],["Historical records",h.historicalCount],
+      ["Zero NAV",h.zeroNavCount],["Plan unspecified",h.unspecifiedPlanCount]
+    ];
+    healthEl.replaceChildren();
+    for(const [label,value] of items){const cell=document.createElement("div"),strong=document.createElement("strong");strong.textContent=Number(value||0).toLocaleString("en-IN");cell.append(strong,document.createTextNode(label));healthEl.append(cell);}
+    healthEl.hidden=false;
+  }
+  async function load(){
+    refreshEl.disabled=true;status("Retrieving latest published NAVs and checking AMFI records…");
+    try{
+      const response=await fetch("/api/mf/schemes",{headers:{Accept:"application/json"},cache:"no-store"});
+      const data=await response.json();
+      if(!response.ok){status(data.message||data.error||"NAV data is temporarily unavailable.");schemes=[];countEl.textContent="";resultsEl.replaceChildren();healthEl.hidden=true;return;}
+      schemes=Array.isArray(data.schemes)?data.schemes:[];latestDate=data.latestNavDate||null;
+      schemes.sort((a,b)=>(Number(a.nav)===0)-(Number(b.nav)===0)||String(b.navDateISO||"").localeCompare(String(a.navDateISO||""))||String(a.schemeName||"").localeCompare(String(b.schemeName||"")));
+      const health=data.health||{};
+      status(`Primary source: ${data.source} · Secondary comparison: MFapi.in ${health.providerStatus||"unavailable"} · Retrieved: ${new Date(data.fetchedAt).toLocaleString("en-IN")} · Latest NAV date: ${latestDate||"not supplied"}. ${data.sourceNote||""}`);
+      renderHealth(health);render();
+    }catch{status("Could not reach the NAV data service. Please retry later.");}
+    finally{refreshEl.disabled=false;}
+  }
+  searchEl.addEventListener("input",render);categoryEl.addEventListener("change",render);refreshEl.addEventListener("click",load);load();
+})();
+</script>
+</body>
+</html>
