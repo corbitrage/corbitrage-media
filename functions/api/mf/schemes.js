@@ -137,7 +137,6 @@ export async function onRequest({ request }) {
         isinDivReinvestment: official.isinDivReinvestment || provider.isinDivReinvestment,
         amfiNav: official.nav,
         amfiNavDate: official.navDate,
-        amfiNavDateISO: official.navDate ? official.navDate.split("-").reverse().join("-") : null,
         verification: compareNav(provider, official),
       } : { ...provider, verification: "not_matched_to_current_amfi_extract" };
       return reconciled;
@@ -150,7 +149,8 @@ export async function onRequest({ request }) {
       provider: "MFapi.in",
       providerStatus: "available",
       amfiStatus,
-      amfiMatchedCount: schemes.filter((s) => s.verification !== "not_matched_to_current_amfi_extract").length,
+      amfiCodeMatchedCount: schemes.filter((s) => s.verification !== "not_matched_to_current_amfi_extract").length,
+      amfiMatchedCount: schemes.filter((s) => s.verification === "matched").length,
       amfiUnmatchedCount: schemes.filter((s) => s.verification === "not_matched_to_current_amfi_extract").length,
       navMismatchCount: schemes.filter((s) => s.verification === "nav_mismatch").length,
       dateMismatchCount: schemes.filter((s) => s.verification === "date_mismatch").length,
