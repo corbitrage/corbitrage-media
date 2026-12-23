@@ -19,11 +19,17 @@ CREATE TABLE IF NOT EXISTS auth_otp_challenge (
   challenge_id TEXT PRIMARY KEY,
   phone_e164 TEXT NOT NULL,
   purpose TEXT NOT NULL CHECK (purpose IN ('login','register')),
+  delivery_channel TEXT NOT NULL DEFAULT 'whatsapp'
+    CHECK (delivery_channel IN ('whatsapp','sms')),
   code_hash TEXT NOT NULL,
   expires_at TEXT NOT NULL,
   attempts INTEGER NOT NULL DEFAULT 0 CHECK (attempts BETWEEN 0 AND 5),
   consumed_at TEXT,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  provider_message_id TEXT,
+  delivery_status TEXT NOT NULL DEFAULT 'queued'
+    CHECK (delivery_status IN ('queued','sent','delivered','failed','expired')),
+  delivered_at TEXT,
   request_ip_hash TEXT,
   request_fingerprint_hash TEXT
 );
