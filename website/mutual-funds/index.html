@@ -84,13 +84,13 @@
       const nav=document.createElement("p");nav.className="mf-meta";
       nav.textContent=`NAV: ₹${Number(s.nav).toFixed(4)} · Date: ${s.navDate} · ${s.dataQuality?.label||"Date status unavailable"}`;
       const verify=document.createElement("p");verify.className="mf-meta";
-      verify.textContent=s.verification==="matched"?"AMFI cross-check: NAV and date matched":s.verification==="nav_mismatch"?"AMFI cross-check: NAV differs — verify before relying":s.verification==="date_mismatch"?"AMFI cross-check: date differs — verify before relying":s.verification==="not_matched_to_current_amfi_extract"?"AMFI cross-check: no matching scheme code in current extract":"AMFI cross-check: "+String(s.verification||"not available");
+      verify.textContent=s.verification==="matched"?"MFapi comparison: NAV and date matched":s.verification==="nav_mismatch"?"MFapi comparison: NAV differs — AMFI value displayed":s.verification==="date_mismatch"?"MFapi comparison: date differs — AMFI value displayed":s.verification==="not_matched_to_mfapi"?"MFapi comparison: no matching scheme code":"MFapi comparison: "+String(s.verification||"not available");
       if(s.verification!=="matched")verify.classList.add("mf-warning");
       card.append(title,amc,details,plan,group,nav,verify);
       if(s.verification==="nav_mismatch"||s.verification==="date_mismatch"){
-        const official=document.createElement("p");official.className="mf-meta mf-warning";
-        official.textContent=`AMFI reference: ₹${Number(s.amfiNav).toFixed(4)} · Date: ${s.amfiNavDate||"not supplied"}`;
-        card.append(official);
+        const provider=document.createElement("p");provider.className="mf-meta mf-warning";
+        provider.textContent=`MFapi reference: ₹${Number(s.providerNav).toFixed(4)} · Date: ${s.providerNavDate||"not supplied"}`;
+        card.append(provider);
       }
       resultsEl.append(card);
     }
@@ -98,8 +98,8 @@
   }
   function renderHealth(h){
     const items=[
-      ["AMFI matched",h.amfiMatchedCount],["Not matched",h.amfiUnmatchedCount],
-      ["NAV mismatches",h.navMismatchCount],["Date mismatches",h.dateMismatchCount],["Historical records",h.historicalCount],
+      ["MFapi matched",h.providerMatchedCount],["MFapi unmatched",h.providerUnmatchedCount],
+      ["NAV differences",h.navMismatchCount],["Date differences",h.dateMismatchCount],["Historical records",h.historicalCount],
       ["Zero NAV",h.zeroNavCount],["Plan unspecified",h.unspecifiedPlanCount]
     ];
     healthEl.replaceChildren();
@@ -115,7 +115,7 @@
       schemes=Array.isArray(data.schemes)?data.schemes:[];latestDate=data.latestNavDate||null;
       schemes.sort((a,b)=>(Number(a.nav)===0)-(Number(b.nav)===0)||String(b.navDateISO||"").localeCompare(String(a.navDateISO||""))||String(a.schemeName||"").localeCompare(String(b.schemeName||"")));
       const health=data.health||{};
-      status(`Provider: ${data.source} · Retrieved: ${new Date(data.fetchedAt).toLocaleString("en-IN")} · Latest NAV date: ${latestDate||"not supplied"} · AMFI cross-check: ${health.amfiStatus||"not available"}. ${data.sourceNote||""}`);
+      status(`Primary source: ${data.source} · Secondary comparison: MFapi.in ${health.providerStatus||"unavailable"} · Retrieved: ${new Date(data.fetchedAt).toLocaleString("en-IN")} · Latest NAV date: ${latestDate||"not supplied"}. ${data.sourceNote||""}`);
       renderHealth(health);render();
     }catch{status("Could not reach the NAV data service. Please retry later.");}
     finally{refreshEl.disabled=false;}
