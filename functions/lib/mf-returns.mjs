@@ -2,14 +2,14 @@ const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov
 
 export function toISODate(value) {
   const text = String(value || "").trim();
-  let match = /^(\\d{2})-(\\d{2})-(\\d{4})$/.exec(text);
+  let match = /^(\d{2})-(\d{2})-(\d{4})$/.exec(text);
   if (match) {
     const day = Number(match[1]), month = Number(match[2]), year = Number(match[3]);
     const date = new Date(Date.UTC(year, month - 1, day));
     return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
       ? `${year}-${String(month).padStart(2,"0")}-${String(day).padStart(2,"0")}` : null;
   }
-  match = /^(\\d{2})-([A-Za-z]{3})-(\\d{4})$/.exec(text);
+  match = /^(\d{2})-([A-Za-z]{3})-(\d{4})$/.exec(text);
   if (match) {
     const month = MONTHS.findIndex((item) => item.toLowerCase() === match[2].toLowerCase());
     if (month < 0) return null;
@@ -18,7 +18,7 @@ export function toISODate(value) {
     return date.getUTCFullYear() === year && date.getUTCMonth() === month && date.getUTCDate() === day
       ? `${year}-${String(month + 1).padStart(2,"0")}-${String(day).padStart(2,"0")}` : null;
   }
-  match = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(text);
+  match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
   if (!match) return null;
   const year = Number(match[1]), month = Number(match[2]), day = Number(match[3]);
   const date = new Date(Date.UTC(year, month - 1, day));
