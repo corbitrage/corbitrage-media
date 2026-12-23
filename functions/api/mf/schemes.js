@@ -58,6 +58,7 @@ export async function onRequest({ request, env }) {
     }
     const body = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     const schemes = parseAmfi(body);
+    const latestNavDate = schemes.reduce((latest, scheme) => !latest || scheme.navDate > latest ? scheme.navDate : latest, null);
     if (!schemes.length) return json({ error: "AMFI response could not be validated" }, 502, { "Cache-Control": "no-store" });
 
     return json({
@@ -65,6 +66,7 @@ export async function onRequest({ request, env }) {
       sourceUrl: SOURCE_URL,
       fetchedAt: new Date().toISOString(),
       count: schemes.length,
+      latestNavDate,
       schemes,
       disclaimer: "NAV and scheme identifiers are factual source data, not a recommendation. Verify current scheme documents and distribution authorisation before acting.",
     }, 200, { "Cache-Control": "public, max-age=300, s-maxage=900", "Access-Control-Allow-Origin": new URL(request.url).origin });
