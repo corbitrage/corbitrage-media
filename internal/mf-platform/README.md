@@ -17,7 +17,7 @@ Status: isolated implementation branch; not yet merged into production.
 - MFapi.in is a third-party API describing its dataset as an AMFI-sourced mirror. Public API availability is not proof of commercial redistribution rights; written rights and legal/compliance review remain production launch checks.
 - The adapter fetches provider and AMFI data independently. Provider data is served only when the provider payload validates. AMFI cross-check failures are surfaced as unavailable; the page does not pretend that a cross-check succeeded.
 - Scheme-code matches are enriched with AMFI scheme name, AMC heading, original scheme-group heading, category, plan, option and ISIN fields. Missing plan/option values remain null; no name-based inference is used.
-- NAV comparison is by scheme code, reported NAV date and NAV value (tolerance 0.00001). Differences and unmatched records are explicitly labelled.
+- NAV comparison is by scheme code, reported NAV date and NAV value (tolerance 0.00005). Differences and unmatched records are explicitly labelled.
 - Freshness labels are relative to the newest NAV date in the same provider dataset: same date, older by fewer than seven days, historical (seven or more days behind), or zero NAV. A historical label is not a claim that a scheme is closed.
 - Response includes data-health counts for matched/unmatched records, NAV/date mismatches, historical records, zero NAVs and unspecified plans.
 - Public UI supports search by scheme/code/AMC and category filtering, renders a maximum of 100 results, and uses textContent for untrusted source strings.
