@@ -1,60 +1,180 @@
-const SOURCE_URL = "https://api.mfapi.in/mf/latest";
-const MAX_BYTES = 12582912;
+import { parseAmfi } from "../../lib/amfi-parser.mjs";
+import { qualityFor, compareNav } from "../../lib/mf-data-quality.mjs";
+
+const MFAPI_URL = "https://api.mfapi.in/mf/latest";
+const AMFI_URL = "https://www.amfiindia.com/spages/NAVAll.txt";
+const MAX_BYTES = 15 * 1024 * 1024;
+const TIMEOUT_MS = 20000;
 
 function json(body, status, headers = {}) {
-  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json; charset=utf-8", "X-Content-Type-Options": "nosniff", ...headers } });
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", "X-Content-Type-Options": "nosniff", ...headers },
+  });
 }
-function isoDate(value) {
+
+async function boundedText(response, maxBytes) {
+  const declared = Number(response.headers.get("content-length") || 0);
+  if (declared > maxBytes) throw new Error("Source response exceeded size limit");
+  if (!response.body) {
+    const text = await response.text();
+    if (new TextEncoder().encode(text).byteLength > maxBytes) throw new Error("Source response exceeded size limit");
+    return text;
+  }
+  const reader = response.body.getReader();
+  const chunks = [];
+  let size = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > maxBytes) {
+        await reader.cancel();
+        throw new Error("Source response exceeded size limit");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  return new TextDecoder("utf-8").decode(bytes);
+}
+
+function isoFromMfapi(value) {
   const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(String(value || "").trim());
   if (!m) return null;
-  const day=Number(m[1]), month=Number(m[2]), year=Number(m[3]);
-  const d=new Date(Date.UTC(year,month-1,day));
-  if (d.getUTCFullYear()!==year || d.getUTCMonth()!==month-1 || d.getUTCDate()!==day) return null;
-  return year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+  const [day, month, year] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
+  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
-function category(value) {
-  const v=String(value||"").toLowerCase();
+
+function providerCategory(value) {
+  const v = String(value || "").toLowerCase();
   if (v.includes("equity")) return "Equity";
   if (v.includes("hybrid") || v.includes("balanced")) return "Hybrid";
   if (v.includes("index") || v.includes("etf") || v.includes("exchange traded")) return "Index / ETF";
   if (v.includes("debt") || v.includes("money market") || v.includes("liquid") || v.includes("overnight") || v.includes("gilt")) return "Debt";
   return "Other";
 }
-function normalise(row) {
-  const name=String(row.schemeName||"").trim();
-  const code=String(row.schemeCode ?? "").trim();
-  const nav=Number(row.nav);
-  const date=String(row.date||"").trim();
-  const dateISO=isoDate(date);
-  if (!name || !/^\d{4,8}$/.test(code) || !Number.isFinite(nav) || nav<0 || !dateISO) return null;
-  const p=name.match(/\b(Direct Plan|Regular Plan)\b/i);
-  const o=name.match(/\b(Growth|IDCW|Dividend|Bonus|Payout|Reinvestment)\b/i);
-  const cat=String(row.schemeCategory||"");
-  const type=String(row.schemeType||"");
-  return { schemeCode:code, schemeName:name, amc:String(row.fundHouse||"").trim(),
-    plan:p?(p[1].toLowerCase()==="direct plan"?"Direct Plan":"Regular Plan"):null,
-    option:o?o[1]:null, category:category(cat+" "+type),
-    schemeGroup:[type,cat].filter(Boolean).join(" · "), nav:nav, navDate:date,
-    navDateISO:dateISO, isinDivPayoutOrGrowth:row.isinGrowth||null,
-    isinDivReinvestment:row.isinDivReinvestment||null, source:"MFapi.in (AMFI NAV mirror)" };
+
+function providerRecord(row) {
+  const schemeName = String(row.schemeName || "").trim();
+  const schemeCode = String(row.schemeCode ?? "").trim();
+  const nav = Number(row.nav);
+  const navDate = String(row.date || "").trim();
+  const navDateISO = isoFromMfapi(navDate);
+  if (!schemeName || !/^\d{4,8}$/.test(schemeCode) || !Number.isFinite(nav) || nav < 0 || !navDateISO) return null;
+  return {
+    schemeCode, schemeName, amc: String(row.fundHouse || "").trim() || null,
+    plan: null, option: null,
+    category: providerCategory(row.schemeCategory || row.schemeType),
+    schemeGroup: [row.schemeType, row.schemeCategory].filter(Boolean).join(" · ") || null,
+    nav, navDate, navDateISO,
+    isinDivPayoutOrGrowth: row.isinGrowth || null,
+    isinDivReinvestment: row.isinDivReinvestment || null,
+  };
 }
-export async function onRequest({request}) {
-  if (request.method!=="GET") return json({error:"Method not allowed"},405,{Allow:"GET"});
+
+async function getSource(url, accept) {
+  const response = await fetch(url, {
+    headers: { Accept: accept, "User-Agent": "Corbitrage-MF-Explorer/1.0" },
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return boundedText(response, MAX_BYTES);
+}
+
+export async function onRequest({ request }) {
+  if (request.method !== "GET") return json({ error: "Method not allowed" }, 405, { Allow: "GET" });
   try {
-    const upstream=await fetch(SOURCE_URL,{headers:{Accept:"application/json","User-Agent":"Corbitrage-MF-Explorer/1.0"},signal:AbortSignal.timeout(20000)});
-    if (!upstream.ok) return json({error:"NAV data provider is temporarily unavailable",code:"MF_SOURCE_UNAVAILABLE"},502,{"Cache-Control":"no-store"});
-    const declared=Number(upstream.headers.get("content-length")||0);
-    if (declared>MAX_BYTES) return json({error:"NAV data response exceeded size limit"},502,{"Cache-Control":"no-store"});
-    const body=await upstream.text();
-    if (new TextEncoder().encode(body).byteLength>MAX_BYTES) return json({error:"NAV data response exceeded size limit"},502,{"Cache-Control":"no-store"});
-    const raw=JSON.parse(body);
-    const rows=Array.isArray(raw)?raw:(Array.isArray(raw?.data)?raw.data:null);
-    if (!rows) return json({error:"NAV provider returned an unexpected response format"},502,{"Cache-Control":"no-store"});
-    const schemes=rows.map(normalise).filter(Boolean);
-    if (!schemes.length) return json({error:"NAV provider returned no valid scheme records"},502,{"Cache-Control":"no-store"});
-    const latest=schemes.reduce((best,s)=>!best||s.navDateISO>best.navDateISO?s:best,null);
-    return json({source:"MFapi.in",sourceUrl:SOURCE_URL,sourceNote:"MFapi.in is a third-party API describing its NAV dataset as an AMFI-sourced mirror. Verify important values against AMFI or the relevant AMC.",fetchedAt:new Date().toISOString(),count:schemes.length,latestNavDate:latest.navDate,schemes:schemes,disclaimer:"Mutual fund NAV is published periodically, not tick-by-tick. The reported date is the NAV date supplied by the provider. This factual data is not investment advice or proof of scheme availability."},200,{"Cache-Control":"public, max-age=300, s-maxage=900"});
+    const [providerResult, amfiResult] = await Promise.allSettled([
+      getSource(MFAPI_URL, "application/json"),
+      getSource(AMFI_URL, "text/plain, text/*;q=0.9"),
+    ]);
+    if (providerResult.status !== "fulfilled") {
+      return json({ error: "NAV data provider is temporarily unavailable", code: "MF_SOURCE_UNAVAILABLE" }, 502, { "Cache-Control": "no-store" });
+    }
+
+    const raw = JSON.parse(providerResult.value);
+    const rawRows = Array.isArray(raw) ? raw : (Array.isArray(raw?.data) ? raw.data : null);
+    if (!rawRows) return json({ error: "NAV provider returned an unexpected response format" }, 502, { "Cache-Control": "no-store" });
+
+    const providerRows = rawRows.map(providerRecord).filter(Boolean);
+    if (!providerRows.length) return json({ error: "NAV provider returned no valid scheme records" }, 502, { "Cache-Control": "no-store" });
+
+    let amfiMap = new Map();
+    let amfiStatus = "unavailable";
+    let amfiError = null;
+    if (amfiResult.status === "fulfilled") {
+      try {
+        const officialRows = parseAmfi(amfiResult.value);
+        if (!officialRows.length) throw new Error("AMFI response contained no recognised eight-column NAV rows");
+        amfiMap = new Map(officialRows.map((row) => [row.schemeCode, row]));
+        amfiStatus = "available";
+      } catch (error) {
+        amfiError = error instanceof Error ? error.message : "AMFI parse failed";
+      }
+    } else {
+      amfiError = amfiResult.reason instanceof Error ? amfiResult.reason.message : "AMFI request failed";
+    }
+
+    const schemes = providerRows.map((provider) => {
+      const official = amfiMap.get(provider.schemeCode);
+      const reconciled = official ? {
+        ...provider,
+        schemeName: official.schemeName || provider.schemeName,
+        amc: official.amc || provider.amc,
+        plan: official.plan,
+        option: official.option,
+        category: official.category,
+        schemeGroup: official.schemeGroup || provider.schemeGroup,
+        isinDivPayoutOrGrowth: official.isinDivPayoutOrGrowth || provider.isinDivPayoutOrGrowth,
+        isinDivReinvestment: official.isinDivReinvestment || provider.isinDivReinvestment,
+        amfiNav: official.nav,
+        amfiNavDate: official.navDate,
+        amfiNavDateISO: official.navDate ? official.navDate.split("-").reverse().join("-") : null,
+        verification: compareNav(provider, official),
+      } : { ...provider, verification: "not_matched_to_current_amfi_extract" };
+      return reconciled;
+    });
+
+    const latestNavDateISO = schemes.reduce((latest, s) => !latest || s.navDateISO > latest ? s.navDateISO : latest, null);
+    for (const scheme of schemes) scheme.dataQuality = qualityFor(scheme, latestNavDateISO);
+
+    const health = {
+      provider: "MFapi.in",
+      providerStatus: "available",
+      amfiStatus,
+      amfiMatchedCount: schemes.filter((s) => s.verification !== "not_matched_to_current_amfi_extract").length,
+      amfiUnmatchedCount: schemes.filter((s) => s.verification === "not_matched_to_current_amfi_extract").length,
+      navMismatchCount: schemes.filter((s) => s.verification === "nav_mismatch").length,
+      dateMismatchCount: schemes.filter((s) => s.verification === "date_mismatch").length,
+      zeroNavCount: schemes.filter((s) => s.dataQuality.status === "zero_nav").length,
+      historicalCount: schemes.filter((s) => s.dataQuality.status === "historical").length,
+      unspecifiedPlanCount: schemes.filter((s) => !s.plan).length,
+      amfiError,
+    };
+    const latest = schemes.reduce((best, s) => !best || s.navDateISO > best.navDateISO ? s : best, null);
+    return json({
+      source: "MFapi.in",
+      sourceUrl: MFAPI_URL,
+      officialCrossCheck: "AMFI NAVAll.txt",
+      sourceNote: amfiStatus === "available"
+        ? "NAV values are sourced from MFapi.in and cross-checked by scheme code against the current AMFI NAV extract where a matching record exists. MFapi.in is a third-party API; verify important values with AMFI or the AMC."
+        : "NAV values are sourced from MFapi.in. The official AMFI cross-check is temporarily unavailable; scheme metadata and values are not independently verified in this response.",
+      fetchedAt: new Date().toISOString(),
+      count: schemes.length,
+      latestNavDate: latest?.navDate || null,
+      health,
+      schemes,
+      disclaimer: "Mutual fund NAV is a published valuation, not an intraday price. A current NAV record does not establish scheme availability, suitability, or Corbitrage empanelment.",
+    }, 200, { "Cache-Control": "public, max-age=120, s-maxage=300" });
   } catch {
-    return json({error:"Could not fetch or validate NAV data. Please retry shortly.",code:"MF_SOURCE_ERROR"},502,{"Cache-Control":"no-store"});
+    return json({ error: "Could not fetch or validate NAV data. Please retry shortly.", code: "MF_SOURCE_ERROR" }, 502, { "Cache-Control": "no-store" });
   }
 }
