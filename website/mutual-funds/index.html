@@ -4,58 +4,85 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mutual Fund Explorer | Corbitrage</title>
-<meta name="description" content="Explore Indian mutual fund schemes and the latest published NAVs from AMFI, with reported dates and data-quality checks.">
+<meta name="description" content="Explore Indian mutual fund schemes, latest AMFI NAVs and historical 1-year, 3-year and 5-year scheme CAGR.">
 <meta name="robots" content="index,follow">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/assets/css/styles.css?v=20261125-mobilehdr">
+<link rel="stylesheet" href="/assets/css/styles.css?v=20261215-space">
 <style>
-.mf-hero{padding:54px 0 28px}.mf-hero h1{max-width:760px;font-size:clamp(2rem,5vw,3.4rem);line-height:1.12;margin:12px 0}.mf-hero .lead{max-width:760px}.mf-note{border:1px solid #d9c58d;background:#fbf4df;border-radius:14px;padding:16px 18px;margin:22px 0}.mf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0}.mf-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}.mf-card h2{font-size:1.12rem;margin:0 0 8px}.mf-card p{margin:0;color:var(--muted)}.mf-search{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.mf-search input,.mf-search select{min-height:46px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:white;color:var(--ink);font:inherit}.mf-search input{flex:1;min-width:220px}.mf-search button{border:0;cursor:pointer}.mf-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}.mf-result{border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}.mf-result h3{font-size:1rem;margin:0 0 6px;overflow-wrap:anywhere}.mf-meta{font-size:.86rem;color:var(--muted);margin:4px 0}.mf-status{padding:12px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--line);margin:12px 0}.mf-health{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}.mf-health div{padding:10px;border:1px solid var(--line);border-radius:10px;font-size:.84rem}.mf-health strong{display:block;font-size:1.15rem}.mf-warning{color:#8a4b08}.mf-footer{border-top:1px solid var(--line);margin-top:36px;padding:24px 0;color:var(--muted);font-size:.92rem}@media(max-width:760px){.mf-grid,.mf-results{grid-template-columns:1fr}.mf-health{grid-template-columns:repeat(2,minmax(0,1fr))}.mf-hero{padding-top:32px}}
+.mf-hero{padding:54px 0 28px}.mf-hero h1{max-width:760px;font-size:clamp(2rem,5vw,3.4rem);line-height:1.12;margin:12px 0}.mf-hero .lead{max-width:760px}.mf-note{border:1px solid #d9c58d;background:#fbf4df;border-radius:14px;padding:16px 18px;margin:22px 0}.mf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0}.mf-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}.mf-card h2{font-size:1.12rem;margin:0 0 8px}.mf-card p{margin:0;color:var(--muted)}.mf-search{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.mf-search input,.mf-search select{min-height:46px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:white;color:var(--ink);font:inherit}.mf-search input{flex:1;min-width:220px}.mf-search button{border:0;cursor:pointer}.mf-search{align-items:center}.mf-search input[type=number]{max-width:140px}.mf-search input[type=date]{max-width:170px}.mf-filter-panel,.mf-data-panel{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:14px 0;background:var(--surface)}.mf-filter-panel summary,.mf-data-panel summary,.mf-result details summary{cursor:pointer;font-weight:650;color:var(--brand-dark)}.mf-filter-panel[open] summary,.mf-data-panel[open] summary{margin-bottom:12px}.mf-result details{margin-top:10px}.mf-result-details{padding-top:10px}.mf-result-details .mf-meta{overflow-wrap:anywhere}.mf-result .mf-primary-action{margin-top:8px}#scheme-compare{overflow-x:auto}#scheme-compare table{border-collapse:collapse;font-size:.84rem}#scheme-compare th,#scheme-compare td{padding:8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.mf-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}.mf-result{border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}.mf-result h3{font-size:1rem;margin:0 0 6px;overflow-wrap:anywhere}.mf-meta{font-size:.86rem;color:var(--muted);margin:4px 0}.mf-status{padding:12px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--line);margin:12px 0}.mf-health{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}.mf-health div{padding:10px;border:1px solid var(--line);border-radius:10px;font-size:.84rem}.mf-health strong{display:block;font-size:1.15rem}.mf-warning{color:#8a4b08}.mf-returns{font-size:.9rem;font-weight:600;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);color:var(--ink)}.mf-returns-note{font-size:.78rem;font-weight:400;color:var(--muted)}.mf-footer{border-top:1px solid var(--line);margin-top:36px;padding:24px 0;color:var(--muted);font-size:.92rem}@media(max-width:760px){.mf-grid,.mf-results{grid-template-columns:1fr}.mf-health{grid-template-columns:repeat(2,minmax(0,1fr))}.mf-hero{padding-top:32px}}
+
+/* On-page SIP Finder */
+.sip-finder{border:1px solid var(--line);border-radius:18px;padding:22px;margin:8px 0 30px;background:var(--surface)}.sip-finder h2{margin:0 0 8px}.sip-finder-intro{color:var(--muted);max-width:760px}.sip-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}.sip-field{display:flex;flex-direction:column;gap:7px}.sip-field label{font-weight:650;font-size:.9rem}.sip-field select,.sip-field input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:white;color:var(--ink);font:inherit}.sip-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sip-results{margin-top:18px}.sip-results-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.sip-result-card{border:1px solid var(--line);border-radius:12px;padding:15px;min-width:0}.sip-result-card h3{font-size:1rem;margin:0 0 5px;overflow-wrap:anywhere}.sip-result-card p{font-size:.86rem;color:var(--muted);margin:5px 0}.sip-explain{border-left:3px solid var(--brand);padding:10px 12px;margin:12px 0;background:var(--surface)}.sip-disclaimer{font-size:.82rem;color:var(--muted);margin-top:14px}@media(max-width:760px){.sip-steps,.sip-results-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site"><div class="wrap">
 <a class="brand-lockup" href="/" aria-label="Corbitrage home"><img src="/assets/img/corbitrage-logo.png" alt="Corbitrage — Compounding + Arbitrage" decoding="async"></a>
-<nav class="main" aria-label="Main"><a href="/">Home</a><a href="/disclosures.html">Disclosures</a><a href="/#contact">Contact</a></nav>
-<a class="btn" href="https://wa.me/918332904448">Talk to Corbitrage</a>
+<nav class="main" aria-label="Main">
+<a href="/">Home</a><a href="/start-investing.html">Start investing</a><a href="/#services">Services</a><a href="/#calculators">Calculators</a><a href="/mutual-funds/" aria-current="page">Explore funds</a><a href="/#markets">Markets</a><a href="/#videos">Videos</a><a href="/#partners">Investors &amp; distributors</a><a href="/#contact">Contact</a><a href="/blog/">Blog</a><a href="/disclosures.html">Disclosures</a>
+</nav>
+<a class="btn" href="#sip-finder">Find a SIP</a>
 </div></header>
 <main id="main" class="wrap">
 <section class="mf-hero">
 <span class="tag">Mutual Fund Discovery · Investor Education</span>
-<h1>Explore mutual funds with clarity.</h1>
-<p class="lead">Search scheme names and AMCs, and review the latest published NAV with its reported date.</p>
-<p class="small">This public directory is factual and does not imply Corbitrage is empanelled with every AMC or authorised to distribute every listed scheme.</p>
-<div class="mf-note" role="note"><strong>Latest published NAV data — not intraday prices.</strong><p>AMFI is the primary source for displayed NAVs, reported dates and scheme metadata. MFapi.in is used only as a secondary comparison source; the AMFI value remains displayed when records differ. NAVs are not intraday prices. Check the NAV date and verify important information with <a href="https://www.amfiindia.com/net-asset-value/nav-download" target="_blank" rel="noopener noreferrer">AMFI</a> or the relevant AMC.</p></div>
+<h1>Find a mutual fund for your SIP.</h1>
+<p class="lead">Search a scheme, or get help comparing options for your goal.</p>
+
+<details class="mf-note"><summary>Data sources and important information</summary><p>AMFI is the primary source for displayed NAVs, reported dates and scheme metadata. Historical CAGR uses MFapi.in NAV history only when its latest NAV and date reconcile to AMFI by exact Growth ISIN. Unverified returns are withheld. CAGR is shown for Growth options only; IDCW returns are not calculated because distributions require total-return treatment. NAVs are not intraday prices. This directory does not imply Corbitrage is empanelled with every AMC or authorised to distribute every listed scheme. Verify scheme details with <a href="https://www.amfiindia.com/net-asset-value/nav-download" target="_blank" rel="noopener noreferrer">AMFI</a> or the relevant AMC.</p></details>
+</section>
+
+<section id="sip-finder" class="sip-finder" aria-labelledby="sip-finder-title">
+<h2 id="sip-finder-title">Find funds to explore for your SIP</h2>
+<p class="sip-finder-intro">Answer three quick questions to narrow the scheme directory. Your answers create an educational category shortlist—not a personalised investment recommendation.</p>
+<div class="sip-steps">
+<div class="sip-field"><label for="sip-goal">1. What are you investing for?</label><select id="sip-goal"><option value="wealth">Long-term wealth</option><option value="education">Child’s education</option><option value="retirement">Retirement</option><option value="other">Another goal</option></select></div>
+<div class="sip-field"><label for="sip-horizon">2. When may you need the money?</label><select id="sip-horizon"><option value="lt3">Under 3 years</option><option value="3to5">3–5 years</option><option value="5to7">5–7 years</option><option value="gt7" selected>More than 7 years</option></select></div>
+<div class="sip-field"><label for="sip-risk">3. How comfortable are you with market ups and downs?</label><select id="sip-risk"><option value="low">Prefer lower fluctuations</option><option value="moderate" selected>Can accept some fluctuations</option><option value="high">Comfortable with higher fluctuations</option></select></div>
+<div class="sip-field"><label for="sip-amount">Monthly SIP amount (optional)</label><input id="sip-amount" type="number" min="100" step="100" inputmode="numeric" placeholder="e.g. 3000"></div>
+</div>
+<div class="sip-actions"><button class="btn" id="sip-find" type="button">Show matching schemes</button><button class="btn btn-secondary" id="sip-clear" type="button">Reset</button></div>
+<div id="sip-results" class="sip-results" aria-live="polite"></div>
+<p class="sip-disclaimer">This tool only filters Regular Plan schemes from Corbitrage’s empanelled AMCs and groups them using broad category labels, time horizon and stated risk comfort. It does not assess your finances, capacity for loss, tax position, or suitability. Review the Scheme Information Document and Risk-o-meter, and consider professional advice where needed. Scheme returns are not guaranteed. The directory does not establish Corbitrage’s authorisation to distribute every listed scheme.</p>
 </section>
 <section aria-labelledby="explorer-title">
-<h2 id="explorer-title">Mutual Fund Explorer</h2>
-<p>Search by scheme name, scheme code or AMC. Category and plan labels use the AMFI record where a scheme-code match is available; missing source fields remain unspecified.</p>
-<div class="mf-search" aria-label="Explorer controls">
+<h2 id="explorer-title">Search schemes</h2>
+<div class="mf-search" aria-label="Scheme search">
 <label class="sr-only" for="scheme-search">Search scheme, code or AMC</label>
-<input id="scheme-search" type="search" placeholder="Search scheme, scheme code or AMC" autocomplete="off">
+<input id="scheme-search" type="search" placeholder="Type a scheme name, code or AMC" autocomplete="off">
+</div>
+<details id="all-schemes" class="mf-filter-panel"><summary>Browse all 14,546 schemes · Filters</summary>
+<div class="mf-search" aria-label="Additional scheme filters">
+<label class="sr-only" for="scheme-amc">AMC / fund house</label><select id="scheme-amc"><option value="All">All AMCs</option></select>
 <label class="sr-only" for="scheme-category">Scheme category</label>
 <select id="scheme-category"><option value="All">All categories</option><option>Equity</option><option>Debt</option><option>Hybrid</option><option>Index / ETF</option><option>Other</option></select>
-<button class="btn" id="scheme-refresh" type="button">Refresh data</button>
+<label class="sr-only" for="scheme-plan">Plan</label><select id="scheme-plan"><option value="All">All plans</option></select>
+<label class="sr-only" for="scheme-option">Option</label><select id="scheme-option"><option value="All">All options</option></select>
+<label class="sr-only" for="scheme-nav-min">Minimum NAV</label><input id="scheme-nav-min" type="number" min="0" step="any" placeholder="Min NAV">
+<label class="sr-only" for="scheme-nav-max">Maximum NAV</label><input id="scheme-nav-max" type="number" min="0" step="any" placeholder="Max NAV">
+<label class="sr-only" for="scheme-date-from">NAV date from</label><input id="scheme-date-from" type="date" aria-label="NAV date from">
+<label class="sr-only" for="scheme-date-to">NAV date to</label><input id="scheme-date-to" type="date" aria-label="NAV date to">
+<label class="sr-only" for="scheme-sort">Sort schemes</label><select id="scheme-sort"><option value="date-desc">Latest NAV date</option><option value="name-asc">Scheme name A–Z</option><option value="nav-desc">NAV high to low</option><option value="nav-asc">NAV low to high</option></select>
+<button class="btn" id="scheme-reset" type="button">Reset filters</button>
 </div>
+</details>
+<div id="scheme-compare" class="mf-status" aria-live="polite" hidden></div>
 <div id="scheme-status" class="mf-status" role="status" aria-live="polite">Checking NAV data sources…</div>
-<div id="scheme-health" class="mf-health" aria-label="Data quality summary" hidden></div>
+<details class="mf-data-panel"><summary>Data quality and source information</summary><div id="scheme-health" class="mf-health" aria-label="Data quality summary" hidden></div><p id="scheme-source-note" class="small">AMFI is the primary source for displayed NAVs. Historical CAGR is shown only when the historical NAV series is matched to AMFI.</p><button class="btn" id="scheme-refresh" type="button">Refresh NAV data</button></details>
 <p id="scheme-count" class="small"></p>
 <div id="scheme-results" class="mf-results"></div>
 </section>
-<section class="mf-grid" aria-label="Investor education categories">
+<details class="mf-more"><summary>Learn about fund categories</summary><section class="mf-grid" aria-label="Investor education categories">
 <article class="mf-card"><h2>Equity funds</h2><p>Learn about market-linked schemes, equity exposure and volatility.</p></article>
 <article class="mf-card"><h2>Debt funds</h2><p>Understand duration, credit quality, liquidity and interest-rate risk.</p></article>
 <article class="mf-card"><h2>Hybrid funds</h2><p>Explore schemes with different combinations of equity and debt exposure.</p></article>
 <article class="mf-card"><h2>Index funds and ETFs</h2><p>Understand benchmark tracking, tracking difference and costs.</p></article>
 <article class="mf-card"><h2>Solution-oriented funds</h2><p>Learn about scheme objectives, restrictions and applicable conditions.</p></article>
 <article class="mf-card"><h2>Other schemes</h2><p>Review official scheme classification and documents before investing.</p></article>
-</section>
-<section class="mf-card" aria-labelledby="disclosure-title">
-<h2 id="disclosure-title">Important distribution disclosure</h2>
-<p>Corbitrage Private Limited is an AMFI-registered Mutual Fund Distributor (ARN-336411). Corbitrage distributes Regular Plans of mutual fund schemes and may receive commission from Asset Management Companies. Corbitrage is not a SEBI-registered Investment Adviser. Any scheme-selection assistance is limited to activities permitted for an AMFI-registered Mutual Fund Distributor.</p>
-<p>Mutual fund investments are subject to market risks. Read all scheme-related documents carefully. Past performance is not indicative of future returns.</p>
-<p><a href="/disclosures.html">Read disclosures</a></p>
-</section>
+</section></details>
+<p class="small mf-legal">A mutual fund distributor can help you compare Regular Plan options for your goals and risk comfort, and assist with onboarding and ongoing service.</p>
+<p class="small mf-legal">Corbitrage Private Limited is an AMFI-registered Mutual Fund Distributor (ARN-336411), not a SEBI-registered Investment Adviser. We may receive commission from fund houses on Regular Plans. Mutual fund investments are subject to market risks. Read all scheme-related documents carefully. <a href="/disclosures.html">Full disclosures</a>.</p>
 <div class="mf-footer">Corbitrage Private Limited · AMFI-registered Mutual Fund Distributor · ARN-336411</div>
 </main>
 <script>
@@ -63,37 +90,193 @@
   const statusEl=document.getElementById("scheme-status"), countEl=document.getElementById("scheme-count");
   const resultsEl=document.getElementById("scheme-results"), healthEl=document.getElementById("scheme-health");
   const searchEl=document.getElementById("scheme-search"), categoryEl=document.getElementById("scheme-category");
+  const amcEl=document.getElementById("scheme-amc"), planEl=document.getElementById("scheme-plan"), optionEl=document.getElementById("scheme-option");
+  const navMinEl=document.getElementById("scheme-nav-min"), navMaxEl=document.getElementById("scheme-nav-max");
+  const dateFromEl=document.getElementById("scheme-date-from"), dateToEl=document.getElementById("scheme-date-to");
+  const sortEl=document.getElementById("scheme-sort"), resetEl=document.getElementById("scheme-reset");
+  const compareEl=document.getElementById("scheme-compare");
+  const browsePanel=document.getElementById("all-schemes");
   const refreshEl=document.getElementById("scheme-refresh");
-  let schemes=[], latestDate=null;
+  let schemes=[], latestDate=null, returnsObserver=null;
+  const selected=new Map();
+  const returnsCache=new Map(), returnsPending=new Map();
   function status(message){statusEl.textContent=message;}
+  function renderReturns(el,data){
+    if(!el||!el.isConnected)return;
+    const values=data?.returns||{};
+    const fmt=value=>value===null||value===undefined?"—":`${Number(value)>0?"+":""}${Number(value).toFixed(2)}%`;
+    el.textContent=`Historical CAGR · 1Y ${fmt(values["1Y"])} · 3Y ${fmt(values["3Y"])} · 5Y ${fmt(values["5Y"])} · MFapi.in history / AMFI latest`;
+    el.title=data?.reason||data?.sourceNote||data?.error||"Historical returns use MFapi.in NAV history matched to AMFI Growth ISIN; latest NAV is from AMFI.";
+    if(!data?.available)el.classList.add("mf-warning");
+  }
+  async function fetchReturns(code){
+    if(returnsCache.has(code))return returnsCache.get(code);
+    if(returnsPending.has(code))return returnsPending.get(code);
+    const pending=(async()=>{
+      try{        const response=await fetch(`/api/mf/returns?schemeCode=${encodeURIComponent(code)}`,{headers:{Accept:"application/json"}});
+        const data=await response.json();
+        if(!response.ok&&!data.returns)throw new Error(data.error||"Historical returns unavailable");
+        returnsCache.set(code,data);return data;
+      }catch(error){
+        const data={available:false,returns:{"1Y":null,"3Y":null,"5Y":null},reason:error.message||"Historical returns temporarily unavailable."};
+        returnsCache.set(code,data);return data;
+      }finally{returnsPending.delete(code);}
+    })();
+    returnsPending.set(code,pending);return pending;
+  }
+  async function loadReturns(code,el){
+    if(!code||!el)return;
+    if(returnsCache.has(code)){renderReturns(el,returnsCache.get(code));return;}
+    el.textContent="Historical CAGR · loading…";
+    renderReturns(el,await fetchReturns(code));
+  }
+  function fillSelect(el,values,label){
+    const current=el.value;
+    el.replaceChildren(new Option(label,"All"));
+    [...new Set(values.filter(Boolean).map(String))].sort((a,b)=>a.localeCompare(b)).forEach(v=>el.add(new Option(v,v)));
+    if([...el.options].some(o=>o.value===current))el.value=current;
+  }
+  function renderCompare(){
+    compareEl.replaceChildren();
+    const chosen=[...selected.values()];
+    if(!chosen.length){compareEl.hidden=true;return;}
+    compareEl.hidden=false;
+    const heading=document.createElement("strong");heading.textContent=`Compare schemes (${chosen.length}/4 selected)`;
+    const clear=document.createElement("button");clear.type="button";clear.className="btn";clear.textContent="Clear comparison";clear.addEventListener("click",()=>{selected.clear();render();});
+    const table=document.createElement("table");table.style.width="100%";table.style.marginTop="12px";
+    const headers=["Scheme","AMC","Latest NAV","NAV date","1Y CAGR","3Y CAGR","5Y CAGR","Remove"];
+    const thead=document.createElement("thead"),hr=document.createElement("tr");
+    headers.forEach(v=>{const th=document.createElement("th");th.scope="col";th.textContent=v;hr.append(th);});thead.append(hr);table.append(thead);
+    const tbody=document.createElement("tbody");
+    for(const s of chosen){
+      const tr=document.createElement("tr");
+      const cells=[s.schemeName,s.amc||"—",`₹${Number(s.nav).toFixed(4)}`,s.navDate];
+      const cached=returnsCache.get(String(s.schemeCode)), vals=cached?.returns||{};
+      cells.push(...["1Y","3Y","5Y"].map(k=>vals[k]===null||vals[k]===undefined?"—":`${Number(vals[k]).toFixed(2)}%`));
+      cells.forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td);});
+      const td=document.createElement("td"),remove=document.createElement("button");remove.type="button";remove.textContent="Remove";remove.addEventListener("click",()=>{selected.delete(String(s.schemeCode));render();});td.append(remove);tr.append(td);tbody.append(tr);
+      if(!cached)fetchReturns(String(s.schemeCode)).then(()=>renderCompare());
+    }
+    table.append(tbody);compareEl.append(heading,clear,table);
+  }
+  const sipGoalEl=document.getElementById("sip-goal"),sipHorizonEl=document.getElementById("sip-horizon"),sipRiskEl=document.getElementById("sip-risk"),sipAmountEl=document.getElementById("sip-amount"),sipResultsEl=document.getElementById("sip-results");
+  function sipCategoryMatch(s,groups){
+    const text=(String(s.category||"")+" "+String(s.schemeGroup||"")).toLowerCase();
+    return groups.some(g=>g==="debt"?/debt|liquid|money market|gilt|duration|credit risk|overnight|floater/.test(text):g==="hybrid"?/hybrid|balanced|multi asset|equity savings|arbitrage/.test(text):g==="equity"?/equity|large cap|mid cap|small cap|flexi cap|focused|value|contra|elss|thematic|sectoral/.test(text):g==="index"?/index|etf|exchange traded/.test(text):false);
+  }
+  function findSipSchemes(){
+    if(!schemes.length){sipResultsEl.textContent="Scheme data is still loading. Please try again shortly.";return;}
+    const horizon=sipHorizonEl.value,risk=sipRiskEl.value;
+    let groups=[];
+    if(horizon==="lt3")groups=["debt"];
+    else if(horizon==="3to5")groups=["debt","hybrid"];
+    else if(horizon==="5to7")groups=risk==="low"?["debt","hybrid"]:["hybrid","equity"];
+    else groups=risk==="low"?["hybrid","debt"]:risk==="moderate"?["hybrid","equity","index"]:["equity","index","hybrid"];
+    const empanelledAmcMatchers=[
+      /axis/i,/canara\s+robeco/i,/hdfc/i,/icici\s+prudential/i,/nippon/i,/\bsbi\b/i,/tata/i
+    ];
+    const isEmpanelledAmc=s=>empanelledAmcMatchers.some(pattern=>pattern.test(String(s.amc||"")));
+    const freshestNavDate=schemes.reduce((latest,s)=>String(s.navDateISO||"")>latest?String(s.navDateISO):latest,"");
+    const eligible=schemes.filter(s=>sipCategoryMatch(s,groups)&&Number(s.nav)>0&&s.plan&&/regular/i.test(String(s.plan))&&/growth/i.test(String(s.option||""))&&isEmpanelledAmc(s)&&s.navDateISO&&freshestNavDate&&((Date.parse(freshestNavDate+"T00:00:00Z")-Date.parse(String(s.navDateISO)+"T00:00:00Z"))/86400000)<=7);
+    // Keep one current Regular Growth record per AMC and scheme name. Other options and stale NAV records
+    // remain available in the full directory, but should not appear as duplicate SIP Finder choices.
+    const unique=new Map();
+    for(const s of eligible){
+      const key=[String(s.amc||"").toLowerCase(),String(s.schemeName||"").toLowerCase().replace(/\s+/g," ").trim()].join("|");
+      const prior=unique.get(key);
+      if(!prior||String(s.navDateISO)>String(prior.navDateISO))unique.set(key,s);
+    }
+    const matches=[...unique.values()].sort((a,b)=>String(a.schemeName||"").localeCompare(String(b.schemeName||""))||String(a.amc||"").localeCompare(String(b.amc||"")));
+    // Commission schedules are not present in the public NAV feed. Do not fabricate commission rankings.
+    const shown=matches.slice(0,12);
+    sipResultsEl.replaceChildren();
+    const intro=document.createElement("div");intro.className="sip-explain";
+    const goal=sipGoalEl.options[sipGoalEl.selectedIndex].text,amount=Number(sipAmountEl.value);
+    let message="For "+goal.toLowerCase()+" over "+sipHorizonEl.options[sipHorizonEl.selectedIndex].text.toLowerCase()+", with "+sipRiskEl.options[sipRiskEl.selectedIndex].text.toLowerCase()+", explore "+groups.map(g=>g==="index"?"Index / ETF":g[0].toUpperCase()+g.slice(1)).join(", ")+" categories. "+matches.length.toLocaleString("en-IN")+" current Regular Plan Growth schemes from Corbitrage’s empanelled AMCs matched after removing duplicate scheme names and NAV records older than 7 days; showing up to 12 alphabetically. Commission rates are not available in this public feed, so this list is not ranked by commission. ";
+    message+=amount>=100?"Your stated SIP amount is ₹"+amount.toLocaleString("en-IN")+" per month; it is not used to rank schemes.":"The monthly SIP amount is optional and does not rank schemes.";
+    intro.textContent=message;sipResultsEl.append(intro);
+    if(!shown.length){const empty=document.createElement("p");empty.textContent="No matching Regular Plan records were found in the current data. Try a different time horizon or risk comfort, or browse the full directory.";sipResultsEl.append(empty);return;}
+    const grid=document.createElement("div");grid.className="sip-results-grid";
+    for(const s of shown){
+      const card=document.createElement("article");card.className="sip-result-card";
+      const title=document.createElement("h3");title.textContent=s.schemeName;
+      const meta=document.createElement("p");meta.textContent=(s.amc||"AMC not identified")+" · Empanelled AMC · Regular Plan · "+(s.category||"Category not specified");
+      const nav=document.createElement("p");nav.textContent="Latest AMFI NAV: ₹"+Number(s.nav).toFixed(4)+" · "+s.navDate;
+      const detail=document.createElement("details"),summary=document.createElement("summary");summary.textContent="View historical CAGR";
+      const ret=document.createElement("p");ret.className="mf-returns";ret.textContent="Historical CAGR loads when opened; unavailable or unmatched values are withheld.";
+      detail.addEventListener("toggle",()=>{if(detail.open)loadReturns(s.schemeCode,ret);});detail.append(summary,ret);
+      const add=document.createElement("button");add.type="button";add.className="btn";add.textContent=selected.has(String(s.schemeCode))?"Selected for comparison":"Add to comparison";
+      add.disabled=!selected.has(String(s.schemeCode))&&selected.size>=4;
+      add.addEventListener("click",()=>{if(selected.has(String(s.schemeCode)))selected.delete(String(s.schemeCode));else if(selected.size<4)selected.set(String(s.schemeCode),s);renderCompare();add.textContent=selected.has(String(s.schemeCode))?"Selected for comparison":"Add to comparison";});
+      const analysisButton=document.createElement("button");analysisButton.type="button";analysisButton.className="btn btn-secondary";analysisButton.textContent="Load risk & benchmark analysis";
+      const analysisBox=document.createElement("div");analysisBox.className="sip-explain";analysisBox.hidden=true;
+      analysisButton.addEventListener("click",async()=>{analysisButton.disabled=true;analysisButton.textContent="Loading analysis…";analysisBox.hidden=false;analysisBox.textContent="Checking AMFI identity, historical NAV and benchmark data…";
+        try{const response=await fetch("/api/mf/analysis?schemeCode="+encodeURIComponent(s.schemeCode),{headers:{Accept:"application/json"}});const raw=await response.text();let data=null;try{data=raw?JSON.parse(raw):null;}catch{data=null;}if(!response.ok||!data){const edgeCode=(raw.match(/error code:\s*(\d+)/i)||[])[1];throw new Error(edgeCode==="1016"?"Analysis service is temporarily unreachable (Cloudflare origin error 1016). Please retry later.":"Analysis service returned an invalid response. Please retry later.");}if(!data.available)throw new Error(data.reason||data.error||"Analysis unavailable");
+          const lines=[];lines.push("As of "+data.asOfDate+" · Historical observations: "+data.observations);
+          for(const period of ["1Y","3Y","5Y"]){const m=data.metrics?.[period];if(m)lines.push(period+": CAGR "+(m.cagr??"—")+"% · Annualised volatility "+(m.annualisedVolatility??"—")+"% · Maximum drawdown "+(m.maxDrawdown??"—")+"% · Downside deviation "+(m.downsideDeviation??"—")+"%");else lines.push(period+": insufficient validated history");}
+          const b=data.benchmark||{};lines.push("Filed benchmark: "+(b.name||"Not available"));if(b.available)lines.push("Benchmark TRI: "+b.matchedName+" · Fund CAGR "+b.fundCagr+"% · Benchmark CAGR "+b.benchmarkCagr+"% · Active return "+b.annualisedActiveReturn+"% · Tracking error "+b.trackingError+"% · Beta "+b.beta+" · Information ratio "+b.informationRatio);else lines.push("Benchmark comparison withheld: "+(b.reason||"No exact TRI match"));
+          const m=data.metadata||{};if(m.riskometer)lines.push("AMFI riskometer: "+m.riskometer);if(m.aumCr!==null&&m.aumCr!==undefined)lines.push("Fund AUM: ₹"+Number(m.aumCr).toLocaleString("en-IN")+" crore · "+(m.aumDate||"date not supplied"));if(m.regularTer!==null&&m.regularTer!==undefined)lines.push("Regular Plan TER: "+m.regularTer+"% · "+(m.terDate||"date not supplied"));
+          lines.push(data.disclaimer||"Historical statistics are not forecasts.");analysisBox.textContent=lines.join("\n");
+        }catch(error){analysisBox.textContent=error.message||"Analysis could not be loaded. Please try again later.";}
+        finally{analysisButton.disabled=false;analysisButton.textContent="Refresh risk & benchmark analysis";}
+      });
+      card.append(title,meta,nav,detail,analysisButton,analysisBox,add);grid.append(card);
+    }
+    sipResultsEl.append(grid);
+    const browse=document.createElement("p");browse.className="small";browse.textContent="Need a wider view? Use Search schemes below to explore the complete directory and its filters.";sipResultsEl.append(browse);
+  }
+  document.getElementById("sip-find").addEventListener("click",findSipSchemes);
+  document.getElementById("sip-clear").addEventListener("click",()=>{sipGoalEl.value="wealth";sipHorizonEl.value="gt7";sipRiskEl.value="moderate";sipAmountEl.value="";sipResultsEl.replaceChildren();});
   function render(){
-    const term=searchEl.value.trim().toLowerCase(), category=categoryEl.value;
-    const filtered=schemes.filter(s=>{
+    if(returnsObserver)returnsObserver.disconnect();
+    const term=searchEl.value.trim().toLowerCase();
+    if(!browsePanel.open&&!term){countEl.textContent="";resultsEl.replaceChildren();compareEl.hidden=true;return;}
+    returnsObserver="IntersectionObserver" in window?new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting){returnsObserver.unobserve(entry.target);loadReturns(entry.target.dataset.schemeCode,entry.target.querySelector(".mf-returns"));}}},{rootMargin:"180px"}):null;
+    const category=categoryEl.value, amc=amcEl.value, plan=planEl.value, option=optionEl.value;
+    const navMin=navMinEl.value===""?null:Number(navMinEl.value), navMax=navMaxEl.value===""?null:Number(navMaxEl.value);
+    const dateFrom=dateFromEl.value, dateTo=dateToEl.value;
+    let filtered=schemes.filter(s=>{
       const matches=!term||[s.schemeName,s.amc,s.schemeCode].some(v=>String(v||"").toLowerCase().includes(term));
-      return matches&&(category==="All"||s.category===category);
-    }).slice(0,100);
-    countEl.textContent=schemes.length?`Showing ${filtered.length} of ${schemes.length.toLocaleString("en-IN")} schemes. Latest NAV dates first; zero-NAV records appear last. Maximum 100 results shown.`:"";
+      const nav=Number(s.nav), date=String(s.navDateISO||"");
+      return matches&&(category==="All"||s.category===category)&&(amc==="All"||s.amc===amc)&&(plan==="All"||s.plan===plan)&&(option==="All"||s.option===option)
+        &&(navMin===null||nav>=navMin)&&(navMax===null||nav<=navMax)&&(!dateFrom||date>=dateFrom)&&(!dateTo||date<=dateTo);
+    });
+    const sort=sortEl.value;
+    filtered.sort((a,b)=>sort==="name-asc"?String(a.schemeName).localeCompare(String(b.schemeName)):sort==="nav-desc"?Number(b.nav)-Number(a.nav):sort==="nav-asc"?Number(a.nav)-Number(b.nav):String(b.navDateISO||"").localeCompare(String(a.navDateISO||""))||String(a.schemeName).localeCompare(String(b.schemeName)));
+    const totalFiltered=filtered.length;
+    filtered=filtered.slice(0,100);
+    countEl.textContent=schemes.length?`Showing ${filtered.length} of ${totalFiltered.toLocaleString("en-IN")} matching schemes (${schemes.length.toLocaleString("en-IN")} total). Maximum 100 results shown.`:"";
     resultsEl.replaceChildren();
     for(const s of filtered){
       const card=document.createElement("article");card.className="mf-result";
       const title=document.createElement("h3");title.textContent=s.schemeName;
       const amc=document.createElement("p");amc.className="mf-meta";amc.textContent=s.amc||"AMC not identified in source";
-      const details=document.createElement("p");details.className="mf-meta";details.textContent=`Code: ${s.schemeCode} · ${s.category}`;
+      const nav=document.createElement("p");nav.className="mf-meta";
+      nav.textContent=`Latest NAV: ₹${Number(s.nav).toFixed(4)} · ${s.navDate}`;
+      const disclosure=document.createElement("details");
+      const summary=document.createElement("summary");summary.textContent="View scheme details";
+      const detailBox=document.createElement("div");detailBox.className="mf-result-details";
+      const code=document.createElement("p");code.className="mf-meta";code.textContent=`Scheme code: ${s.schemeCode} · Category: ${s.category}`;
       const plan=document.createElement("p");plan.className="mf-meta";plan.textContent=`Plan: ${s.plan||"Not specified in AMFI extract"} · Option: ${s.option||"Not specified in AMFI extract"}`;
       const group=document.createElement("p");group.className="mf-meta";group.textContent=`AMFI source group: ${s.schemeGroup||"Not available"}`;
-      const nav=document.createElement("p");nav.className="mf-meta";
-      nav.textContent=`NAV: ₹${Number(s.nav).toFixed(4)} · Date: ${s.navDate} · ${s.dataQuality?.label||"Date status unavailable"}`;
       const verify=document.createElement("p");verify.className="mf-meta";
-      verify.textContent=s.verification==="matched"?"MFapi comparison: NAV and date matched":s.verification==="nav_mismatch"?"MFapi comparison: NAV differs — AMFI value displayed":s.verification==="date_mismatch"?"MFapi comparison: date differs — AMFI value displayed":s.verification==="not_matched_to_mfapi"?"MFapi comparison: no matching scheme code":"MFapi comparison: "+String(s.verification||"not available");
+      verify.textContent=s.verification==="matched"?"Historical provider cross-check: NAV and date matched":s.verification==="nav_mismatch"?"Historical provider cross-check: NAV differs; AMFI NAV is displayed":s.verification==="date_mismatch"?"Historical provider cross-check: date differs; AMFI NAV is displayed":s.verification==="not_matched_to_mfapi"?"Historical provider cross-check: no exact match":"Historical provider cross-check: "+String(s.verification||"not available");
       if(s.verification!=="matched")verify.classList.add("mf-warning");
-      card.append(title,amc,details,plan,group,nav,verify);
+      detailBox.append(code,plan,group,verify);
       if(s.verification==="nav_mismatch"||s.verification==="date_mismatch"){
         const provider=document.createElement("p");provider.className="mf-meta mf-warning";
-        provider.textContent=`MFapi reference: ₹${Number(s.providerNav).toFixed(4)} · Date: ${s.providerNavDate||"not supplied"}`;
-        card.append(provider);
+        provider.textContent=`Historical provider reference: ₹${Number(s.providerNav).toFixed(4)} · Date: ${s.providerNavDate||"not supplied"}`;
+        detailBox.append(provider);
       }
-      resultsEl.append(card);
+      const pick=document.createElement("label"),check=document.createElement("input");check.type="checkbox";check.checked=selected.has(String(s.schemeCode));check.disabled=!check.checked&&selected.size>=4;check.addEventListener("change",()=>{if(check.checked)selected.set(String(s.schemeCode),s);else selected.delete(String(s.schemeCode));renderCompare();render();});pick.append(check,document.createTextNode(" Add to comparison"));
+      detailBox.append(pick);
+      const returns=document.createElement("p");returns.className="mf-returns";returns.textContent="Historical CAGR is available on request.";
+      detailBox.append(returns);
+      disclosure.addEventListener("toggle",()=>{if(disclosure.open)loadReturns(s.schemeCode,returns);});
+      disclosure.append(summary,detailBox);
+      card.append(title,amc,nav,disclosure);card.dataset.schemeCode=s.schemeCode;resultsEl.append(card);
     }
+    renderCompare();
     if(schemes.length&&!filtered.length)status("No schemes match those filters. Try a broader search.");
   }
   function renderHealth(h){
@@ -113,14 +296,25 @@
       const data=await response.json();
       if(!response.ok){status(data.message||data.error||"NAV data is temporarily unavailable.");schemes=[];countEl.textContent="";resultsEl.replaceChildren();healthEl.hidden=true;return;}
       schemes=Array.isArray(data.schemes)?data.schemes:[];latestDate=data.latestNavDate||null;
+      fillSelect(amcEl,schemes.map(s=>s.amc),"All AMCs");
+      fillSelect(planEl,schemes.map(s=>s.plan),"All plans");
+      fillSelect(optionEl,schemes.map(s=>s.option),"All options");
       schemes.sort((a,b)=>(Number(a.nav)===0)-(Number(b.nav)===0)||String(b.navDateISO||"").localeCompare(String(a.navDateISO||""))||String(a.schemeName||"").localeCompare(String(b.schemeName||"")));
       const health=data.health||{};
-      status(`Primary source: ${data.source} · Secondary comparison: MFapi.in ${health.providerStatus||"unavailable"} · Retrieved: ${new Date(data.fetchedAt).toLocaleString("en-IN")} · Latest NAV date: ${latestDate||"not supplied"}. ${data.sourceNote||""}`);
+      status(`NAV data loaded · Latest published NAV date: ${latestDate||"not supplied"}.`);
+      document.getElementById("scheme-source-note").textContent=`Primary NAV source: ${data.source}. Historical cross-check: MFapi.in (${health.providerStatus||"unavailable"}). Retrieved: ${new Date(data.fetchedAt).toLocaleString("en-IN")}. ${data.sourceNote||""} Unmatched or unreconciled returns are withheld.`;
       renderHealth(health);render();
     }catch{status("Could not reach the NAV data service. Please retry later.");}
     finally{refreshEl.disabled=false;}
   }
-  searchEl.addEventListener("input",render);categoryEl.addEventListener("change",render);refreshEl.addEventListener("click",load);load();
+  function resetFilters(){
+    searchEl.value="";amcEl.value="All";categoryEl.value="All";planEl.value="All";optionEl.value="All";
+    navMinEl.value="";navMaxEl.value="";dateFromEl.value="";dateToEl.value="";sortEl.value="date-desc";render();
+  }
+  searchEl.addEventListener("input",()=>{if(searchEl.value.trim())browsePanel.open=true;render();});
+  browsePanel.addEventListener("toggle",render);
+  [categoryEl,amcEl,planEl,optionEl,navMinEl,navMaxEl,dateFromEl,dateToEl,sortEl].forEach(el=>el.addEventListener("change",render));
+  resetEl.addEventListener("click",resetFilters);refreshEl.addEventListener("click",load);load();
 })();
 </script>
 </body>

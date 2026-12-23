@@ -35,9 +35,9 @@
         x: rnd(0, W), y: rnd(0, H), z: z,
         r: 0.7 + z * 1.9,
         a: 0.3 + z * 0.34,
-        vx: -(3 + z * 11),                           // px per second, drifts left
-        vy: 1.5 + z * 4,                             // and slowly down
-        tw: rnd(0.6, 1.8), ph: rnd(0, 6.28),
+        vx: -(2 + z * 7),                            // gentle leftward drift
+        vy: -(5 + z * 10),                          // stars rise upward
+        tw: rnd(1.5, 3.2), ph: rnd(0, 6.28),
         c: COLORS[(Math.random() * 3) | 0]
       });
     }
@@ -59,11 +59,11 @@
       if (!reduce) {
         s.x += s.vx * dt; s.y += s.vy * dt;
         if (s.x < -4) s.x = W + 4;
-        if (s.y > H + 4) s.y = -4;
+        if (s.y < -4) s.y = H + 4;
       }
       var py = s.y - scrollY * (0.03 + s.z * 0.14);  // parallax on scroll
       py = ((py % H) + H) % H;
-      var tw = reduce ? 1 : 0.6 + 0.4 * Math.sin(t / 1000 * s.tw + s.ph);
+      var tw = reduce ? 1 : 0.18 + 0.82 * (0.5 + 0.5 * Math.sin(t / 1000 * s.tw + s.ph));
       var al = s.a * tw;
       ctx.fillStyle = "rgba(" + s.c + "," + al.toFixed(3) + ")";
       ctx.beginPath(); ctx.arc(s.x, py, s.r, 0, 6.2832); ctx.fill();
@@ -82,8 +82,8 @@
         var p = shoot.life / 0.9;
         if (p >= 1) { shoot = null; nextShoot = t + rnd(8000, 14000); }
         else {
-          var hx = shoot.x - 520 * shoot.life, hy = shoot.y + 300 * shoot.life;
-          var tx = hx + shoot.len * 0.86, ty = hy - shoot.len * 0.5;
+          var hx = shoot.x - 520 * shoot.life, hy = shoot.y - 300 * shoot.life;
+          var tx = hx + shoot.len * 0.86, ty = hy + shoot.len * 0.5;
           var g = ctx.createLinearGradient(hx, hy, tx, ty);
           var fade = Math.sin(p * Math.PI);
           g.addColorStop(0, "rgba(200,135,26," + (0.7 * fade).toFixed(3) + ")");
