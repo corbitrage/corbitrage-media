@@ -1,0 +1,8 @@
+source_name,source_url,data_type,proposed_use,permission_status,validation_status,owner,notes
+AMFI NAV data,https://www.amfiindia.com/net-asset-value/nav-download,Daily NAV and scheme identifiers,Public factual NAV display,review_required,pending,,Confirm current endpoint terms and permitted reuse before production
+AMFI monthly industry data,https://www.amfiindia.com/research-information/other-data,Industry AUM and flows,Educational context only,review_required,pending,,Not a scheme recommendation input
+SEBI mutual fund disclosures,https://www.sebi.gov.in/,Regulatory circulars and disclosures,Compliance monitoring,review_required,pending,,Use official circulars and verify effective dates
+AMC official factsheets,https://www.amfiindia.com/,Scheme factsheet and portfolio,Scheme details and risk evidence,review_required,pending,,Record each AMC source URL and reuse permission individually
+AMC SID/KIM/SAI,https://www.amfiindia.com/,Offer documents and addenda,Scheme terms and disclosures,review_required,pending,,Prefer official AMC-hosted source; retain document date
+NSE,https://www.nseindia.com/,Exchange data,ETF and index context,review_required,pending,,Check licence and API terms
+BSE,https://www.bseindia.com/,Exchange data,ETF and index context,review_required,pending,,Check licence and API terms
