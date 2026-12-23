@@ -71,7 +71,7 @@
     if(!el||!el.isConnected)return;
     const values=data?.returns||{};
     const fmt=value=>value===null||value===undefined?"—":`${Number(value)>0?"+":""}${Number(value).toFixed(2)}%`;
-    el.textContent=`Historical CAGR · 1Y ${fmt(values["1Y"])} · 3Y ${fmt(values["3Y"])} · 5Y ${fmt(values["5Y"])}`;
+    el.textContent=`Historical CAGR · 1Y ${fmt(values["1Y"])} · 3Y ${fmt(values["3Y"])} · 5Y ${fmt(values["5Y"])} · MFapi.in history / AMFI latest`;
     el.title=data?.reason||data?.sourceNote||data?.error||"Historical returns use MFapi.in NAV history matched to AMFI Growth ISIN; latest NAV is from AMFI.";
     if(!data?.available)el.classList.add("mf-warning");
   }
@@ -119,7 +119,6 @@
         card.append(provider);
       }
       const returns=document.createElement("p");returns.className="mf-returns";returns.textContent="Historical CAGR · loading when visible…";
-      const returnsNote=document.createElement("span");returnsNote.className="mf-returns-note";returnsNote.textContent="Source: MFapi.in historical NAV; latest NAV: AMFI.";returns.append(document.createElement("br"),returnsNote);
       card.append(returns);card.dataset.schemeCode=s.schemeCode;resultsEl.append(card);
       if(returnsObserver)returnsObserver.observe(card);else if(filtered.indexOf(s)<12)loadReturns(s.schemeCode,returns);
     }
