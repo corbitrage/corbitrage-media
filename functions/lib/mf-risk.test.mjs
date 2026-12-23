@@ -5,3 +5,5 @@ function series(days,start=100,step=0.001){const out=[];let v=start;const d=new 
 test("computes risk and return metrics from valid NAV history",()=>{const rows=series(1500);const result=calculateRiskProfile(rows);assert.equal(result.available,true);assert.ok(result.periods["1Y"]);assert.ok(result.periods["3Y"]);assert.ok(result.periods["1Y"].annualisedVolatility>=0);assert.ok(result.periods["1Y"].maxDrawdown<=0);});
 test("withholds metrics when history is too short",()=>{assert.equal(calculateRiskProfile(series(50)).available,false);});
 test("computes relative metrics only when benchmark observations overlap",()=>{const fund=series(1500),index=series(1500,100,0.0007);const result=calculateRiskProfile(fund,index);assert.ok(result.benchmark);assert.ok(result.benchmark.trackingError>=0);});
+
+test("withholds analysis when a possible unit split discontinuity appears",()=>{const rows=series(300);rows.push({date:"2022-02-01",nav:1});const result=calculateRiskProfile(rows);assert.equal(result.available,false);assert.match(result.reason,/unit split/i);});
