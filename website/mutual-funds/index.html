@@ -208,7 +208,7 @@
           for(const period of ["1Y","3Y","5Y"]){const m=data.metrics?.[period];if(m)lines.push(period+": CAGR "+(m.cagr??"—")+"% · Annualised volatility "+(m.annualisedVolatility??"—")+"% · Maximum drawdown "+(m.maxDrawdown??"—")+"% · Downside deviation "+(m.downsideDeviation??"—")+"%");else lines.push(period+": insufficient validated history");}
           const b=data.benchmark||{};lines.push("Filed benchmark: "+(b.name||"Not available"));if(b.available)lines.push("Benchmark TRI: "+b.matchedName+" · Fund CAGR "+b.fundCagr+"% · Benchmark CAGR "+b.benchmarkCagr+"% · Active return "+b.annualisedActiveReturn+"% · Tracking error "+b.trackingError+"% · Beta "+b.beta+" · Information ratio "+b.informationRatio);else lines.push("Benchmark comparison withheld: "+(b.reason||"No exact TRI match"));
           const m=data.metadata||{};if(m.riskometer)lines.push("AMFI riskometer: "+m.riskometer);if(m.aumCr!==null&&m.aumCr!==undefined)lines.push("Fund AUM: ₹"+Number(m.aumCr).toLocaleString("en-IN")+" crore · "+(m.aumDate||"date not supplied"));if(m.regularTer!==null&&m.regularTer!==undefined)lines.push("Regular Plan TER: "+m.regularTer+"% · "+(m.terDate||"date not supplied"));
-          lines.push(data.disclaimer||"Historical statistics are not forecasts.");analysisBox.textContent=lines.join("\\n");
+          lines.push(data.disclaimer||"Historical statistics are not forecasts.");analysisBox.textContent=lines.join("\n");
         }catch(error){analysisBox.textContent=error.message||"Analysis could not be loaded. Please try again later.";}
         finally{analysisButton.disabled=false;analysisButton.textContent="Refresh risk & benchmark analysis";}
       });
