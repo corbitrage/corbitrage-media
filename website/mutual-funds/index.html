@@ -86,7 +86,13 @@
       const verify=document.createElement("p");verify.className="mf-meta";
       verify.textContent=s.verification==="matched"?"AMFI cross-check: NAV and date matched":s.verification==="nav_mismatch"?"AMFI cross-check: NAV differs — verify before relying":s.verification==="date_mismatch"?"AMFI cross-check: date differs — verify before relying":s.verification==="not_matched_to_current_amfi_extract"?"AMFI cross-check: no matching scheme code in current extract":"AMFI cross-check: "+String(s.verification||"not available");
       if(s.verification!=="matched")verify.classList.add("mf-warning");
-      card.append(title,amc,details,plan,group,nav,verify);resultsEl.append(card);
+      card.append(title,amc,details,plan,group,nav,verify);
+      if(s.verification==="nav_mismatch"||s.verification==="date_mismatch"){
+        const official=document.createElement("p");official.className="mf-meta mf-warning";
+        official.textContent=`AMFI reference: ₹${Number(s.amfiNav).toFixed(4)} · Date: ${s.amfiNavDate||"not supplied"}`;
+        card.append(official);
+      }
+      resultsEl.append(card);
     }
     if(schemes.length&&!filtered.length)status("No schemes match those filters. Try a broader search.");
   }
