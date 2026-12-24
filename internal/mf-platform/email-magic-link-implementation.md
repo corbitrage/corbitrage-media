@@ -1,27 +1,28 @@
 # Passwordless email magic-link implementation
 
-Status: source-only authentication foundation. Zoho CPaaS (formerly ZeptoMail) adapter is implemented, but no email is sent, no customer data is processed, no D1 database is created or changed, and no route is enabled.
+Status: source-only authentication foundation. Zoho CPaaS domain/sender setup is reported complete, but account validation is pending and Agent `agent_1` remains paused. The provider adapter is implemented; no email is sent, no customer data is processed, no D1 database is created or changed, and no route is enabled.
 
 ## Agreed customer experience
 - Anonymous browsing of the public website and mutual-fund directory remains available.
 - Ask for sign-in only when a visitor saves a scheme, comparison, goal, note or opens a personal workspace.
 - The visitor enters an email address and follows a one-time sign-in link. No password and no OTP entry.
 - Transactional delivery provider: Zoho CPaaS email channel (formerly ZeptoMail).
-- Sender identity planned: login@corbitrage.com, subject to domain/sender verification in the CPaaS console.
+- Sender identity: `login@corbitrage.com`, reported configured against verified `corbitrage.com`.
 - Existing Zoho Mail mailbox hosting and MX records must remain unchanged.
 - WhatsApp remains available for support and service communication; it is not used for login in this initial release.
 
-## Zoho CPaaS integration
-- Backend adapter: functions/lib/zeptomail.mjs. It sends only transactional sign-in messages via the Zoho CPaaS email API.
-- Adapter tests: functions/lib/zeptomail.test.mjs.
-- API token is the Agent-specific Send Mail token and must be stored as a Cloudflare secret; never put it in source, browser code, CRM fields or logs.
-- Configuration expected in the isolated staging Worker/Pages environment:
-  - Secret: ZEPTOMAIL_SEND_MAIL_TOKEN
-  - Secret/config: ZOHO_CPAAS_EMAIL_API_URL (use the API host for the Zoho data centre where the CPaaS account is provisioned; do not assume .com if the account is hosted elsewhere)
-  - Variable: ZEPTOMAIL_FROM_ADDRESS (verified sender address)
-  - Variable: ZEPTOMAIL_FROM_NAME (Corbitrage)
+## Zoho CPaaS integration and account status
+- Backend adapter: `functions/lib/zeptomail.mjs`. It sends only transactional sign-in messages and must only be called server-side.
+- Adapter tests: `functions/lib/zeptomail.test.mjs`.
+- The CPaaS console displayed API host `cpaas.zoho.in` and REST endpoint `https://cpaas.zoho.in/v1.1/email`. Reconfirm before staging configuration.
+- The API token is the Agent-specific Send Mail token and must be stored as a Cloudflare staging secret; never put it in source, browser code, chat or logs.
+- Sender identity and domain were shown as configured/verified in the user's console. Account validation remains pending (Zoho estimates 2–3 business days from KYC submission), and the Agent is paused. Do not attempt delivery until Zoho approves the account and the Agent can be activated.
+- Expected staging configuration after approval:
+  - Secret: `ZEPTOMAIL_SEND_MAIL_TOKEN`
+  - Configuration: `ZOHO_CPAAS_EMAIL_API_URL=https://cpaas.zoho.in/v1.1/email`
+  - Variable: `ZEPTOMAIL_FROM_ADDRESS=login@corbitrage.com`
+  - Variable: `ZEPTOMAIL_FROM_NAME=Corbitrage`
 - The adapter deliberately does not send until these values are configured and called by a future server-side auth route.
-- Current official Zoho product branding is Zoho CPaaS; the transactional email channel retains ZeptoMail's sending infrastructure and tokens. See Zoho's [transactional email API documentation](https://www.zoho.com/cpaas/transactional-email.html) and [domain verification guide](https://www.zoho.com/zeptomail/help/domains.html).
 
 ## Security contract
 - Normalize email by trimming and lowercasing; verify mailbox ownership only after link completion.
@@ -36,23 +37,21 @@ Status: source-only authentication foundation. Zoho CPaaS (formerly ZeptoMail) a
 - Authentication consent is separate from marketing consent. Sign-in does not subscribe the user to promotions.
 - No PAN, Aadhaar, bank details or KYC documents at registration.
 
-## Source files
-- functions/lib/email-auth.mjs: provider-independent normalization, secure token/hash, expiry, cookie and origin primitives.
-- functions/lib/email-auth.test.mjs: unit tests for the security primitives.
-- functions/lib/zeptomail.mjs: Zoho CPaaS transactional email adapter.
-- functions/lib/zeptomail.test.mjs: adapter tests.
-- Auth route handlers and provider adapter invocation are not yet wired; no endpoint is live.
+## Source files and schema reference
+- `functions/lib/email-auth.mjs`: provider-independent normalization, secure token/hash, expiry, cookie and origin primitives.
+- `functions/lib/email-auth.test.mjs`: unit-test source for security primitives; execution has not been verified in a repository runtime.
+- `functions/lib/zeptomail.mjs`: Zoho CPaaS transactional email adapter.
+- `functions/lib/zeptomail.test.mjs`: adapter test source; execution has not been verified in a repository runtime.
+- `internal/mf-platform/sql/investor-auth-staging-reference.sql`: non-applied D1 schema reference for users, challenges, hashed sessions, rate limits and owner-scoped workspace items. This is not an applied migration.
+- Authentication route handlers and persistence operations are not yet wired; no endpoint is live.
 
-## Required before route implementation / staging UAT
-1. An authorised Corbitrage administrator must open Zoho CPaaS, create/select a dedicated transactional Agent, verify the sending domain and sender address, and generate that Agent's Send Mail token.
-2. Add the domain's required DKIM TXT and CNAME verification records in DNS only after reviewing the exact records in CPaaS. Do not change existing Zoho Mail MX records or SPF records without checking the current DNS configuration.
-3. Confirm the CPaaS data-centre API hostname for the account.
-4. Provision a separate staging D1 database and approve a dedicated email-auth migration; do not reuse or alter production D1.
-5. Implement endpoints: POST /api/auth/link/request, GET /api/auth/link/verify, GET /api/auth/session, POST /api/auth/logout.
-6. Configure secrets and non-secret allow-list values only in the staging environment; never commit secrets.
-7. Test link expiry, one-time use, replay, rate limits, origin checks, account enumeration resistance, session rotation/revocation, isolation and deletion.
-8. Complete privacy notice and security/compliance review before UAT.
+## Remaining implementation and staging gates
+1. Zoho CPaaS account approval and Agent activation.
+2. Separate staging D1 provisioning and explicit approval to apply the reviewed schema reference. Never reuse production D1.
+3. Implement POST `/api/auth/link/request`, GET `/api/auth/link/verify`, GET `/api/auth/session`, POST `/api/auth/logout`, and owner-scoped workspace routes.
+4. Configure staging-only secrets and origin allow-list directly in Cloudflare; never share secrets in chat or commit them.
+5. Test link expiry, one-time use, replay, rate limits, origin checks, account enumeration resistance, session rotation/revocation, owner isolation and deletion.
+6. Complete privacy notice, retention/deletion policy, security review and staging UAT before enabling the feature.
 
 ## Explicit exclusions
-- No production deployment, DNS changes, MX changes, live email sends, D1 provisioning/migration, secrets, lead webhook/Make scenario, WhatsApp account, social accounts or scheduled posts are changed by this source-only work.
-- No automatic merge to main or production release.
+No production deployment, DNS changes, MX changes, live email sends, D1 provisioning/migration, secrets, lead webhook/Make scenario, WhatsApp account, social accounts or scheduled posts are changed by this source-only work. No automatic merge to main or production release.
