@@ -26,19 +26,65 @@ The existing passwordless email magic-link decision remains unchanged for websit
 ## 3. Current assumptions and unresolved gates
 
 Known from prior account review:
-- Existing WhatsApp Business account is reported as approved with high quality.
+- Existing WhatsApp Business account was previously reported as approved with high quality.
 - Business verification was previously shown as incomplete.
 - The existing number's eligibility for WhatsApp Business Platform coexistence has not been confirmed.
 - Meta Developer access was previously blocked by a device-security warning.
 - Zoho CPaaS transactional-email review is separate and does not confer WhatsApp Platform access.
 
-Phase 0 must establish, with current official provider guidance or written provider support:
-1. Whether the existing number and account can use the official WhatsApp Business Platform.
-2. Whether coexistence is available for this exact account and preserves the Business App experience, history and current operations to the required extent.
-3. Whether Meta policy permits the intended mutual-fund distributor messaging and any proposed interactive/commerce features in India. Do not assume AMFI registration alone resolves Meta's regulated-vertical rules.
-4. Which official direct or approved-BSP integration route is available, its pricing, message categories, template approval process, webhook requirements, data location and support arrangements.
-5. Business verification and display-name requirements.
-6. Whether Flows and interactive message features are enabled for the account and use case.
+### Phase 0 research update — 24 December 2026
+
+Official Meta Embedded Signup documentation confirms a coexistence onboarding path for existing WhatsApp Business App users:
+- The existing Business App number can be connected to Cloud API through Embedded Signup; the app can continue to be used for one-to-one messaging, with supported message history synchronisation.
+- The documented minimum Business App version is 2.24.17.
+- The onboarding party must already be a Meta Solution Partner or Tech Provider, know Cloud API, implement a functioning webhook callback, and use Embedded Signup with session logging.
+- After onboarding, Meta documents that companion apps are unlinked and must be re-linked if supported; group chats are not synchronised; disappearing messages, view-once messages, live location and broadcast lists are not supported through Cloud API. Existing broadcast lists become read-only.
+- Coexistence numbers have a fixed 20 messages-per-second throughput.
+- The official account-level verification after onboarding uses the phone-number fields `is_on_biz_app` and `platform_type`; expected coexistence state is `is_on_biz_app=true` and `platform_type=CLOUD_API`.
+
+Official reference: https://developers.facebook.com/documentation/business-messaging/whatsapp/embedded-signup/onboarding-business-app-users
+
+Important interpretation:
+- This confirms that coexistence is a supported Meta feature, not that this specific Corbitrage number is eligible today.
+- Meta's public onboarding page does not provide a definitive account-specific eligibility result or guarantee that all existing app features and companion-device states will remain unchanged.
+- Do not launch Embedded Signup or enter the existing number in a provider onboarding flow as a test. The actual number-specific eligibility result must be checked only during a separately approved, controlled onboarding session after the owner accepts the documented feature changes.
+- The existing WhatsApp Business App must not be uninstalled or re-registered as part of this project.
+
+### Phase 0 policy assessment — mutual-fund messaging
+
+Meta's WhatsApp Business Messaging Policy (last updated January 1, 2026) requires:
+- Opt-in before contacting a person.
+- Approved templates for business-initiated Platform conversations; non-template replies are allowed during the 24-hour customer-service window.
+- Clear, prompt human escalation for automated replies.
+- Appropriate privacy notices, permissions, data security and compliance with local law.
+- No requests for full payment-card numbers, financial-account numbers, personal ID-card numbers or other sensitive identifiers in chat.
+
+Official reference: https://whatsappbusiness.com/policy/
+
+The published policy's prohibited/regulated-vertical section names categories such as real/virtual/fake currency, payday loans, peer-to-peer lending, debt collection, and others. The text reviewed does not expressly name mutual funds or mutual-fund distribution as a standalone category. It also states that messages about a Regulated Vertical are prohibited on the WhatsApp Business App, and Platform messaging about such verticals is allowed only in limited countries under additional conditions.
+
+Therefore:
+- Do not assume that Corbitrage's AMFI MFD registration automatically establishes Meta permission.
+- Do not assume that mutual-fund distribution is either prohibited or permitted solely from the published category list.
+- Obtain a written policy classification from Meta or the selected authorised Solution Partner/Tech Provider for the exact proposed activities in India: factual scheme/NAV information, MFD service conversations, transaction-request routing, transaction-status notifications, and any promotional/marketing messages.
+- Until that classification is documented, keep mutual-fund-specific WhatsApp automation, marketing and transaction-request messaging disabled. The generic WhatsApp design can proceed for non-regulated professional service enquiries, subject to all other Meta and legal requirements.
+- Do not use WhatsApp Catalog, WhatsApp Payments or another in-chat commerce experience to sell or execute mutual-fund investments.
+
+### Account visibility limitation
+
+The available WhatSync connector account check returned `whatsapp_not_linked` for the WhatSync QR-account connection. That connector is not linked to a WhatsApp account and cannot currently inspect the official Meta Business sender. It is not the Meta Cloud API connection and does not establish eligibility, account health, coexistence status or permissions for Corbitrage's existing Business number. No linking or QR scan was initiated.
+
+Accordingly, account-specific Meta status remains unverified. The previously shared Meta Business Settings screenshots remain historical evidence only; they do not prove current Platform API eligibility or coexistence.
+
+### Remaining Phase 0 gates
+
+1. Obtain written Meta/approved-provider policy guidance for mutual-fund distributor use cases in India.
+2. Select and vet an official Solution Partner/Tech Provider that supports existing Business App number coexistence and can explain all feature impacts and fees.
+3. Confirm the existing number's current Business App version, account status, business portfolio admin access, existing partner connections, linked devices, broadcasts and Business App tools. Do not change these during inspection.
+4. Obtain an account-specific eligibility result through the approved Embedded Signup path only after separate explicit approval for that controlled check.
+5. Confirm business verification, display-name, billing and template requirements.
+6. Review provider pricing, message categories, data processing terms, data location, webhook security, support, outage handling and exit procedure.
+7. Keep mutual-fund use cases disabled until the policy decision is recorded.
 
 If any gate is unresolved or fails, remain in design/test mode. Do not migrate or alter the current number.
 
@@ -65,7 +111,7 @@ Initial customer experience is Telugu-first, with an explicit English option. Th
 
 ### 5.2 Proposed top-level menu
 
-1. Mutual Funds — factual scheme discovery, published NAV information, customer-initiated transaction request routing and status.
+1. Mutual Funds — factual scheme discovery, published NAV information, customer-initiated transaction request routing and status. This menu item remains disabled for live WhatsApp until the policy gate above is cleared.
 2. Accounting and Tax — GST, income-tax compliance, bookkeeping and audit preparation.
 3. Company Compliance — incorporation, ROC and recurring compliance.
 4. My Requests — service-ticket status, quotations, payment status and pending actions.
@@ -180,7 +226,8 @@ No workflow is created in n8n, connected to a provider, or activated in this pha
 ## 8. Transaction boundaries
 
 ### Mutual-fund transactions
-WhatsApp may capture a customer-initiated request and route the customer to an eligible authorised transaction platform. It must not treat a chat reply, button click, or unverified message as the final order authorisation.
+
+WhatsApp may capture a customer-initiated request and route the customer to an eligible authorised transaction platform only after Meta's policy classification and the authorised transaction-provider checks are complete. It must not treat a chat reply, button click, or unverified message as the final order authorisation.
 
 Before any live integration:
 - Confirm Corbitrage's MFD eligibility and onboarding with the chosen exchange/authorised platform.
@@ -192,6 +239,7 @@ Before any live integration:
 - Never represent a request as an executed order without provider confirmation.
 
 ### Accounting/tax/company service payments
+
 WhatsApp may explain a service, capture non-sensitive requirements, share a quotation and route the customer to a secure payment gateway. Verify payment server-side through gateway callbacks/API before marking paid. Documents must be uploaded through a secure portal, not WhatsApp chat.
 
 ## 9. Security and reliability requirements
