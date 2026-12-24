@@ -13,14 +13,15 @@ Status: isolated implementation branch; not merged into production.
 ## Investor account foundation
 - Anonymous public browsing remains the default.
 - Account creation is triggered only when a user saves research or opens a personal workspace.
-- Initial sign-in channel: WhatsApp OTP through the official Meta WhatsApp Business Platform Cloud API; no password.
-- Proposed D1 migration: `migrations/0002_investor_accounts.sql`.
-- Security, API and onboarding requirements: `investor-account-spec.md`.
-- These are source-controlled proposals only. No D1 database was provisioned or migrated; no Meta WABA, approved OTP template, access token or secret is configured; no OTP can be sent.
+- Initial sign-in channel: passwordless email magic link; no password and no OTP entry.
+- WhatsApp remains available for support and service communication, not login in this initial release.
+- Implementation requirements: investor-account-spec.md and email-magic-link-implementation.md.
+- Provider-independent security primitives and unit tests are source-controlled in functions/lib/email-auth.mjs and functions/lib/email-auth.test.mjs.
+- No transactional email provider, sender-domain verification, staging D1 database, secrets or authentication route is configured or enabled.
 - The private workspace is designed for saved schemes, comparisons, goals and notes. All records must be scoped to the authenticated account on the server.
 - Do not collect PAN, Aadhaar, bank credentials or KYC documents during account registration.
-- OTP verification is separate from marketing consent.
-- SMS may be considered as a separate fallback only after DLT-compliant provider onboarding and explicit approval.
+- Authentication verification is separate from marketing consent.
+- No live email is sent in this source-only phase.
 
 ## Source architecture
 - Primary public NAV and scheme source: official AMFI NAVAll feed at https://portal.amfiindia.com/spages/NAVAll.txt (primary) with https://www.amfiindia.com/spages/NAVAll.txt as fallback.
@@ -32,16 +33,17 @@ Status: isolated implementation branch; not merged into production.
 - Public UI supports search by scheme/code/AMC and category filtering, sorts latest NAV dates first, and uses textContent for untrusted source strings.
 
 ## Existing-system protection
-- Work only on branch `mf-platform-foundation`.
-- Do not modify `main`, production Pages settings, DNS, lead functions/webhook safeguards, Make scenario 8646802, social schedules or connected accounts.
-- Do not set secrets, environment flags, apply the proposed database schema, merge, or deploy to the production domain without separate approval.
+- Work only on branch mf-platform-foundation.
+- Do not modify main, production Pages settings, DNS, lead functions/webhook safeguards, Make scenario 8646802, social schedules or connected accounts.
+- Do not set secrets, environment flags, apply any proposed database schema, merge, or deploy to the production domain without separate approval.
 - Do not use production D1 for testing. Any future database must be a separate staging D1 instance.
 - No database, scheduled job, production setting, or live transaction integration is required for this source-only phase.
 
 ## Outstanding production checks
 - Confirm applicable AMFI data-reuse terms in writing or obtain compliance/legal sign-off for the intended public factual display.
 - Obtain written permission from MFapi.in before any future redistribution of its data.
-- Complete Meta Business Portfolio verification, WABA/phone onboarding and authentication-template approval before enabling WhatsApp OTP.
+- Select a transactional email provider and verify sender-domain identity without changing existing Zoho Mail MX records.
 - Approve privacy notice, consent wording, retention/deletion policy and security controls.
+- Implement and test isolated staging persistence and email delivery before enabling magic-link routes.
 - Validate live endpoint behavior, source coverage and mismatch thresholds over multiple business days.
 - Complete legal/compliance review, security review and UAT before a separately approved production release.
