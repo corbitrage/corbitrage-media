@@ -16,7 +16,110 @@
 const SESSION_COOKIE = "__Host-corbitrage_session";
 const SESSION_SECONDS = 60 * 60 * 24 * 30;
 const OAUTH_SECONDS = 600;
-const GOOGLE_ISSUERS = new Set(["https://accounts.google.com", "accounts.google.com"]);
+const GOOGLE_ISSUERS = new Set(["https://accounts.google.com", "accounts.google.com"]);\n
+const EMAIL_TOKEN_SECONDS = 600;
+const EMAIL_RE = /^[^\\s@]{1,64}@[^\\s@]{1,255}\\.[^\\s@]{2,}$/;
+
+function htmlEscape(value) {
+  return String(value).replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  })[char]);
+}
+
+async function allowRate(db, key, limit, now) {
+  const keyHash = await sha256(key);
+  const row = await db.prepare(
+    "INSERT INTO auth_rate_limits (key_hash, window_start, request_count) VALUES (?, ?, 1) " +
+    "ON CONFLICT(key_hash) DO UPDATE SET " +
+    "request_count=CASE WHEN window_start<=? THEN 1 ELSE request_count+1 END, " +
+    "window_start=CASE WHEN window_start<=? THEN ? ELSE window_start END " +
+    "RETURNING request_count"
+  ).bind(keyHash, now, now - 900, now - 900, now).first();
+  return Number(row?.request_count || 0) <= limit;
+}
+
+async function sendMagicLink(email, token, env) {
+  if (!env.ZOHO_CPAAS_API_KEY || !env.ZOHO_CPAAS_FROM_EMAIL) throw new Error("Transactional email is not configured");
+  const base = new URL(env.AUTH_BASE_URL || "");
+  if (base.protocol !== "https:" || base.pathname !== "/" || base.search || base.hash) throw new Error("Authentication base URL is not configured");
+  const link = new URL("/api/auth/email/verify", base);
+  link.searchParams.set("token", token);
+  const safeLink = htmlEscape(link.toString());
+  const response = await fetch("https://cpaas.zoho.com/v1.1/email", {
+    method: "POST",
+    headers: {
+      "Authorization": `Zoho-enczapikey ${env.ZOHO_CPAAS_API_KEY}`,
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+    },
+    body: JSON.stringify({
+      from: { address: env.ZOHO_CPAAS_FROM_EMAIL, ...(env.ZOHO_CPAAS_FROM_NAME ? { name: env.ZOHO_CPAAS_FROM_NAME } : {}) },
+      to: [{ email_address: { address: email } }],
+      subject: "Your Corbitrage sign-in link",
+      htmlbody: `<div style="font-family:Arial,sans-serif;line-height:1.6;color:#142536;max-width:560px;margin:auto"><h2>Sign in to Corbitrage</h2><p>Use the button below to sign in or create your Corbitrage website account.</p><p><a href="${safeLink}" style="display:inline-block;padding:12px 20px;background:#102a43;color:#fff;text-decoration:none;border-radius:6px">Sign in to Corbitrage</a></p><p>This link expires in 10 minutes and can be used only once. If you did not request it, you can ignore this email.</p><p style="font-size:12px;color:#607080">This is a transactional account-security email, not a marketing message.</p></div>`,
+    }),
+  });
+  if (!response.ok) throw new Error("Zoho CPaaS rejected the transactional email");
+  const result = await response.json();
+  if (result.message !== "OK" || !Array.isArray(result.data) || result.data.length === 0) throw new Error("Zoho CPaaS did not accept the email");
+}
+
+async function startEmailLogin(request, env) {
+  if (!sameOrigin(request)) return json({ error: "Origin not allowed." }, 403);
+  const raw = await request.text();
+  if (raw.length > 2048) return json({ error: "Invalid request." }, 400);
+  let data;
+  try { data = JSON.parse(raw); } catch { return json({ error: "Invalid request." }, 400); }
+  const email = typeof data?.email === "string" ? data.email.trim().toLowerCase() : "";
+  if (!EMAIL_RE.test(email)) return json({ error: "Enter a valid email address." }, 422);
+
+  const now = Math.floor(Date.now() / 1000);
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const allowedEmail = await allowRate(env.AUTH_DB, `email:${email}`, 3, now);
+  const allowedIp = await allowRate(env.AUTH_DB, `ip:${ip}`, 10, now);
+  if (!allowedEmail || !allowedIp) return json({ ok: true, message: "If the address can receive sign-in links, an email will arrive shortly." }, 202);
+
+  const token = randomToken(32);
+  const tokenHash = await sha256(token);
+  await env.AUTH_DB.prepare("DELETE FROM auth_email_tokens WHERE email=? COLLATE NOCASE OR expires_at<=?")
+    .bind(email, now).run();
+  await env.AUTH_DB.prepare("INSERT INTO auth_email_tokens (token_hash, email, created_at, expires_at) VALUES (?, ?, ?, ?)")
+    .bind(tokenHash, email, now, now + EMAIL_TOKEN_SECONDS).run();
+
+  try {
+    await sendMagicLink(email, token, env);
+  } catch {
+    await env.AUTH_DB.prepare("DELETE FROM auth_email_tokens WHERE token_hash=?").bind(tokenHash).run();
+    return json({ error: "Email sign-in is temporarily unavailable. Please try again later." }, 503);
+  }
+  return json({ ok: true, message: "If the address can receive sign-in links, an email will arrive shortly." }, 202);
+}
+
+async function verifyEmailLogin(request, env) {
+  const url = new URL(request.url);
+  const token = url.searchParams.get("token") || "";
+  if (!/^[A-Za-z0-9_-]{40,60}$/.test(token)) return Response.redirect(new URL("/login.html?error=invalid-link", env.AUTH_BASE_URL), 302);
+  const now = Math.floor(Date.now() / 1000);
+  const row = await env.AUTH_DB.prepare(
+    "DELETE FROM auth_email_tokens WHERE token_hash=? AND expires_at>? RETURNING email"
+  ).bind(await sha256(token), now).first();
+  if (!row) return Response.redirect(new URL("/login.html?error=expired-link", env.AUTH_BASE_URL), 302);
+
+  const email = String(row.email).toLowerCase();
+  await env.AUTH_DB.prepare("UPDATE auth_users SET email_verified=1, updated_at=? WHERE email=? COLLATE NOCASE")
+    .bind(now, email).run();
+  const session = await completeLogin({ subject: email, email, emailVerified: true }, "email", env);
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: new URL("/login.html?email=verified", env.AUTH_BASE_URL).toString(),
+      "Cache-Control": "no-store",
+      "Referrer-Policy": "no-referrer",
+      "Set-Cookie": sessionCookie(session),
+    },
+  });
+}
+
 
 function json(data, status = 200, extra = {}) {
   return new Response(JSON.stringify(data), {
@@ -72,7 +175,7 @@ function sessionCookie(token, maxAge = SESSION_SECONDS) {
 
 function sameOrigin(request) {
   const origin = request.headers.get("Origin");
-  return !origin || origin === new URL(request.url).origin;
+  return Boolean(origin) && origin === new URL(request.url).origin;
 }
 
 async function startOAuth(request, env, provider) {
@@ -257,6 +360,8 @@ export async function onRequest({ request, env }) {
     if (request.method === "GET" && path === "google/callback") return await callback(request, env, "google");
     if (request.method === "GET" && path === "facebook/start") return await startOAuth(request, env, "facebook");
     if (request.method === "GET" && path === "facebook/callback") return await callback(request, env, "facebook");
+    if (request.method === "POST" && path === "email/start") return await startEmailLogin(request, env);
+    if (request.method === "GET" && path === "email/verify") return await verifyEmailLogin(request, env);
 
     if (request.method === "GET" && path === "session") {
       const token = cookieValue(request, SESSION_COOKIE);
