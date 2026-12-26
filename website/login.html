@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a43">
+  <title>Sign in | Corbitrage</title>
+  <meta name="description" content="Sign in or create your optional Corbitrage website account.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <style>
+    :root{color-scheme:light;--ink:#142536;--muted:#607080;--line:#dce4eb;--brand:#102a43;--paper:#f4f7fa}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;display:grid;place-items:center;padding:24px}
+    main{width:min(100%,440px);background:#fff;border:1px solid var(--line);border-radius:18px;padding:32px;box-shadow:0 16px 50px #102a4310}
+    .brand{font-size:14px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
+    h1{font-size:28px;line-height:1.2;margin:18px 0 8px}p{color:var(--muted);margin:0 0 22px}
+    .provider{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:52px;margin:12px 0;padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:600 15px inherit;text-decoration:none}
+    .provider:hover{border-color:#8296a8;background:#f9fbfd}.provider:focus-visible,a:focus-visible{outline:3px solid #8ab4f8;outline-offset:3px}
+    .g{font-size:19px;font-weight:800;color:#4285f4}.f{font-size:21px;font-weight:900;color:#1877f2}
+    .small{font-size:13px;line-height:1.55;margin-top:20px}.small a{color:var(--brand)}#status{font-size:14px;margin-top:16px;color:var(--muted);min-height:22px}
+    #signed-in{display:none}button{cursor:pointer;border:0;border-radius:8px;padding:11px 16px;background:var(--brand);color:white;font-weight:650}
+    @media(max-width:480px){main{padding:25px 21px}}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand">Corbitrage</div>
+    <section id="sign-in">
+      <h1>Sign in or create an account</h1>
+      <p>Use an existing account to continue. Your account is optional; public website pages remain accessible without signing in.</p>
+      <a class="provider" id="google" href="/api/auth/google/start"><span class="g" aria-hidden="true">G</span> Continue with Google</a>
+      <a class="provider" id="facebook" href="/api/auth/facebook/start"><span class="f" aria-hidden="true">f</span> Continue with Facebook</a>
+      <div id="status" role="status" aria-live="polite"></div>
+      <p class="small">Signing in creates a basic website account only. It does not open an investment account, verify KYC, or collect PAN, Aadhaar, bank details, holdings or transaction data. See our <a href="/privacy-terms.html">Privacy Policy</a>.</p>
+    </section>
+    <section id="signed-in">
+      <h1>You are signed in</h1>
+      <p id="account-email"></p>
+      <button id="logout" type="button">Sign out</button>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const params = new URLSearchParams(location.search);
+      const next = params.get("next") || "/";
+      const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/";
+      for (const id of ["google", "facebook"]) {
+        document.getElementById(id).href = "/api/auth/" + id + "/start?next=" + encodeURIComponent(safeNext);
+      }
+      const status = document.getElementById("status");
+      if (params.has("error")) status.textContent = "Sign-in could not be completed. Please try again.";
+      fetch("/api/auth/session", { credentials: "same-origin", cache: "no-store" })
+        .then(r => r.ok ? r.json() : { authenticated: false })
+        .then(data => {
+          if (!data.authenticated) return;
+          document.getElementById("sign-in").style.display = "none";
+          document.getElementById("signed-in").style.display = "block";
+          document.getElementById("account-email").textContent = data.email
+            ? (data.emailVerified ? data.email : data.email + " (email not verified)")
+            : "Your social account did not provide an email address.";
+        })
+        .catch(() => { status.textContent = "Account status is temporarily unavailable."; });
+      document.getElementById("logout").addEventListener("click", async () => {
+        const response = await fetch("/api/auth/logout", {
+          method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: "{}"
+        });
+        if (response.ok) location.reload();
+        else status.textContent = "Could not sign out. Please try again.";
+      });
+    })();
+  </script>
+</body>
+</html>
