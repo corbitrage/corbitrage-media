@@ -95,22 +95,41 @@ async function startEmailLogin(request, env) {
   return json({ ok: true, message: "If the address can receive sign-in links, an email will arrive shortly." }, 202);
 }
 
-async function verifyEmailLogin(request, env) {
-  const url = new URL(request.url);
-  const token = url.searchParams.get("token") || "";
-  if (!/^[A-Za-z0-9_-]{40,60}$/.test(token)) return Response.redirect(new URL("/login.html?error=invalid-link", env.AUTH_BASE_URL), 302);
+async function showEmailConfirmation(request, env) {
+  const token = new URL(request.url).searchParams.get("token") || "";
+  if (!/^[A-Za-z0-9_-]{40,60}$/.test(token)) {
+    return Response.redirect(new URL("/login.html?error=invalid-link", env.AUTH_BASE_URL), 302);
+  }
+  const row = await env.AUTH_DB.prepare(
+    "SELECT token_hash FROM auth_email_tokens WHERE token_hash=? AND expires_at>?"
+  ).bind(await sha256(token), Math.floor(Date.now() / 1000)).first();
+  if (!row) return Response.redirect(new URL("/login.html?error=expired-link", env.AUTH_BASE_URL), 302);
+  const safeToken = htmlEscape(token);
+  return new Response(
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Confirm sign-in | Corbitrage</title><meta name="referrer" content="no-referrer"><style>body{font:16px/1.5 system-ui,sans-serif;background:#f4f7fa;color:#142536;display:grid;place-items:center;min-height:100vh;margin:0;padding:20px}main{max-width:420px;background:white;border:1px solid #dce4eb;border-radius:16px;padding:28px;text-align:center}button{padding:12px 20px;background:#102a43;color:white;border:0;border-radius:8px;font:600 15px system-ui;cursor:pointer}</style></head><body><main><h1>Confirm your sign-in</h1><p>Continue to sign in to your Corbitrage website account. This link expires in 10 minutes and can be used once.</p><form method="post" action="/api/auth/email/consume"><input type="hidden" name="token" value="${safeToken}"><button type="submit">Continue to Corbitrage</button></form></main></body></html>`,
+    { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'" } }
+  );
+}
+
+async function consumeEmailLogin(request, env) {
+  if (!sameOrigin(request)) return json({ error: "Origin not allowed." }, 403);
+  const form = await request.formData();
+  const token = String(form.get("token") || "");
+  if (!/^[A-Za-z0-9_-]{40,60}$/.test(token)) {
+    return Response.redirect(new URL("/login.html?error=invalid-link", env.AUTH_BASE_URL), 303);
+  }
   const now = Math.floor(Date.now() / 1000);
   const row = await env.AUTH_DB.prepare(
     "DELETE FROM auth_email_tokens WHERE token_hash=? AND expires_at>? RETURNING email"
   ).bind(await sha256(token), now).first();
-  if (!row) return Response.redirect(new URL("/login.html?error=expired-link", env.AUTH_BASE_URL), 302);
+  if (!row) return Response.redirect(new URL("/login.html?error=expired-link", env.AUTH_BASE_URL), 303);
 
   const email = String(row.email).toLowerCase();
   await env.AUTH_DB.prepare("UPDATE auth_users SET email_verified=1, updated_at=? WHERE email=? COLLATE NOCASE")
     .bind(now, email).run();
   const session = await completeLogin({ subject: email, email, emailVerified: true }, "email", env);
   return new Response(null, {
-    status: 302,
+    status: 303,
     headers: {
       Location: new URL("/login.html?email=verified", env.AUTH_BASE_URL).toString(),
       "Cache-Control": "no-store",
@@ -361,7 +380,8 @@ export async function onRequest({ request, env }) {
     if (request.method === "GET" && path === "facebook/start") return await startOAuth(request, env, "facebook");
     if (request.method === "GET" && path === "facebook/callback") return await callback(request, env, "facebook");
     if (request.method === "POST" && path === "email/start") return await startEmailLogin(request, env);
-    if (request.method === "GET" && path === "email/verify") return await verifyEmailLogin(request, env);
+    if (request.method === "GET" && path === "email/verify") return await showEmailConfirmation(request, env);
+    if (request.method === "POST" && path === "email/consume") return await consumeEmailLogin(request, env);
 
     if (request.method === "GET" && path === "session") {
       const token = cookieValue(request, SESSION_COOKIE);
