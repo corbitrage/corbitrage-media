@@ -63,7 +63,7 @@ Meta for Developers:
 - Set the Graph API version to a version supported by the app at deployment time.
 
 Email magic-link behaviour:
-- 10-minute expiry, single use, and SHA-256 token hashes only.
+- 10-minute expiry, single use, and SHA-256 token hashes only.\n- The email link opens a confirmation page; the token is consumed only after the user submits the confirmation form, reducing accidental consumption by email-security link scanners.
 - Generic success response to avoid revealing whether an account exists.
 - Per-email and per-IP request throttling.
 - Email link tokens are not logged or stored in plaintext.
