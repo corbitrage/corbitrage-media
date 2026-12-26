@@ -8,6 +8,7 @@
  *   GET  /api/auth/facebook/callback
  *   GET  /api/auth/session
  *   POST /api/auth/logout
+ *   POST /api/auth/delete   (deletes the signed-in account and its sessions)
  *
  * Fail-closed: requires AUTH_LOGIN_ENABLED=true and a dedicated AUTH_DB D1 binding.
  * This file never touches the lead endpoint or stores provider access tokens.
@@ -119,7 +120,7 @@ async function startOAuth(request, env, provider) {
   authUrl.searchParams.set("client_id", clientId);
   authUrl.searchParams.set("redirect_uri", callback);
   authUrl.searchParams.set("response_type", "code");
-  authUrl.searchParams.set("scope", isGoogle ? "openid email" : "public_profile email");
+  authUrl.searchParams.set("scope", isGoogle ? "openid email profile" : "public_profile email");
   authUrl.searchParams.set("state", state);
   if (isGoogle) {
     authUrl.searchParams.set("nonce", nonce);
@@ -155,7 +156,13 @@ async function verifyGoogleIdToken(idToken, env, expectedNonceHash) {
     "RSASSA-PKCS1-v1_5", key, fromBase64url(parts[2]), new TextEncoder().encode(`${parts[0]}.${parts[1]}`)
   );
   if (!valid) throw new Error("Invalid Google identity signature");
-  return { subject: String(claims.sub), email: claims.email.trim().toLowerCase(), emailVerified: true };
+  const name = typeof claims.name === "string" ? claims.name.replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 100) : null;
+  let picture = null;
+  try {
+    const u = new URL(String(claims.picture || ""));
+    if (u.protocol === "https:" && /(^|\.)googleusercontent\.com$/.test(u.hostname) && u.href.length <= 500) picture = u.href;
+  } catch {}
+  return { subject: String(claims.sub), email: claims.email.trim().toLowerCase(), emailVerified: true, name: name || null, picture };
 }
 
 async function exchangeGoogle(code, verifier, callback, env) {
@@ -235,6 +242,10 @@ async function completeLogin(identity, provider, env) {
       .bind(crypto.randomUUID(), user.id, provider, identity.subject, identity.email || null, now).run();
     linked = { id: user.id };
   }
+  if (identity.name !== undefined) {
+    await db.prepare("UPDATE auth_users SET name=?, picture_url=?, updated_at=? WHERE id=?")
+      .bind(identity.name || null, identity.picture || null, now, linked.id).run();
+  }
   return createSession(db, linked.id);
 }
 
@@ -282,10 +293,10 @@ export async function onRequest({ request, env }) {
       const hash = await sha256(token);
       const now = Math.floor(Date.now() / 1000);
       const session = await env.AUTH_DB.prepare(
-        "SELECT u.id, u.email, u.email_verified, s.expires_at FROM auth_sessions s JOIN auth_users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?"
+        "SELECT u.id, u.email, u.email_verified, u.name, u.picture_url, s.created_at, s.expires_at, (SELECT provider FROM auth_identities WHERE user_id=u.id LIMIT 1) AS provider FROM auth_sessions s JOIN auth_users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?"
       ).bind(hash, now).first();
       return session
-        ? json({ authenticated: true, email: session.email, emailVerified: session.email_verified === 1 })
+        ? json({ authenticated: true, email: session.email, emailVerified: session.email_verified === 1, name: session.name, picture: session.picture_url, provider: session.provider, signedInAt: session.created_at })
         : json({ authenticated: false });
     }
 
@@ -293,6 +304,18 @@ export async function onRequest({ request, env }) {
       if (!sameOrigin(request)) return json({ error: "Origin not allowed." }, 403);
       const token = cookieValue(request, SESSION_COOKIE);
       if (token) await env.AUTH_DB.prepare("DELETE FROM auth_sessions WHERE token_hash=?").bind(await sha256(token)).run();
+      return json({ ok: true }, 200, { "Set-Cookie": sessionCookie("", 0) });
+    }
+    if (request.method === "POST" && path === "delete") {
+      if (!sameOrigin(request)) return json({ error: "Origin not allowed." }, 403);
+      const token = cookieValue(request, SESSION_COOKIE);
+      if (!token) return json({ error: "Not signed in." }, 401);
+      const now = Math.floor(Date.now() / 1000);
+      const row = await env.AUTH_DB.prepare("SELECT user_id FROM auth_sessions WHERE token_hash=? AND expires_at>?").bind(await sha256(token), now).first();
+      if (!row) return json({ error: "Not signed in." }, 401);
+      await env.AUTH_DB.prepare("DELETE FROM auth_sessions WHERE user_id=?").bind(row.user_id).run();
+      await env.AUTH_DB.prepare("DELETE FROM auth_identities WHERE user_id=?").bind(row.user_id).run();
+      await env.AUTH_DB.prepare("DELETE FROM auth_users WHERE id=?").bind(row.user_id).run();
       return json({ ok: true }, 200, { "Set-Cookie": sessionCookie("", 0) });
     }
     return json({ error: "Not found" }, 404);

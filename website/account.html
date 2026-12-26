@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#102a43">
+  <title>My account | Corbitrage</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <style>
+    :root{--ink:#142536;--muted:#607080;--line:#dce4eb;--brand:#102a43;--paper:#f4f7fa}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-items:center;padding:24px}
+    main{width:min(100%,520px);background:#fff;border:1px solid var(--line);border-radius:18px;padding:32px;box-shadow:0 16px 50px #102a4310}
+    .brand{font-size:14px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
+    h1{font-size:26px;margin:16px 0 4px}h2{font-size:16px;margin:26px 0 6px}p,li{color:var(--muted);font-size:14px}
+    .who{display:flex;gap:14px;align-items:center;margin:18px 0}.who img{width:56px;height:56px;border-radius:50%;object-fit:cover;background:var(--line)}
+    dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:14px}dt{color:var(--muted)}dd{margin:0;word-break:break-all}
+    button,a.btn{cursor:pointer;border:0;border-radius:8px;padding:10px 16px;background:var(--brand);color:#fff;font-weight:650;text-decoration:none;font-size:14px;display:inline-block}
+    button.danger{background:#fff;color:#a12b2b;border:1px solid #e3b5b5}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+    .saved{border:1px dashed var(--line);border-radius:10px;padding:14px;margin-top:8px}#out{display:none}#msg{min-height:22px;font-size:14px;color:var(--muted)}
+  </style>
+</head>
+<body>
+<main>
+  <div class="brand">Corbitrage</div>
+  <div id="anon"><h1>You are not signed in</h1><p>Signing in is optional.</p><a class="btn" href="/login.html?next=/account.html">Sign in</a></div>
+  <div id="out">
+    <h1>My account</h1>
+    <div class="who"><img id="pic" alt="" referrerpolicy="no-referrer" hidden><div><strong id="nm"></strong><br><span id="em"></span></div></div>
+    <dl><dt>Sign-in method</dt><dd id="pv"></dd><dt>Signed in</dt><dd id="si"></dd></dl>
+    <h2>Saved for you</h2>
+    <div class="saved"><p style="margin:0">Nothing saved yet. Saved calculator inputs and goals will appear here. We do not store PAN, bank, KYC, holdings or transaction details in this account.</p></div>
+    <div class="row"><button id="lo" type="button">Sign out</button><button id="del" class="danger" type="button">Delete my account</button></div>
+    <p id="msg" role="status"></p>
+    <p>Your name, email and profile photo link come from your sign-in provider and are used only to show your account. Deleting your account removes them and ends all your sessions. See the <a href="/privacy-terms.html">Privacy Policy</a>.</p>
+  </div>
+</main>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  function post(u){return fetch(u,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:"{}"})}
+  fetch("/api/auth/session",{credentials:"same-origin",cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(d){
+    if(!d||!d.authenticated)return;
+    $("anon").style.display="none";$("out").style.display="block";
+    $("nm").textContent=d.name||"Signed-in visitor";$("em").textContent=d.email||"No email provided";
+    $("pv").textContent=d.provider==="google"?"Google":d.provider==="facebook"?"Facebook":(d.provider||"");
+    $("si").textContent=d.signedInAt?new Date(d.signedInAt*1000).toLocaleString():"";
+    if(d.picture){$("pic").src=d.picture;$("pic").hidden=false}
+  }).catch(function(){});
+  $("lo").onclick=function(){post("/api/auth/logout").then(function(){location.href="/"})};
+  $("del").onclick=function(){
+    if(!confirm("Delete your Corbitrage website account? This removes your saved details and signs you out everywhere. It cannot be undone."))return;
+    post("/api/auth/delete").then(function(r){if(r.ok){location.href="/"}else{$("msg").textContent="Could not delete the account. Please try again."}});
+  };
+})();
+</script>
+</body>
+</html>

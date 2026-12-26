@@ -21,7 +21,7 @@ async function googleMock(claimsOver = {}) {
   return { jwk, mint: async (nonce) => {
     const now = Math.floor(Date.now() / 1000);
     const h = b64u(JSON.stringify({ alg: "RS256", kid: "k1" }));
-    const p = b64u(JSON.stringify({ iss: "https://accounts.google.com", aud: "cid", sub: "g1", exp: now + 600, iat: now, email: "A@B.co", email_verified: true, nonce, ...claimsOver }));
+    const p = b64u(JSON.stringify({ iss: "https://accounts.google.com", aud: "cid", sub: "g1", exp: now + 600, iat: now, email: "A@B.co", email_verified: true, nonce, name: "Asha <b>Rao</b>", picture: "https://lh3.googleusercontent.com/a/x=s96", ...claimsOver }));
     const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", privateKey, new TextEncoder().encode(`${h}.${p}`));
     return `${h}.${p}.${b64u(sig)}`; } };
 }
@@ -80,7 +80,7 @@ test("pre-hijack blocked: facebook with victim's unverified email, then victim s
 test("start sets PKCE, state and a browser-bound cookie", async () => {
   const { env } = makeEnv(); const f = await startFlow(env);
   assert.equal(f.r.status, 302); assert.equal(f.loc.searchParams.get("code_challenge_method"), "S256");
-  assert.equal(f.loc.searchParams.get("scope"), "openid email");
+  assert.equal(f.loc.searchParams.get("scope"), "openid email profile");
   assert.equal(f.cookie, `__Host-corbitrage_oauth=${f.state}`);
   assert.match(f.r.headers.getSetCookie()[0], /HttpOnly/);
 });
@@ -150,4 +150,34 @@ test("logout needs same origin and clears the session", async () => {
   const bad = await call(env, "logout", { method: "POST", headers: { Origin: "https://evil.example" } });
   assert.equal(bad.status, 403);
   const ok = await call(env, "logout", { method: "POST" }); assert.equal(ok.status, 200);
+});
+
+async function signIn(env, claimsOver = {}) {
+  const f = await startFlow(env); const g = await googleMock(claimsOver);
+  const mock = async (u) => String(u).includes("oauth2.googleapis.com/token")
+    ? new Response(JSON.stringify({ id_token: await g.mint(f.nonce) })) : new Response(JSON.stringify({ keys: [g.jwk] }));
+  let sess;
+  await withFetch(mock, async () => {
+    const r = await call(env, `google/callback?code=c&state=${f.state}`, { headers: { Cookie: f.cookie } });
+    sess = r.headers.getSetCookie().find((c) => c.startsWith("__Host-corbitrage_session=")).split(";")[0];
+  })();
+  return sess;
+}
+test("profile name and photo stored and returned; html stripped", async () => {
+  const { env } = makeEnv(); const sess = await signIn(env);
+  const d = await (await call(env, "session", { headers: { Cookie: sess } })).json();
+  assert.equal(d.name, "Asha bRao/b"); assert.equal(d.picture, "https://lh3.googleusercontent.com/a/x=s96");
+  assert.equal(d.provider, "google"); assert.equal(d.email, "a@b.co"); assert.ok(d.signedInAt > 0);
+});
+test("non-google picture host is dropped", async () => {
+  const { env } = makeEnv(); const sess = await signIn(env, { picture: "https://evil.example/x.png" });
+  assert.equal((await (await call(env, "session", { headers: { Cookie: sess } })).json()).picture, null);
+});
+test("delete account removes user, identity and sessions", async () => {
+  const { env, db } = makeEnv(); const sess = await signIn(env);
+  assert.equal((await call(env, "delete", { method: "POST" })).status, 401);
+  assert.equal((await call(env, "delete", { method: "POST", headers: { Cookie: sess, Origin: "https://evil.example" } })).status, 403);
+  assert.equal((await call(env, "delete", { method: "POST", headers: { Cookie: sess } })).status, 200);
+  for (const t of ["auth_users", "auth_identities", "auth_sessions"]) assert.equal(db.prepare(`select count(*) n from ${t}`).get().n, 0);
+  assert.equal((await (await call(env, "session", { headers: { Cookie: sess } })).json()).authenticated, false);
 });

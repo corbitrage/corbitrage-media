@@ -73,3 +73,11 @@ Do not apply to production without a separate explicit approval and migration re
 5. Deploy only the isolated branch to a staging preview and test with test accounts.
 6. Enable the flag in staging only after tests and review pass.
 7. Obtain separate approval before production merge, production D1 provisioning, production secrets, or enabling the production flag.
+
+## Profile (name and photo)
+
+- Google scope is now `openid email profile`. Add `.../auth/userinfo.profile` under Google Auth Platform -> Data access (non-sensitive, no verification review).
+- Stored on `auth_users`: `name` (max 100 chars, `<>`/control characters stripped) and `picture_url` (an https `*.googleusercontent.com` link only; the image itself is never copied). Refreshed on every sign-in.
+- Existing staging database: run `0002_profile_columns.sql` once. New databases get the columns from `0001`.
+- `/account.html` shows the profile, Sign out and **Delete my account** (`POST /api/auth/delete` removes sessions, identities and the user). A header chip (`assets/js/auth-chip.js`) appears only for signed-in visitors and is invisible when sign-in is disabled.
+- Privacy Policy wording still to be added by the founder/adviser (suggested): "If you choose to sign in with Google or Facebook, we receive your name, email address and profile photo link from that provider. We use them only to show and maintain your optional website account, not for marketing, and we do not collect PAN, bank, KYC or transaction data through this account. You can delete your account at any time from My account or by writing to help@corbitrage.com."
