@@ -7,6 +7,7 @@ const b64u = (b) => Buffer.from(b).toString("base64url");
 function makeEnv(extra = {}) {
   const db = new DatabaseSync(":memory:");
   db.exec(fs.readFileSync(new URL("./0001_auth_schema.sql", import.meta.url), "utf8"));
+  db.exec(fs.readFileSync(new URL("./0003_phone_profile.sql", import.meta.url), "utf8"));
   const D1 = { prepare: (sql) => { const st = db.prepare(sql); let args = [];
     const o = { bind: (...a) => { args = a; return o; }, run: async () => st.run(...args), first: async () => st.get(...args) ?? null };
     return o; } };
@@ -101,7 +102,7 @@ test("happy path creates one verified user, session cookie flags, state single u
     ? new Response(JSON.stringify({ id_token: await g.mint(f.nonce) })) : new Response(JSON.stringify({ keys: [g.jwk] }));
   await withFetch(mock, async () => {
     const r = await call(env, `google/callback?code=c&state=${f.state}`, { headers: { Cookie: f.cookie } });
-    assert.equal(r.status, 302); assert.equal(new URL(r.headers.get("Location")).pathname, "/x");
+    assert.equal(r.status, 302); assert.equal(new URL(r.headers.get("Location")).pathname, "/account.html");
     const sess = r.headers.getSetCookie().find((c) => c.startsWith("__Host-corbitrage_session="));
     assert.match(sess, /Secure/); assert.match(sess, /HttpOnly/); assert.match(sess, /SameSite=Lax/);
     const u = db.prepare("select email,email_verified from auth_users").all(); assert.deepEqual(u.map((x) => ({ ...x })), [{ email: "a@b.co", email_verified: 1 }]);
@@ -187,7 +188,7 @@ test("phone number requires a signed-in session, consent and valid E.164 format"
   const noSession = await call(env, "profile/phone", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phoneNumber: "+919876543210", consent: true }) });
   assert.equal(noSession.status, 401);
   const sess = await signIn(env);
-  const noConsent = await call(env, "profile/phone", { method: "POST", headers: { "Content-Type": "application/json", Cookie: sess }, body: JSON.stringify({ phoneNumber: "+919876543210", consent: false }) });
+  const noConsent = await call(env, "profile/phone", { method: "POST", headers: { "Content-Type": "application/json", Cookie: sess, Origin: "https://stg.example" }, body: JSON.stringify({ phoneNumber: "+919876543210", consent: false }) });
   assert.equal(noConsent.status, 400);
   const invalid = await call(env, "profile/phone", { method: "POST", headers: { "Content-Type": "application/json", Cookie: sess }, body: JSON.stringify({ phoneNumber: "9876543210", consent: true }) });
   assert.equal(invalid.status, 400);
