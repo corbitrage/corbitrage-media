@@ -36,9 +36,46 @@ test("disabled by default", async () => {
   const { env } = makeEnv({ AUTH_LOGIN_ENABLED: "false" });
   assert.equal((await call(env, "google/start")).status, 404);
 });
-test("facebook routes are gone", async () => {
+test("facebook is inert until configured", async () => {
   const { env } = makeEnv();
-  assert.equal((await call(env, "facebook/start")).status, 404);
+  assert.equal((await call(env, "facebook/start")).status, 503);
+});
+test("facebook start redirects with bound cookie when configured", async () => {
+  const { env } = makeEnv({ FACEBOOK_APP_ID: "fa", FACEBOOK_APP_SECRET: "fs", FACEBOOK_GRAPH_VERSION: "v23.0" });
+  const r = await call(env, "facebook/start");
+  assert.equal(r.status, 302);
+  const loc = new URL(r.headers.get("Location"));
+  assert.equal(loc.hostname, "www.facebook.com"); assert.match(loc.pathname, /^\/v23\.0\/dialog\/oauth$/);
+  assert.equal(cookieOf(r, "__Host-corbitrage_oauth"), `__Host-corbitrage_oauth=${loc.searchParams.get("state")}`);
+});
+test("pre-hijack blocked: facebook with victim's unverified email, then victim signs in with google", async () => {
+  const { env, db } = makeEnv({ FACEBOOK_APP_ID: "fa", FACEBOOK_APP_SECRET: "fs", FACEBOOK_GRAPH_VERSION: "v23.0" });
+  const fbMock = async (u) => {
+    u = String(u);
+    if (u.includes("/oauth/access_token")) return new Response(JSON.stringify({ access_token: "t" }));
+    if (u.includes("/debug_token")) return new Response(JSON.stringify({ data: { is_valid: true, app_id: "fa", user_id: "fb1" } }));
+    return new Response(JSON.stringify({ id: "fb1", email: "a@b.co" }));
+  };
+  const r0 = await call(env, "facebook/start"); const st = new URL(r0.headers.get("Location")).searchParams.get("state");
+  await withFetch(fbMock, async () => {
+    const r = await call(env, `facebook/callback?code=c&state=${st}`, { headers: { Cookie: `__Host-corbitrage_oauth=${st}` } });
+    assert.equal(r.status, 302); assert.notEqual(r.headers.get("Location"), "/login.html?error=1");
+  })();
+  const fbUser = db.prepare("select email,email_verified from auth_users").get();
+  assert.equal(fbUser.email, null); assert.equal(fbUser.email_verified, 0);
+  assert.equal(db.prepare("select provider_email from auth_identities").get().provider_email, "a@b.co");
+  // victim now signs in with Google using the same verified email: must get a SEPARATE account
+  const f = await startFlow(env); const g = await googleMock();
+  const gm = async (u) => String(u).includes("oauth2.googleapis.com/token")
+    ? new Response(JSON.stringify({ id_token: await g.mint(f.nonce) })) : new Response(JSON.stringify({ keys: [g.jwk] }));
+  await withFetch(gm, async () => {
+    const r = await call(env, `google/callback?code=c&state=${f.state}`, { headers: { Cookie: f.cookie } });
+    assert.notEqual(r.headers.get("Location"), "/login.html?error=1");
+  })();
+  assert.equal(db.prepare("select count(*) n from auth_users").get().n, 2);
+  const g1 = db.prepare("select user_id from auth_identities where provider='google'").get().user_id;
+  const f1 = db.prepare("select user_id from auth_identities where provider='facebook'").get().user_id;
+  assert.notEqual(g1, f1);
 });
 test("start sets PKCE, state and a browser-bound cookie", async () => {
   const { env } = makeEnv(); const f = await startFlow(env);

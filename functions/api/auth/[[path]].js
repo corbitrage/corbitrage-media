@@ -4,6 +4,8 @@
  * Routes:
  *   GET  /api/auth/google/start
  *   GET  /api/auth/google/callback
+ *   GET  /api/auth/facebook/start
+ *   GET  /api/auth/facebook/callback
  *   GET  /api/auth/session
  *   POST /api/auth/logout
  *
@@ -87,10 +89,13 @@ function sameOrigin(request) {
 const OAUTH_COOKIE = "__Host-corbitrage_oauth";
 const MAX_LIVE_STATES = 500;
 
-async function startOAuth(request, env) {
-  const provider = "google";
+async function startOAuth(request, env, provider) {
+  const isGoogle = provider === "google";
   if (!env.AUTH_DB) return json({ error: "Authentication storage is not configured." }, 503);
-  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return json({ error: "google sign-in is not configured." }, 503);
+  const clientId = isGoogle ? env.GOOGLE_CLIENT_ID : env.FACEBOOK_APP_ID;
+  if (!clientId || (isGoogle ? !env.GOOGLE_CLIENT_SECRET : (!env.FACEBOOK_APP_SECRET || !/^v\d+\.\d+$/.test(env.FACEBOOK_GRAPH_VERSION || "")))) {
+    return json({ error: `${provider} sign-in is not configured.` }, 503);
+  }
   const baseUrl = new URL(env.AUTH_BASE_URL || "");
   if (baseUrl.protocol !== "https:" || baseUrl.pathname !== "/" || baseUrl.search || baseUrl.hash) return json({ error: "Authentication base URL is not configured." }, 503);
 
@@ -110,15 +115,17 @@ async function startOAuth(request, env) {
   ).bind(await sha256(state), provider, await sha256(nonce), verifier, safeReturnPath(new URL(request.url).searchParams.get("next")), now, now + OAUTH_SECONDS).run();
 
   const callback = new URL(`/api/auth/${provider}/callback`, baseUrl).toString();
-  const authUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
-  authUrl.searchParams.set("client_id", env.GOOGLE_CLIENT_ID);
+  const authUrl = new URL(isGoogle ? "https://accounts.google.com/o/oauth2/v2/auth" : `https://www.facebook.com/${env.FACEBOOK_GRAPH_VERSION}/dialog/oauth`);
+  authUrl.searchParams.set("client_id", clientId);
   authUrl.searchParams.set("redirect_uri", callback);
   authUrl.searchParams.set("response_type", "code");
-  authUrl.searchParams.set("scope", "openid email");
+  authUrl.searchParams.set("scope", isGoogle ? "openid email" : "public_profile email");
   authUrl.searchParams.set("state", state);
-  authUrl.searchParams.set("nonce", nonce);
-  authUrl.searchParams.set("code_challenge", challenge);
-  authUrl.searchParams.set("code_challenge_method", "S256");
+  if (isGoogle) {
+    authUrl.searchParams.set("nonce", nonce);
+    authUrl.searchParams.set("code_challenge", challenge);
+    authUrl.searchParams.set("code_challenge_method", "S256");
+  }
   // Bind the flow to this browser (prevents login CSRF): the callback must present the same state in a cookie.
   return new Response(null, { status: 302, headers: {
     Location: authUrl.toString(), "Cache-Control": "no-store",
@@ -165,6 +172,39 @@ async function exchangeGoogle(code, verifier, callback, env) {
   return tokens.id_token;
 }
 
+async function exchangeFacebook(code, callback, env) {
+  const url = new URL(`https://graph.facebook.com/${env.FACEBOOK_GRAPH_VERSION}/oauth/access_token`);
+  url.search = new URLSearchParams({
+    client_id: env.FACEBOOK_APP_ID, client_secret: env.FACEBOOK_APP_SECRET,
+    redirect_uri: callback, code,
+  }).toString();
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("Facebook sign-in could not be completed");
+  const token = await response.json();
+  if (!token.access_token) throw new Error("Facebook did not return an access token");
+
+  const debugUrl = new URL(`https://graph.facebook.com/${env.FACEBOOK_GRAPH_VERSION}/debug_token`);
+  debugUrl.search = new URLSearchParams({
+    input_token: token.access_token,
+    access_token: `${env.FACEBOOK_APP_ID}|${env.FACEBOOK_APP_SECRET}`,
+  }).toString();
+  const debugResponse = await fetch(debugUrl);
+  if (!debugResponse.ok) throw new Error("Facebook identity could not be validated");
+  const debug = await debugResponse.json();
+  if (!debug.data?.is_valid || String(debug.data.app_id) !== String(env.FACEBOOK_APP_ID) || !debug.data.user_id) {
+    throw new Error("Invalid Facebook identity");
+  }
+
+  const profileUrl = new URL(`https://graph.facebook.com/${env.FACEBOOK_GRAPH_VERSION}/me`);
+  profileUrl.search = new URLSearchParams({ fields: "id,email", access_token: token.access_token }).toString();
+  const profileResponse = await fetch(profileUrl);
+  if (!profileResponse.ok) throw new Error("Facebook profile could not be read");
+  const profile = await profileResponse.json();
+  if (String(profile.id) !== String(debug.data.user_id)) throw new Error("Facebook identity mismatch");
+  // Meta does not provide a reliable email_verified claim in this flow. Never auto-link by email.
+  return { subject: String(profile.id), email: typeof profile.email === "string" ? profile.email.trim().toLowerCase() : null, emailVerified: false };
+}
+
 async function createSession(db, userId) {
   const token = randomToken();
   const now = Math.floor(Date.now() / 1000);
@@ -179,16 +219,20 @@ async function completeLogin(identity, provider, env) {
   let linked = await db.prepare("SELECT user_id AS id FROM auth_identities WHERE provider=? AND provider_subject=?")
     .bind(provider, identity.subject).first();
   if (!linked) {
-    if (!identity.emailVerified || !identity.email) throw new Error("Verified email required");
-    let user = await db.prepare("SELECT id FROM auth_users WHERE email=? COLLATE NOCASE AND email_verified=1").bind(identity.email).first();
+    // Only a provider-verified email may be stored on the user or used to link accounts.
+    // An unverified email (e.g. Facebook) is kept only on the identity row, never trusted.
+    const verified = identity.emailVerified && identity.email;
+    let user = verified
+      ? await db.prepare("SELECT id FROM auth_users WHERE email=? COLLATE NOCASE AND email_verified=1").bind(identity.email).first()
+      : null;
     if (!user) {
       const userId = crypto.randomUUID();
-      await db.prepare("INSERT INTO auth_users (id, email, email_verified, created_at, updated_at) VALUES (?, ?, 1, ?, ?)")
-        .bind(userId, identity.email, now, now).run();
+      await db.prepare("INSERT INTO auth_users (id, email, email_verified, created_at, updated_at) VALUES (?, ?, ?, ?, ?)")
+        .bind(userId, verified ? identity.email : null, verified ? 1 : 0, now, now).run();
       user = { id: userId };
     }
-    await db.prepare("INSERT INTO auth_identities (id, user_id, provider, provider_subject, created_at) VALUES (?, ?, ?, ?, ?)")
-      .bind(crypto.randomUUID(), user.id, provider, identity.subject, now).run();
+    await db.prepare("INSERT INTO auth_identities (id, user_id, provider, provider_subject, provider_email, created_at) VALUES (?, ?, ?, ?, ?, ?)")
+      .bind(crypto.randomUUID(), user.id, provider, identity.subject, identity.email || null, now).run();
     linked = { id: user.id };
   }
   return createSession(db, linked.id);
@@ -210,7 +254,9 @@ async function callback(request, env, provider) {
   const baseUrl = new URL(env.AUTH_BASE_URL || "");
   if (baseUrl.protocol !== "https:" || baseUrl.pathname !== "/" || baseUrl.search || baseUrl.hash) throw new Error("Authentication base URL is not configured");
   const callbackUrl = new URL(`/api/auth/${provider}/callback`, baseUrl).toString();
-  const identity = await verifyGoogleIdToken(await exchangeGoogle(code, row.pkce_verifier, callbackUrl, env), env, row.nonce_hash);
+  const identity = provider === "google"
+    ? await verifyGoogleIdToken(await exchangeGoogle(code, row.pkce_verifier, callbackUrl, env), env, row.nonce_hash)
+    : await exchangeFacebook(code, callbackUrl, env);
   const session = await completeLogin(identity, provider, env);
   const headers = new Headers({ Location: new URL(row.return_path, request.url).toString(), "Cache-Control": "no-store" });
   headers.append("Set-Cookie", sessionCookie(session));
@@ -225,8 +271,10 @@ export async function onRequest({ request, env }) {
   const path = url.pathname.replace(/^\/api\/auth\/?/, "").replace(/\/$/, "");
 
   try {
-    if (request.method === "GET" && path === "google/start") return await startOAuth(request, env);
+    if (request.method === "GET" && path === "google/start") return await startOAuth(request, env, "google");
     if (request.method === "GET" && path === "google/callback") return await callback(request, env, "google");
+    if (request.method === "GET" && path === "facebook/start") return await startOAuth(request, env, "facebook");
+    if (request.method === "GET" && path === "facebook/callback") return await callback(request, env, "facebook");
 
     if (request.method === "GET" && path === "session") {
       const token = cookieValue(request, SESSION_COOKIE);

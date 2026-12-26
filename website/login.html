@@ -29,6 +29,7 @@
       <h1>Sign in or create an account</h1>
       <p>Use an existing account to continue. Your account is optional; public website pages remain accessible without signing in.</p>
       <a class="provider" id="google" href="/api/auth/google/start"><span class="g" aria-hidden="true">G</span> Continue with Google</a>
+      <a class="provider" id="facebook" href="/api/auth/facebook/start"><span class="f" aria-hidden="true">f</span> Continue with Facebook</a>
       <div id="status" role="status" aria-live="polite"></div>
       <p class="small">Signing in creates a basic website account only. It does not open an investment account, verify KYC, or collect PAN, Aadhaar, bank details, holdings or transaction data. See our <a href="/privacy-terms.html">Privacy Policy</a>.</p>
     </section>
@@ -43,7 +44,7 @@
       const params = new URLSearchParams(location.search);
       const next = params.get("next") || "/";
       const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/";
-      for (const id of ["google"]) {
+      for (const id of ["google", "facebook"]) {
         document.getElementById(id).href = "/api/auth/" + id + "/start?next=" + encodeURIComponent(safeNext);
       }
       const status = document.getElementById("status");

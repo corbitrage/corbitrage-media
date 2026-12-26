@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS auth_identities (
   user_id TEXT NOT NULL REFERENCES auth_users(id) ON DELETE CASCADE,
   provider TEXT NOT NULL CHECK (provider IN ('google', 'facebook', 'apple')),
   provider_subject TEXT NOT NULL,
+  provider_email TEXT, -- as reported by the provider; trusted only if provider verified it
   created_at INTEGER NOT NULL,
   UNIQUE(provider, provider_subject),
   UNIQUE(user_id, provider)
