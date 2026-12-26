@@ -17,7 +17,7 @@
     dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:14px}dt{color:var(--muted)}dd{margin:0;word-break:break-all}
     button,a.btn{cursor:pointer;border:0;border-radius:8px;padding:10px 16px;background:var(--brand);color:#fff;font-weight:650;text-decoration:none;font-size:14px;display:inline-block}
     button.danger{background:#fff;color:#a12b2b;border:1px solid #e3b5b5}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-    .saved{border:1px dashed var(--line);border-radius:10px;padding:14px;margin-top:8px}#out{display:none}#msg{min-height:22px;font-size:14px;color:var(--muted)}
+    .saved{border:1px dashed var(--line);border-radius:10px;padding:14px;margin-top:8px}#out{display:none}#msg{min-height:22px;font-size:14px;color:var(--muted)}.field{display:grid;gap:6px;margin:12px 0}.field input{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;font:inherit}.consent{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:var(--muted);margin:12px 0}.consent input{margin-top:4px}
   </style>
 </head>
 <body>
@@ -28,6 +28,16 @@
     <h1>My account</h1>
     <div class="who"><img id="pic" alt="" referrerpolicy="no-referrer" hidden><div><strong id="nm"></strong><br><span id="em"></span></div></div>
     <dl><dt>Sign-in method</dt><dd id="pv"></dd><dt>Signed in</dt><dd id="si"></dd></dl>
+    <h2>Mobile number</h2>
+    <p id="phoneStatus">You can add a number so Corbitrage can contact you about your website account. This is optional.</p>
+    <form id="phoneForm">
+      <label class="field" for="phoneNumber">Phone number (include country code)
+        <input id="phoneNumber" name="phoneNumber" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210" maxlength="20">
+      </label>
+      <label class="consent"><input id="phoneConsent" type="checkbox" required><span>I agree that Corbitrage may store this phone number for account-related communication. I understand it is not verified yet and can be changed later.</span></label>
+      <button id="savePhone" type="submit">Save phone number</button>
+      <p id="phoneMsg" role="status"></p>
+    </form>
     <h2>Saved for you</h2>
     <div class="saved"><p style="margin:0">Nothing saved yet. Saved calculator inputs and goals will appear here. We do not store PAN, bank, KYC, holdings or transaction details in this account.</p></div>
     <div class="row"><button id="lo" type="button">Sign out</button><button id="del" class="danger" type="button">Delete my account</button></div>
@@ -46,7 +56,15 @@
     $("pv").textContent=d.provider==="google"?"Google":d.provider==="facebook"?"Facebook":(d.provider||"");
     $("si").textContent=d.signedInAt?new Date(d.signedInAt*1000).toLocaleString():"";
     if(d.picture){$("pic").src=d.picture;$("pic").hidden=false}
+    if(d.phoneNumber){$("phoneNumber").value=d.phoneNumber;$("phoneStatus").textContent=d.phoneVerified?"Phone number verified.":"Phone number saved but not verified."}
   }).catch(function(){});
+  $("phoneForm").onsubmit=function(e){
+    e.preventDefault();$("phoneMsg").textContent="Saving…";
+    fetch("/api/auth/profile/phone",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({phoneNumber:$("phoneNumber").value,consent:$("phoneConsent").checked})})
+      .then(function(r){return r.json().then(function(d){return {ok:r.ok,data:d}})})
+      .then(function(x){$("phoneMsg").textContent=x.ok?"Phone number saved. It is not verified yet.":(x.data.error||"Could not save the number.");if(x.ok)$("phoneStatus").textContent="Phone number saved but not verified."})
+      .catch(function(){$("phoneMsg").textContent="Could not save the number. Please try again."});
+  };
   $("lo").onclick=function(){post("/api/auth/logout").then(function(){location.href="/"})};
   $("del").onclick=function(){
     if(!confirm("Delete your Corbitrage website account? This removes your saved details and signs you out everywhere. It cannot be undone."))return;
