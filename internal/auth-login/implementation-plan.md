@@ -11,7 +11,7 @@ Base: `main`
 Allow a visitor to create or access a basic Corbitrage website account using:
 1. Google sign-in (OpenID Connect).
 2. Facebook Login (Meta OAuth).
-3. Email magic link as a later fallback after Zoho CPaaS transactional delivery is approved and tested.
+3. Email magic link using Zoho CPaaS transactional email.
 4. Apple sign-in as a later provider, after the first two providers pass staging review.
 
 Anonymous browsing remains available. A provider login is not investor KYC, does not open a mutual fund account, and does not authorise transactions.
@@ -19,8 +19,8 @@ Anonymous browsing remains available. A provider login is not investor KYC, does
 ## Implemented source on this branch
 
 - `website/login.html`: optional sign-in/create-account page with Google and Facebook buttons.
-- `functions/api/auth/[[path]].js`: gated Cloudflare Pages Function routes for Google, Facebook, session status, and logout.
-- `internal/auth-login/0001_auth_schema.sql`: dedicated auth-only D1 schema.
+- `functions/api/auth/[[path]].js`: gated Cloudflare Pages Function routes for Google, Facebook, email magic links, session status, and logout.
+- `internal/auth-login/0001_auth_schema.sql`: dedicated auth-only D1 schema, including single-use magic-link tokens and rate-limit counters.
 - `internal/auth-login/SOCIAL_SIGNIN_SETUP.md`: staging configuration, provider-console setup, and release gates.
 
 Google uses authorization code + PKCE S256, random state and nonce, server-side token exchange, JWKS signature validation, issuer/audience/expiry checks, and verified-email enforcement.
@@ -68,7 +68,7 @@ Zoho CPaaS transactional email is not yet configured for this authentication flo
 
 1. Review source and add automated security tests.
 2. Create and approve a dedicated staging D1 database; apply the migration there only.
-3. Create Google and Meta provider apps with staging-only callback URLs.
+3. Create Google and Meta provider apps with staging-only callback URLs. Configure a dedicated Zoho CPaaS Agent and verified sender for transactional login emails.
 4. Configure staging bindings and secrets; leave the feature flag off.
 5. Deploy only to a staging preview, test with dedicated test accounts, and complete security review.
 6. Enable staging only after explicit approval.
