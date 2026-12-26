@@ -73,3 +73,16 @@ Zoho CPaaS transactional email is not yet configured for this authentication flo
 5. Deploy only to a staging preview, test with dedicated test accounts, and complete security review.
 6. Enable staging only after explicit approval.
 7. Obtain separate explicit approval before any production merge, production database, production secrets, DNS/deployment change, or production enablement.
+
+
+## Optional phone capture after Google sign-in (isolated branch)
+Implemented on `auth-phone-profile`, based on `auth-login-fixes`:
+- New Google sign-ins without a saved phone are redirected to `/account.html?complete=phone`.
+- The account page offers an optional phone field with explicit storage/communication consent and a “Skip for now” link.
+- `POST /api/auth/profile/phone` requires an authenticated session, exact same-origin Origin header, JSON body, consent, and a valid E.164 international number.
+- The phone value, consent timestamp, and update timestamp are stored in the authentication database. The server always sets `phone_verified=0`; there is no OTP, SMS, WhatsApp, recovery, or marketing use.
+- The session endpoint returns the phone number and verification state to the account page.
+- Migration: apply `0003_phone_profile.sql` after `0001_auth_schema.sql` to the dedicated auth database. Do not apply legacy `0002_profile_columns.sql` when using the current `0001`, because name and picture columns already exist.
+- Added tests for unauthenticated access, consent, invalid format, successful unverified save, cross-origin rejection, and first-login redirect.
+
+This branch is source-only. No test workflow was configured or run by GitHub Actions; no staging or production deployment, database migration, secrets, OAuth settings, or production changes were made. Run the repository's Node test command in a safe local/staging environment before deploying.
