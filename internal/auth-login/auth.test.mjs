@@ -181,3 +181,25 @@ test("delete account removes user, identity and sessions", async () => {
   for (const t of ["auth_users", "auth_identities", "auth_sessions"]) assert.equal(db.prepare(`select count(*) n from ${t}`).get().n, 0);
   assert.equal((await (await call(env, "session", { headers: { Cookie: sess } })).json()).authenticated, false);
 });
+
+test("phone number requires a signed-in session, consent and valid E.164 format", async () => {
+  const { env, db } = makeEnv();
+  const noSession = await call(env, "profile/phone", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phoneNumber: "+919876543210", consent: true }) });
+  assert.equal(noSession.status, 401);
+  const sess = await signIn(env);
+  const noConsent = await call(env, "profile/phone", { method: "POST", headers: { "Content-Type": "application/json", Cookie: sess }, body: JSON.stringify({ phoneNumber: "+919876543210", consent: false }) });
+  assert.equal(noConsent.status, 400);
+  const invalid = await call(env, "profile/phone", { method: "POST", headers: { "Content-Type": "application/json", Cookie: sess }, body: JSON.stringify({ phoneNumber: "9876543210", consent: true }) });
+  assert.equal(invalid.status, 400);
+  const saved = await call(env, "profile/phone", { method: "POST", headers: { "Content-Type": "application/json", Cookie: sess }, body: JSON.stringify({ phoneNumber: "+91 98765-43210", consent: true }) });
+  assert.equal(saved.status, 200);
+  assert.deepEqual(await saved.json(), { ok: true, phoneNumber: "+919876543210", phoneVerified: false });
+  const profile = await (await call(env, "session", { headers: { Cookie: sess } })).json();
+  assert.equal(profile.phoneNumber, "+919876543210"); assert.equal(profile.phoneVerified, false);
+  assert.equal(db.prepare("select phone_verified from auth_users").get().phone_verified, 0);
+});
+test("phone update rejects a cross-origin request", async () => {
+  const { env } = makeEnv(); const sess = await signIn(env);
+  const r = await call(env, "profile/phone", { method: "POST", headers: { "Content-Type": "application/json", Cookie: sess, Origin: "https://attacker.example" }, body: JSON.stringify({ phoneNumber: "+919876543210", consent: true }) });
+  assert.equal(r.status, 403);
+});
