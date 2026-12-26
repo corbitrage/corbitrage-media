@@ -79,7 +79,7 @@ async function startOAuth(request, env, provider) {
   if (!env.AUTH_DB) return json({ error: "Authentication storage is not configured." }, 503);
   const isGoogle = provider === "google";
   const clientId = isGoogle ? env.GOOGLE_CLIENT_ID : env.FACEBOOK_APP_ID;
-  if (!clientId || (isGoogle ? !env.GOOGLE_CLIENT_SECRET : (!env.FACEBOOK_APP_SECRET || !/^v\\d+\\.\\d+$/.test(env.FACEBOOK_GRAPH_VERSION || "")))) {
+  if (!clientId || (isGoogle ? !env.GOOGLE_CLIENT_SECRET : (!env.FACEBOOK_APP_SECRET || !/^v\d+\.\d+$/.test(env.FACEBOOK_GRAPH_VERSION || "")))) {
     return json({ error: `${provider} sign-in is not configured.` }, 503);
   }
 
