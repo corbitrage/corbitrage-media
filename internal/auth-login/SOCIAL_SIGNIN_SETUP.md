@@ -81,3 +81,13 @@ Do not apply to production without a separate explicit approval and migration re
 - Existing staging database: run `0002_profile_columns.sql` once. New databases get the columns from `0001`.
 - `/account.html` shows the profile, Sign out and **Delete my account** (`POST /api/auth/delete` removes sessions, identities and the user). A header chip (`assets/js/auth-chip.js`) appears only for signed-in visitors and is invisible when sign-in is disabled.
 - Privacy Policy wording still to be added by the founder/adviser (suggested): "If you choose to sign in with Google or Facebook, we receive your name, email address and profile photo link from that provider. We use them only to show and maintain your optional website account, not for marketing, and we do not collect PAN, bank, KYC or transaction data through this account. You can delete your account at any time from My account or by writing to help@corbitrage.com."
+
+
+### Optional phone number profile field
+The optional phone field is collected after sign-in on the account page. Apply
+`0001_auth_schema.sql` to a fresh dedicated authentication database, then
+`0003_phone_profile.sql`. The current `0001` already contains the name and
+picture columns, so do not apply the legacy `0002_profile_columns.sql` to a
+database created from this current schema. A phone number is stored only after
+explicit consent and is always marked unverified; no SMS, OTP, WhatsApp, or
+account-recovery use is enabled by this change. The API accepts E.164 numbers.
