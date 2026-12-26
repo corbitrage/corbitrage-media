@@ -16,7 +16,7 @@
     .provider{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:52px;margin:12px 0;padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:600 15px inherit;text-decoration:none}
     .provider:hover{border-color:#8296a8;background:#f9fbfd}.provider:focus-visible,a:focus-visible{outline:3px solid #8ab4f8;outline-offset:3px}
     .g{font-size:19px;font-weight:800;color:#4285f4}.f{font-size:21px;font-weight:900;color:#1877f2}
-    .small{font-size:13px;line-height:1.55;margin-top:20px}.small a{color:var(--brand)}#status{font-size:14px;margin-top:16px;color:var(--muted);min-height:22px}
+    .email-form{margin:20px 0 8px}.email-form label{display:block;font-size:14px;font-weight:650;margin-bottom:7px}.email-form input{width:100%;min-height:48px;padding:11px 12px;border:1px solid var(--line);border-radius:9px;font:inherit}.email-form button{width:100%;min-height:48px;margin-top:10px;border:0;border-radius:9px;background:var(--brand);color:white;font:600 15px system-ui;cursor:pointer}.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;margin:18px 0}.or:before,.or:after{content:"";height:1px;background:var(--line);flex:1}.small{font-size:13px;line-height:1.55;margin-top:20px}.small a{color:var(--brand)}#status{font-size:14px;margin-top:16px;color:var(--muted);min-height:22px}
     #signed-in{display:none}button{cursor:pointer;border:0;border-radius:8px;padding:11px 16px;background:var(--brand);color:white;font-weight:650}
     @media(max-width:480px){main{padding:25px 21px}}
   </style>
@@ -27,6 +27,12 @@
     <section id="sign-in">
       <h1>Sign in or create an account</h1>
       <p>Use an existing account to continue. Your account is optional; public website pages remain accessible without signing in.</p>
+      <form class="email-form" id="email-form">
+        <label for="email">Continue with email</label>
+        <input id="email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required>
+        <button id="email-submit" type="submit">Send sign-in link</button>
+      </form>
+      <div class="or">OR</div>
       <a class="provider" id="google" href="/api/auth/google/start"><span class="g" aria-hidden="true">G</span> Continue with Google</a>
       <a class="provider" id="facebook" href="/api/auth/facebook/start"><span class="f" aria-hidden="true">f</span> Continue with Facebook</a>
       <div id="status" role="status" aria-live="polite"></div>
@@ -47,6 +53,32 @@
         document.getElementById(id).href = "/api/auth/" + id + "/start?next=" + encodeURIComponent(safeNext);
       }
       const status = document.getElementById("status");
+      document.getElementById("email-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const button = document.getElementById("email-submit");
+        button.disabled = true;
+        button.textContent = "Sending…";
+        status.textContent = "";
+        try {
+          const response = await fetch("/api/auth/email/start", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: document.getElementById("email").value })
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || "Could not send sign-in link.");
+          status.textContent = "If this address can receive sign-in links, an email will arrive shortly. The link expires in 10 minutes.";
+          document.getElementById("email").value = "";
+        } catch (error) {
+          status.textContent = error.message || "Email sign-in is temporarily unavailable.";
+        } finally {
+          button.disabled = false;
+          button.textContent = "Send sign-in link";
+        }
+      });
+      if (params.get("email") === "verified") status.textContent = "Your email is verified and you are signed in.";
+      if (params.has("error")) status.textContent = "This sign-in link is invalid, expired or already used. Request a new link.";
       if (params.has("error")) status.textContent = "Sign-in could not be completed. Please try again.";
       fetch("/api/auth/session", { credentials: "same-origin", cache: "no-store" })
         .then(r => r.ok ? r.json() : { authenticated: false })
