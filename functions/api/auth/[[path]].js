@@ -307,7 +307,8 @@ export async function onRequest({ request, env }) {
     }
 
     if (request.method === "POST" && path === "profile/phone") {
-      if (!sameOrigin(request)) return json({ error: "Origin not allowed." }, 403);
+      const origin = request.headers.get("Origin");
+      if (!origin || origin !== new URL(request.url).origin) return json({ error: "Origin not allowed." }, 403);
       if (!(request.headers.get("Content-Type") || "").toLowerCase().includes("application/json")) return json({ error: "A JSON request is required." }, 415);
       const declaredLength = Number(request.headers.get("Content-Length") || 0);
       if (declaredLength > 1024) return json({ error: "Request is too large." }, 413);
@@ -316,8 +317,8 @@ export async function onRequest({ request, env }) {
       let body;
       try { body = JSON.parse(raw); } catch { return json({ error: "Invalid request." }, 400); }
       if (!body || body.consent !== true || typeof body.phoneNumber !== "string") return json({ error: "Enter a phone number and provide consent." }, 400);
-      const phoneNumber = body.phoneNumber.trim().replace(/[()\\s.-]/g, "");
-      if (!/^\\+[1-9]\\d{7,14}$/.test(phoneNumber)) return json({ error: "Enter a valid international number, including country code (for example, +919876543210)." }, 400);
+      const phoneNumber = body.phoneNumber.trim().replace(/[()\s.-]/g, "");
+      if (!/^\+[1-9]\d{7,14}$/.test(phoneNumber)) return json({ error: "Enter a valid international number, including country code (for example, +919876543210)." }, 400);
       const token = cookieValue(request, SESSION_COOKIE);
       if (!token) return json({ error: "Sign in to save your phone number." }, 401);
       const now = Math.floor(Date.now() / 1000);
