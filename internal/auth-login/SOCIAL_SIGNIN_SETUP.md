@@ -1,3 +1,5 @@
+> **Revision (auth-login-fixes):** Facebook sign-in removed (unverifiable email, needs Meta app review). Google only. Added browser-bound state cookie (login CSRF), verified-email-only user rows (pre-hijack), live-state cap and expiry purge. Facebook sections below are obsolete. Redirect URI: `https://<staging-host>/api/auth/google/callback`. Run tests: `node --test internal/auth-login/auth.test.mjs` (Node 22+).
+
 # Social sign-in setup and release gates
 
 ## Implemented on this branch
