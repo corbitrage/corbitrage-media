@@ -79,7 +79,7 @@ async function startOAuth(request, env, provider) {
   if (!env.AUTH_DB) return json({ error: "Authentication storage is not configured." }, 503);
   const isGoogle = provider === "google";
   const clientId = isGoogle ? env.GOOGLE_CLIENT_ID : env.FACEBOOK_APP_ID;
-  if (!clientId || (isGoogle ? !env.GOOGLE_CLIENT_SECRET : !env.FACEBOOK_APP_SECRET)) {
+  if (!clientId || (isGoogle ? !env.GOOGLE_CLIENT_SECRET : (!env.FACEBOOK_APP_SECRET || !/^v\\d+\\.\\d+$/.test(env.FACEBOOK_GRAPH_VERSION || "")))) {
     return json({ error: `${provider} sign-in is not configured.` }, 503);
   }
 
@@ -92,12 +92,14 @@ async function startOAuth(request, env, provider) {
     "INSERT INTO auth_oauth_states (state_hash, provider, nonce_hash, pkce_verifier, return_path, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
   ).bind(await sha256(state), provider, await sha256(nonce), verifier, safeReturnPath(new URL(request.url).searchParams.get("next")), now, now + OAUTH_SECONDS).run();
 
-  const callback = new URL(`/api/auth/${provider}/callback`, request.url).toString();
+  const baseUrl = new URL(env.AUTH_BASE_URL || "");
+  if (baseUrl.protocol !== "https:" || baseUrl.pathname !== "/" || baseUrl.search || baseUrl.hash) return json({ error: "Authentication base URL is not configured." }, 503);
+  const callback = new URL(`/api/auth/${provider}/callback`, baseUrl).toString();
   const authUrl = new URL(isGoogle ? "https://accounts.google.com/o/oauth2/v2/auth" : "https://www.facebook.com/v23.0/dialog/oauth");
   authUrl.searchParams.set("client_id", clientId);
   authUrl.searchParams.set("redirect_uri", callback);
   authUrl.searchParams.set("response_type", "code");
-  authUrl.searchParams.set("scope", isGoogle ? "openid email profile" : "public_profile email");
+  authUrl.searchParams.set("scope", isGoogle ? "openid email" : "public_profile email");
   authUrl.searchParams.set("state", state);
   if (isGoogle) {
     authUrl.searchParams.set("nonce", nonce);
@@ -147,7 +149,7 @@ async function exchangeGoogle(code, verifier, callback, env) {
 }
 
 async function exchangeFacebook(code, callback, env) {
-  const url = new URL("https://graph.facebook.com/v23.0/oauth/access_token");
+  const url = new URL(`https://graph.facebook.com/${env.FACEBOOK_GRAPH_VERSION}/oauth/access_token`);
   url.search = new URLSearchParams({
     client_id: env.FACEBOOK_APP_ID, client_secret: env.FACEBOOK_APP_SECRET,
     redirect_uri: callback, code,
@@ -157,7 +159,7 @@ async function exchangeFacebook(code, callback, env) {
   const token = await response.json();
   if (!token.access_token) throw new Error("Facebook did not return an access token");
 
-  const debugUrl = new URL("https://graph.facebook.com/debug_token");
+  const debugUrl = new URL(`https://graph.facebook.com/${env.FACEBOOK_GRAPH_VERSION}/debug_token`);
   debugUrl.search = new URLSearchParams({
     input_token: token.access_token,
     access_token: `${env.FACEBOOK_APP_ID}|${env.FACEBOOK_APP_SECRET}`,
@@ -169,7 +171,7 @@ async function exchangeFacebook(code, callback, env) {
     throw new Error("Invalid Facebook identity");
   }
 
-  const profileUrl = new URL("https://graph.facebook.com/me");
+  const profileUrl = new URL(`https://graph.facebook.com/${env.FACEBOOK_GRAPH_VERSION}/me`);
   profileUrl.search = new URLSearchParams({ fields: "id,email", access_token: token.access_token }).toString();
   const profileResponse = await fetch(profileUrl);
   if (!profileResponse.ok) throw new Error("Facebook profile could not be read");
@@ -227,7 +229,9 @@ async function callback(request, env, provider) {
   ).bind(stateHash, provider, Math.floor(Date.now() / 1000)).first();
   if (!row) return json({ error: "Sign-in session expired. Please try again." }, 400);
 
-  const callbackUrl = new URL(`/api/auth/${provider}/callback`, request.url).toString();
+  const baseUrl = new URL(env.AUTH_BASE_URL || "");
+  if (baseUrl.protocol !== "https:" || baseUrl.pathname !== "/" || baseUrl.search || baseUrl.hash) throw new Error("Authentication base URL is not configured");
+  const callbackUrl = new URL(`/api/auth/${provider}/callback`, baseUrl).toString();
   const identity = provider === "google"
     ? await verifyGoogleIdToken(await exchangeGoogle(code, row.pkce_verifier, callbackUrl, env), env, row.nonce_hash)
     : await exchangeFacebook(code, callbackUrl, env);
