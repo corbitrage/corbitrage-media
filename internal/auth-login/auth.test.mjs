@@ -185,7 +185,7 @@ test("delete account removes user, identity and sessions", async () => {
 
 test("phone number requires a signed-in session, consent and valid E.164 format", async () => {
   const { env, db } = makeEnv();
-  const noSession = await call(env, "profile/phone", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phoneNumber: "+919876543210", consent: true }) });
+  const noSession = await call(env, "profile/phone", { method: "POST", headers: { "Content-Type": "application/json", Origin: "https://stg.example" }, body: JSON.stringify({ phoneNumber: "+919876543210", consent: true }) });
   assert.equal(noSession.status, 401);
   const sess = await signIn(env);
   const noConsent = await call(env, "profile/phone", { method: "POST", headers: { "Content-Type": "application/json", Cookie: sess, Origin: "https://stg.example" }, body: JSON.stringify({ phoneNumber: "+919876543210", consent: false }) });
