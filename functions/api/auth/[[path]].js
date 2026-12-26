@@ -7,6 +7,7 @@
  *   GET  /api/auth/facebook/start
  *   GET  /api/auth/facebook/callback
  *   GET  /api/auth/session
+ *   POST /api/auth/profile/phone
  *   POST /api/auth/logout
  *   POST /api/auth/delete   (deletes the signed-in account and its sessions)
  *
@@ -269,7 +270,12 @@ async function callback(request, env, provider) {
     ? await verifyGoogleIdToken(await exchangeGoogle(code, row.pkce_verifier, callbackUrl, env), env, row.nonce_hash)
     : await exchangeFacebook(code, callbackUrl, env);
   const session = await completeLogin(identity, provider, env);
-  const headers = new Headers({ Location: new URL(row.return_path, request.url).toString(), "Cache-Control": "no-store" });
+  const sessionHash = await sha256(session);
+  const profile = await env.AUTH_DB.prepare(
+    "SELECT u.phone_number FROM auth_sessions s JOIN auth_users u ON u.id=s.user_id WHERE s.token_hash=?"
+  ).bind(sessionHash).first();
+  const destination = profile && profile.phone_number ? row.return_path : "/account.html?complete=phone";
+  const headers = new Headers({ Location: new URL(destination, request.url).toString(), "Cache-Control": "no-store" });
   headers.append("Set-Cookie", sessionCookie(session));
   headers.append("Set-Cookie", `${OAUTH_COOKIE}=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0`);
   return new Response(null, { status: 302, headers });
@@ -293,11 +299,33 @@ export async function onRequest({ request, env }) {
       const hash = await sha256(token);
       const now = Math.floor(Date.now() / 1000);
       const session = await env.AUTH_DB.prepare(
-        "SELECT u.id, u.email, u.email_verified, u.name, u.picture_url, s.created_at, s.expires_at, (SELECT provider FROM auth_identities WHERE user_id=u.id LIMIT 1) AS provider FROM auth_sessions s JOIN auth_users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?"
+        "SELECT u.id, u.email, u.email_verified, u.name, u.picture_url, u.phone_number, u.phone_verified, s.created_at, s.expires_at, (SELECT provider FROM auth_identities WHERE user_id=u.id LIMIT 1) AS provider FROM auth_sessions s JOIN auth_users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?"
       ).bind(hash, now).first();
       return session
-        ? json({ authenticated: true, email: session.email, emailVerified: session.email_verified === 1, name: session.name, picture: session.picture_url, provider: session.provider, signedInAt: session.created_at })
+        ? json({ authenticated: true, email: session.email, emailVerified: session.email_verified === 1, name: session.name, picture: session.picture_url, phoneNumber: session.phone_number, phoneVerified: session.phone_verified === 1, provider: session.provider, signedInAt: session.created_at })
         : json({ authenticated: false });
+    }
+
+    if (request.method === "POST" && path === "profile/phone") {
+      if (!sameOrigin(request)) return json({ error: "Origin not allowed." }, 403);
+      if (!(request.headers.get("Content-Type") || "").toLowerCase().includes("application/json")) return json({ error: "A JSON request is required." }, 415);
+      const declaredLength = Number(request.headers.get("Content-Length") || 0);
+      if (declaredLength > 1024) return json({ error: "Request is too large." }, 413);
+      const raw = await request.text();
+      if (raw.length > 1024) return json({ error: "Request is too large." }, 413);
+      let body;
+      try { body = JSON.parse(raw); } catch { return json({ error: "Invalid request." }, 400); }
+      if (!body || body.consent !== true || typeof body.phoneNumber !== "string") return json({ error: "Enter a phone number and provide consent." }, 400);
+      const phoneNumber = body.phoneNumber.trim().replace(/[()\\s.-]/g, "");
+      if (!/^\\+[1-9]\\d{7,14}$/.test(phoneNumber)) return json({ error: "Enter a valid international number, including country code (for example, +919876543210)." }, 400);
+      const token = cookieValue(request, SESSION_COOKIE);
+      if (!token) return json({ error: "Sign in to save your phone number." }, 401);
+      const now = Math.floor(Date.now() / 1000);
+      const current = await env.AUTH_DB.prepare("SELECT user_id FROM auth_sessions WHERE token_hash=? AND expires_at>?").bind(await sha256(token), now).first();
+      if (!current) return json({ error: "Your session has expired. Please sign in again." }, 401);
+      await env.AUTH_DB.prepare("UPDATE auth_users SET phone_number=?, phone_verified=0, phone_updated_at=?, phone_consent_at=?, updated_at=? WHERE id=?")
+        .bind(phoneNumber, now, now, now, current.user_id).run();
+      return json({ ok: true, phoneNumber, phoneVerified: false });
     }
 
     if (request.method === "POST" && path === "logout") {
