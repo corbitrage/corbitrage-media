@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Sign in | Corbitrage</title>
+<link rel="stylesheet" href="/assets/css/styles.css?v=20261215-space"></head>
+<body><main class="container" style="max-width:480px;margin:40px auto;padding:0 16px">
+<h1>Sign in (optional)</h1>
+<p>You can browse everything without signing in. Signing in only saves your calculator inputs and goals. Do not enter PAN, bank, CAN, PIN or OTP details here.</p>
+<div id="off" hidden><p><strong>Sign-in is not available yet.</strong></p></div>
+<div id="confirm" hidden><p>Tap to finish signing in.</p><button id="go" class="btn">Confirm sign-in</button></div>
+<form id="f" hidden>
+<label>Email<br><input id="email" type="email" autocomplete="email" required style="width:100%"></label>
+<input id="hp" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+<p><label><input id="consent" type="checkbox"> I agree that Corbitrage may email me a one-time sign-in link and store my email to keep my saved inputs. <a href="/privacy-terms.html">Privacy</a></label></p>
+<button class="btn" type="submit">Email me a sign-in link</button>
+<div id="g" style="margin-top:16px"></div></form>
+<p id="msg" role="status"></p>
+<script>
+(async()=>{
+const $=i=>document.getElementById(i),msg=t=>$("msg").textContent=t;
+const post=(u,b)=>fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(async r=>({ok:r.ok,d:await r.json()}));
+let s={};try{s=await (await fetch("/api/auth/session")).json()}catch(e){}
+if(!s.enabled){$("off").hidden=false;return}
+if(s.loggedIn){msg("You are signed in.");return}
+const tok=new URLSearchParams(location.search).get("token");
+if(tok){$("confirm").hidden=false;$("go").onclick=async()=>{const r=await post("/api/auth/magic-verify",{token:tok});history.replaceState(null,"","/login.html");msg(r.ok?"Signed in.":r.d.error);if(r.ok)$("confirm").hidden=true};return}
+$("f").hidden=false;
+$("f").onsubmit=async e=>{e.preventDefault();const r=await post("/api/auth/magic-request",{email:$("email").value,consent:$("consent").checked,website:$("hp").value});msg(r.ok?"If the address is valid, a link is on its way. It expires in 15 minutes.":r.d.error)};
+if(s.googleClientId){window.__gcb=async x=>{const r=await post("/api/auth/google",{credential:x.credential});msg(r.ok?"Signed in.":r.d.error)};
+const sc=document.createElement("script");sc.src="https://accounts.google.com/gsi/client";sc.async=true;sc.onload=()=>{google.accounts.id.initialize({client_id:s.googleClientId,callback:window.__gcb});google.accounts.id.renderButton($("g"),{theme:"outline",size:"large"})};document.head.appendChild(sc)}
+})();
+</script></main></body></html>
