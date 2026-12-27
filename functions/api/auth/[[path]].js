@@ -8,6 +8,8 @@
  *   GET  /api/auth/facebook/callback
  *   GET  /api/auth/session
  *   POST /api/auth/profile/phone
+ *   POST /api/auth/profile/phone-skip
+ *   POST /api/auth/email/start | GET /api/auth/email/verify | POST /api/auth/email/consume
  *   POST /api/auth/logout
  *   POST /api/auth/delete   (deletes the signed-in account and its sessions)
  *
@@ -19,6 +21,141 @@ const SESSION_COOKIE = "__Host-corbitrage_session";
 const SESSION_SECONDS = 60 * 60 * 24 * 30;
 const OAUTH_SECONDS = 600;
 const GOOGLE_ISSUERS = new Set(["https://accounts.google.com", "accounts.google.com"]);
+
+const EMAIL_TOKEN_SECONDS = 600;
+const EMAIL_RE = /^[^\s@]{1,64}@[^\s@.]+(\.[^\s@.]+)*\.[^\s@.]{2,}$/;
+const RATE_WINDOW = 900;
+const GLOBAL_EMAIL_PER_WINDOW = 100; // caps total sends per 15 min to protect transactional-email credits
+
+function htmlEscape(value) {
+  return String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}
+
+function strictOrigin(request) {
+  const origin = request.headers.get("Origin");
+  return Boolean(origin) && origin === new URL(request.url).origin;
+}
+
+// Fixed-window counter. Returns true while under the limit. Old windows are purged by the caller.
+async function allowRate(db, key, limit, now) {
+  const row = await db.prepare(
+    "INSERT INTO auth_rate_limits (key_hash, window_start, request_count) VALUES (?, ?, 1) " +
+    "ON CONFLICT(key_hash) DO UPDATE SET " +
+    "request_count=CASE WHEN window_start<=? THEN 1 ELSE request_count+1 END, " +
+    "window_start=CASE WHEN window_start<=? THEN ? ELSE window_start END " +
+    "RETURNING request_count"
+  ).bind(await sha256(key), now, now - RATE_WINDOW, now - RATE_WINDOW, now).first();
+  return Number(row?.request_count || 0) <= limit;
+}
+
+async function verifyTurnstile(env, token, ip) {
+  if (!env.TURNSTILE_SECRET) return true; // optional: enforced only when configured
+  if (typeof token !== "string" || !token || token.length > 2048) return false;
+  const body = new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token });
+  if (ip && ip !== "unknown") body.set("remoteip", ip);
+  const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body });
+  if (!r.ok) return false;
+  return (await r.json()).success === true;
+}
+
+async function sendMagicLink(email, token, env) {
+  if (!env.ZOHO_CPAAS_API_KEY || !env.ZOHO_CPAAS_FROM_EMAIL) throw new Error("Transactional email is not configured");
+  const base = new URL(env.AUTH_BASE_URL || "");
+  if (base.protocol !== "https:" || base.pathname !== "/" || base.search || base.hash) throw new Error("Authentication base URL is not configured");
+  const link = new URL("/api/auth/email/verify", base);
+  link.searchParams.set("token", token);
+  const safeLink = htmlEscape(link.toString());
+  const response = await fetch(env.ZOHO_CPAAS_API_URL || "https://cpaas.zoho.com/v1.1/email", {
+    method: "POST",
+    headers: { "Authorization": `Zoho-enczapikey ${env.ZOHO_CPAAS_API_KEY}`, "Content-Type": "application/json", "Accept": "application/json" },
+    body: JSON.stringify({
+      from: { address: env.ZOHO_CPAAS_FROM_EMAIL, ...(env.ZOHO_CPAAS_FROM_NAME ? { name: env.ZOHO_CPAAS_FROM_NAME } : {}) },
+      to: [{ email_address: { address: email } }],
+      subject: "Your Corbitrage sign-in link",
+      htmlbody: `<div style="font-family:Arial,sans-serif;line-height:1.6;color:#142536;max-width:560px;margin:auto"><h2>Sign in to Corbitrage</h2><p>Use the button below to sign in or create your Corbitrage website account.</p><p><a href="${safeLink}" style="display:inline-block;padding:12px 20px;background:#102a43;color:#fff;text-decoration:none;border-radius:6px">Sign in to Corbitrage</a></p><p>This link expires in 10 minutes and can be used only once. If you did not request it, you can ignore this email. Corbitrage will never ask for your PIN, OTP or password.</p><p style="font-size:12px;color:#607080">This is a transactional account-security email, not a marketing message.</p></div>`,
+    }),
+  });
+  if (!response.ok) throw new Error("Email provider rejected the message");
+  const result = await response.json();
+  if (result.message !== "OK" || !Array.isArray(result.data) || result.data.length === 0) throw new Error("Email provider did not accept the message");
+}
+
+async function startEmailLogin(request, env) {
+  if (!strictOrigin(request)) return json({ error: "Origin not allowed." }, 403);
+  const raw = await request.text();
+  if (raw.length > 4096) return json({ error: "Invalid request." }, 400);
+  let data;
+  try { data = JSON.parse(raw); } catch { return json({ error: "Invalid request." }, 400); }
+  if (data && typeof data.website === "string" && data.website) return json({ ok: true, message: EMAIL_SENT_MESSAGE }, 202); // honeypot
+  const email = typeof data?.email === "string" ? data.email.trim().toLowerCase() : "";
+  if (email.length > 254 || !EMAIL_RE.test(email)) return json({ error: "Enter a valid email address." }, 422);
+  if (data.consent !== true) return json({ error: "Please agree before we email you a sign-in link." }, 422);
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  if (!(await verifyTurnstile(env, data.turnstileToken, ip))) return json({ error: "Please complete the security check and try again." }, 400);
+
+  const now = Math.floor(Date.now() / 1000);
+  await env.AUTH_DB.prepare("DELETE FROM auth_rate_limits WHERE window_start<=?").bind(now - 2 * RATE_WINDOW).run();
+  await env.AUTH_DB.prepare("DELETE FROM auth_email_tokens WHERE expires_at<=?").bind(now).run();
+  const okEmail = await allowRate(env.AUTH_DB, `email:${email}`, 3, now);
+  const okIp = await allowRate(env.AUTH_DB, `ip:${ip}`, 10, now);
+  const okGlobal = await allowRate(env.AUTH_DB, "global:email", GLOBAL_EMAIL_PER_WINDOW, now);
+  if (!okEmail || !okIp || !okGlobal) return json({ ok: true, message: EMAIL_SENT_MESSAGE }, 202); // same answer: nothing revealed
+
+  const token = randomToken(32);
+  const tokenHash = await sha256(token);
+  await env.AUTH_DB.prepare("DELETE FROM auth_email_tokens WHERE email=? COLLATE NOCASE").bind(email).run(); // one live link per address
+  await env.AUTH_DB.prepare("INSERT INTO auth_email_tokens (token_hash, email, created_at, expires_at) VALUES (?, ?, ?, ?)")
+    .bind(tokenHash, email, now, now + EMAIL_TOKEN_SECONDS).run();
+  try {
+    await sendMagicLink(email, token, env);
+  } catch {
+    await env.AUTH_DB.prepare("DELETE FROM auth_email_tokens WHERE token_hash=?").bind(tokenHash).run();
+    return json({ error: "Email sign-in is temporarily unavailable. Please try again later." }, 503);
+  }
+  return json({ ok: true, message: EMAIL_SENT_MESSAGE }, 202);
+}
+const EMAIL_SENT_MESSAGE = "If this address can receive sign-in links, an email will arrive shortly. The link expires in 10 minutes.";
+
+// GET shows a confirm button only. Mail scanners that prefetch links cannot consume the token.
+async function showEmailConfirmation(request, env) {
+  const token = new URL(request.url).searchParams.get("token") || "";
+  const back = (why) => new Response(null, { status: 302, headers: { Location: `/login.html?error=${why}`, "Cache-Control": "no-store" } });
+  if (!/^[A-Za-z0-9_-]{40,60}$/.test(token)) return back("invalid-link");
+  const row = await env.AUTH_DB.prepare("SELECT token_hash FROM auth_email_tokens WHERE token_hash=? AND expires_at>?")
+    .bind(await sha256(token), Math.floor(Date.now() / 1000)).first();
+  if (!row) return back("expired-link");
+  return new Response(
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Confirm sign-in | Corbitrage</title><style>body{font:16px/1.5 system-ui,sans-serif;background:#f4f7fa;color:#142536;display:grid;place-items:center;min-height:100vh;margin:0;padding:20px}main{max-width:420px;background:#fff;border:1px solid #dce4eb;border-radius:16px;padding:28px;text-align:center}button{padding:12px 20px;background:#102a43;color:#fff;border:0;border-radius:8px;font:600 15px system-ui;cursor:pointer}</style></head><body><main><h1>Confirm your sign-in</h1><p>Continue to sign in to your Corbitrage website account. This link expires in 10 minutes and works once.</p><form method="post" action="/api/auth/email/consume"><input type="hidden" name="token" value="${htmlEscape(token)}"><button type="submit">Continue to Corbitrage</button></form></main></body></html>`,
+    { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'" } }
+  );
+}
+
+async function consumeEmailLogin(request, env) {
+  if (!strictOrigin(request)) return json({ error: "Origin not allowed." }, 403);
+  let token = "";
+  try { token = String((await request.formData()).get("token") || ""); } catch { /* fall through */ }
+  const back = (why) => new Response(null, { status: 303, headers: { Location: `/login.html?error=${why}`, "Cache-Control": "no-store" } });
+  if (!/^[A-Za-z0-9_-]{40,60}$/.test(token)) return back("invalid-link");
+  const now = Math.floor(Date.now() / 1000);
+  const row = await env.AUTH_DB.prepare("DELETE FROM auth_email_tokens WHERE token_hash=? AND expires_at>? RETURNING email")
+    .bind(await sha256(token), now).first();
+  if (!row) return back("expired-link");
+  const email = String(row.email).toLowerCase();
+  // The mailbox proves ownership of this address; never touches other rows' verification flags.
+  const session = await completeLogin({ subject: email, email, emailVerified: true }, "email", env);
+  const headers = new Headers({ Location: await landingFor(env, session, "/"), "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" });
+  headers.append("Set-Cookie", sessionCookie(session));
+  return new Response(null, { status: 303, headers });
+}
+
+// First sign-in without a phone decision goes to the account page once; skipping or saving is remembered.
+async function landingFor(env, session, returnPath) {
+  const row = await env.AUTH_DB.prepare(
+    "SELECT u.phone_number, u.phone_prompted_at FROM auth_sessions s JOIN auth_users u ON u.id=s.user_id WHERE s.token_hash=?"
+  ).bind(await sha256(session)).first();
+  if (row && !row.phone_number && !row.phone_prompted_at) return `/account.html?complete=phone&next=${encodeURIComponent(returnPath)}`;
+  return returnPath;
+}
 
 function json(data, status = 200, extra = {}) {
   return new Response(JSON.stringify(data), {
@@ -270,11 +407,7 @@ async function callback(request, env, provider) {
     ? await verifyGoogleIdToken(await exchangeGoogle(code, row.pkce_verifier, callbackUrl, env), env, row.nonce_hash)
     : await exchangeFacebook(code, callbackUrl, env);
   const session = await completeLogin(identity, provider, env);
-  const sessionHash = await sha256(session);
-  const profile = await env.AUTH_DB.prepare(
-    "SELECT u.phone_number FROM auth_sessions s JOIN auth_users u ON u.id=s.user_id WHERE s.token_hash=?"
-  ).bind(sessionHash).first();
-  const destination = profile && profile.phone_number ? row.return_path : "/account.html?complete=phone";
+  const destination = await landingFor(env, session, row.return_path);
   const headers = new Headers({ Location: new URL(destination, request.url).toString(), "Cache-Control": "no-store" });
   headers.append("Set-Cookie", sessionCookie(session));
   headers.append("Set-Cookie", `${OAUTH_COOKIE}=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0`);
@@ -293,9 +426,13 @@ export async function onRequest({ request, env }) {
     if (request.method === "GET" && path === "facebook/start") return await startOAuth(request, env, "facebook");
     if (request.method === "GET" && path === "facebook/callback") return await callback(request, env, "facebook");
 
+    if (request.method === "POST" && path === "email/start") return await startEmailLogin(request, env);
+    if (request.method === "GET" && path === "email/verify") return await showEmailConfirmation(request, env);
+    if (request.method === "POST" && path === "email/consume") return await consumeEmailLogin(request, env);
+
     if (request.method === "GET" && path === "session") {
       const token = cookieValue(request, SESSION_COOKIE);
-      if (!token) return json({ authenticated: false });
+      if (!token) return json({ authenticated: false, turnstileSiteKey: env.TURNSTILE_SITE_KEY || null });
       const hash = await sha256(token);
       const now = Math.floor(Date.now() / 1000);
       const session = await env.AUTH_DB.prepare(
@@ -303,7 +440,7 @@ export async function onRequest({ request, env }) {
       ).bind(hash, now).first();
       return session
         ? json({ authenticated: true, email: session.email, emailVerified: session.email_verified === 1, name: session.name, picture: session.picture_url, phoneNumber: session.phone_number, phoneVerified: session.phone_verified === 1, provider: session.provider, signedInAt: session.created_at })
-        : json({ authenticated: false });
+        : json({ authenticated: false, turnstileSiteKey: env.TURNSTILE_SITE_KEY || null });
     }
 
     if (request.method === "POST" && path === "profile/phone") {
@@ -324,9 +461,20 @@ export async function onRequest({ request, env }) {
       const now = Math.floor(Date.now() / 1000);
       const current = await env.AUTH_DB.prepare("SELECT user_id FROM auth_sessions WHERE token_hash=? AND expires_at>?").bind(await sha256(token), now).first();
       if (!current) return json({ error: "Your session has expired. Please sign in again." }, 401);
-      await env.AUTH_DB.prepare("UPDATE auth_users SET phone_number=?, phone_verified=0, phone_updated_at=?, phone_consent_at=?, updated_at=? WHERE id=?")
-        .bind(phoneNumber, now, now, now, current.user_id).run();
+      await env.AUTH_DB.prepare("UPDATE auth_users SET phone_number=?, phone_verified=0, phone_updated_at=?, phone_consent_at=?, phone_prompted_at=?, updated_at=? WHERE id=?")
+        .bind(phoneNumber, now, now, now, now, current.user_id).run();
       return json({ ok: true, phoneNumber, phoneVerified: false });
+    }
+
+    if (request.method === "POST" && path === "profile/phone-skip") {
+      if (!strictOrigin(request)) return json({ error: "Origin not allowed." }, 403);
+      const token = cookieValue(request, SESSION_COOKIE);
+      if (!token) return json({ error: "Not signed in." }, 401);
+      const now = Math.floor(Date.now() / 1000);
+      const current = await env.AUTH_DB.prepare("SELECT user_id FROM auth_sessions WHERE token_hash=? AND expires_at>?").bind(await sha256(token), now).first();
+      if (!current) return json({ error: "Not signed in." }, 401);
+      await env.AUTH_DB.prepare("UPDATE auth_users SET phone_prompted_at=COALESCE(phone_prompted_at, ?), updated_at=? WHERE id=?").bind(now, now, current.user_id).run();
+      return json({ ok: true });
     }
 
     if (request.method === "POST" && path === "logout") {

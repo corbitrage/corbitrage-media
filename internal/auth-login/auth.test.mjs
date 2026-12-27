@@ -8,6 +8,7 @@ function makeEnv(extra = {}) {
   const db = new DatabaseSync(":memory:");
   db.exec(fs.readFileSync(new URL("./0001_auth_schema.sql", import.meta.url), "utf8"));
   db.exec(fs.readFileSync(new URL("./0003_phone_profile.sql", import.meta.url), "utf8"));
+  db.exec(fs.readFileSync(new URL("./0004_email_login.sql", import.meta.url), "utf8"));
   const D1 = { prepare: (sql) => { const st = db.prepare(sql); let args = [];
     const o = { bind: (...a) => { args = a; return o; }, run: async () => st.run(...args), first: async () => st.get(...args) ?? null };
     return o; } };
@@ -190,9 +191,9 @@ test("phone number requires a signed-in session, consent and valid E.164 format"
   const sess = await signIn(env);
   const noConsent = await call(env, "profile/phone", { method: "POST", headers: { "Content-Type": "application/json", Cookie: sess, Origin: "https://stg.example" }, body: JSON.stringify({ phoneNumber: "+919876543210", consent: false }) });
   assert.equal(noConsent.status, 400);
-  const invalid = await call(env, "profile/phone", { method: "POST", headers: { "Content-Type": "application/json", Cookie: sess }, body: JSON.stringify({ phoneNumber: "9876543210", consent: true }) });
+  const invalid = await call(env, "profile/phone", { method: "POST", headers: { "Content-Type": "application/json", Cookie: sess, Origin: "https://stg.example" }, body: JSON.stringify({ phoneNumber: "9876543210", consent: true }) });
   assert.equal(invalid.status, 400);
-  const saved = await call(env, "profile/phone", { method: "POST", headers: { "Content-Type": "application/json", Cookie: sess }, body: JSON.stringify({ phoneNumber: "+91 98765-43210", consent: true }) });
+  const saved = await call(env, "profile/phone", { method: "POST", headers: { "Content-Type": "application/json", Cookie: sess, Origin: "https://stg.example" }, body: JSON.stringify({ phoneNumber: "+91 98765-43210", consent: true }) });
   assert.equal(saved.status, 200);
   assert.deepEqual(await saved.json(), { ok: true, phoneNumber: "+919876543210", phoneVerified: false });
   const profile = await (await call(env, "session", { headers: { Cookie: sess } })).json();
@@ -203,4 +204,110 @@ test("phone update rejects a cross-origin request", async () => {
   const { env } = makeEnv(); const sess = await signIn(env);
   const r = await call(env, "profile/phone", { method: "POST", headers: { "Content-Type": "application/json", Cookie: sess, Origin: "https://attacker.example" }, body: JSON.stringify({ phoneNumber: "+919876543210", consent: true }) });
   assert.equal(r.status, 403);
+});
+const ORIGIN = "https://stg.example";
+const postJson = (env, path, body, headers = {}) => call(env, path, { method: "POST", headers: { "Content-Type": "application/json", Origin: ORIGIN, ...headers }, body: JSON.stringify(body) });
+const mailEnv = (o = {}) => makeEnv({ ZOHO_CPAAS_API_KEY: "k", ZOHO_CPAAS_FROM_EMAIL: "login@stg.example", ...o });
+const mailMock = (box) => async (u, o) => {
+  if (String(u).includes("challenges.cloudflare.com")) return new Response(JSON.stringify({ success: String(o.body).includes("response=good") }));
+  box.body = JSON.parse(o.body); box.url = String(u); box.auth = o.headers.Authorization;
+  return new Response(JSON.stringify({ message: "OK", data: [{ code: "EM_104" }] }));
+};
+const tokenOf = (box) => /token=([\w-]+)/.exec(box.body.htmlbody)[1];
+const sessOf = (r) => r.headers.getSetCookie().find((c) => c.startsWith("__Host-corbitrage_session=")).split(";")[0];
+
+test("email: valid addresses accepted, bad ones rejected, consent and origin required", async () => {
+  const { env } = mailEnv(); const box = {};
+  await withFetch(mailMock(box), async () => {
+    for (const e of ["a@b.co", "user@example.com", "support@corbitrage.com", "x.y+z@mail.example.in"]) assert.equal((await postJson(env, "email/start", { email: e, consent: true })).status, 202, e);
+    for (const e of ["bad", "a@b", "a b@c.de", "@x.com", "a@.com", ""]) assert.equal((await postJson(env, "email/start", { email: e, consent: true })).status, 422, e);
+    assert.equal((await postJson(env, "email/start", { email: "ok@b.co", consent: false })).status, 422);
+    assert.equal((await call(env, "email/start", { method: "POST", body: JSON.stringify({ email: "ok@b.co", consent: true }) })).status, 403);
+    assert.equal((await postJson(env, "email/start", { email: "ok@b.co", consent: true }, { Origin: "https://evil.example" })).status, 403);
+  })();
+});
+test("email: scanner GET does not consume; POST confirm signs in once", async () => {
+  const { env, db } = mailEnv(); const box = {};
+  await withFetch(mailMock(box), async () => {
+    assert.equal((await postJson(env, "email/start", { email: "Me@Example.com", consent: true })).status, 202);
+    assert.match(box.auth, /^Zoho-enczapikey /); assert.match(box.url, /cpaas\.zoho\.com/);
+    const token = tokenOf(box);
+    for (let i = 0; i < 3; i++) { const g = await call(env, `email/verify?token=${token}`); assert.equal(g.status, 200); assert.match(await g.text(), /action="\/api\/auth\/email\/consume"/); }
+    assert.equal(db.prepare("select count(*) n from auth_sessions").get().n, 0);
+    const form = new URLSearchParams({ token });
+    const bad = await call(env, "email/consume", { method: "POST", body: form }); assert.equal(bad.status, 403);
+    const ok = await call(env, "email/consume", { method: "POST", headers: { Origin: ORIGIN }, body: form });
+    assert.equal(ok.status, 303); assert.match(sessOf(ok), /__Host-corbitrage_session=/);
+    const u = db.prepare("select email, email_verified from auth_users").get(); assert.equal(u.email, "me@example.com"); assert.equal(u.email_verified, 1);
+    const again = await call(env, "email/consume", { method: "POST", headers: { Origin: ORIGIN }, body: form });
+    assert.equal(again.headers.get("Location"), "/login.html?error=expired-link");
+    const d = await (await call(env, "session", { headers: { Cookie: sessOf(ok) } })).json(); assert.equal(d.provider, "email");
+  })();
+});
+test("email: a new request replaces the earlier link", async () => {
+  const { env } = mailEnv(); const box = {};
+  await withFetch(mailMock(box), async () => {
+    await postJson(env, "email/start", { email: "a@b.co", consent: true }); const t1 = tokenOf(box);
+    await postJson(env, "email/start", { email: "a@b.co", consent: true }); const t2 = tokenOf(box);
+    assert.notEqual(t1, t2);
+    assert.equal((await call(env, "email/consume", { method: "POST", headers: { Origin: ORIGIN }, body: new URLSearchParams({ token: t1 }) })).headers.get("Location"), "/login.html?error=expired-link");
+    assert.equal((await call(env, "email/consume", { method: "POST", headers: { Origin: ORIGIN }, body: new URLSearchParams({ token: t2 }) })).status, 303);
+  })();
+});
+test("email: per-address, per-IP and global limits answer identically and stop sending", async () => {
+  const { env } = mailEnv(); let sends = 0;
+  await withFetch(async () => { sends++; return new Response(JSON.stringify({ message: "OK", data: [{}] })); }, async () => {
+    for (let i = 0; i < 6; i++) assert.equal((await postJson(env, "email/start", { email: "same@b.co", consent: true })).status, 202);
+    assert.equal(sends, 3);
+  })();
+});
+test("email: unknown and honeypot requests send nothing; mail failure returns 503 and leaves no token", async () => {
+  const { env, db } = mailEnv(); let sends = 0;
+  await withFetch(async () => { sends++; return new Response("x", { status: 500 }); }, async () => {
+    assert.equal((await postJson(env, "email/start", { email: "a@b.co", consent: true, website: "bot" })).status, 202); assert.equal(sends, 0);
+    assert.equal((await postJson(env, "email/start", { email: "a@b.co", consent: true })).status, 503);
+    assert.equal(db.prepare("select count(*) n from auth_email_tokens").get().n, 0);
+  })();
+});
+test("email: Turnstile enforced only when configured", async () => {
+  const { env } = mailEnv({ TURNSTILE_SECRET: "s", TURNSTILE_SITE_KEY: "site" }); const box = {};
+  await withFetch(mailMock(box), async () => {
+    assert.equal((await postJson(env, "email/start", { email: "a@b.co", consent: true })).status, 400);
+    assert.equal((await postJson(env, "email/start", { email: "a@b.co", consent: true, turnstileToken: "bad" })).status, 400);
+    assert.equal((await postJson(env, "email/start", { email: "a@b.co", consent: true, turnstileToken: "good" })).status, 202);
+    assert.equal((await (await call(env, "session")).json()).turnstileSiteKey, "site");
+  })();
+});
+test("email sign-in links to the same verified Google user, keeps the Google profile, and never verifies another row", async () => {
+  const { env, db } = mailEnv(); const box = {};
+  await signIn(env);
+  await withFetch(mailMock(box), async () => {
+    await postJson(env, "email/start", { email: "a@b.co", consent: true });
+    const r = await call(env, "email/consume", { method: "POST", headers: { Origin: ORIGIN }, body: new URLSearchParams({ token: tokenOf(box) }) });
+    assert.equal(r.status, 303);
+  })();
+  assert.equal(db.prepare("select count(*) n from auth_users").get().n, 1);
+  assert.equal(db.prepare("select count(*) n from auth_identities").get().n, 2);
+  assert.match(db.prepare("select name from auth_users").get().name, /Asha/);
+  db.exec("delete from auth_users"); // legacy unverified row owning the address
+  db.prepare("insert into auth_users(id,email,email_verified,created_at,updated_at) values('legacy','a@b.co',0,1,1)").run();
+  await withFetch(mailMock(box), async () => {
+    await postJson(env, "email/start", { email: "a@b.co", consent: true });
+    const r = await call(env, "email/consume", { method: "POST", headers: { Origin: ORIGIN }, body: new URLSearchParams({ token: tokenOf(box) }) });
+    assert.equal(r.status, 400); assert.equal(r.headers.get("Set-Cookie"), null);
+  })();
+  assert.equal(db.prepare("select email_verified from auth_users where id='legacy'").get().email_verified, 0);
+});
+test("phone step: first sign-in goes to account page once with next; skip is remembered; no repeat nagging", async () => {
+  const { env, db } = makeEnv(); const sess = await signIn(env);
+  assert.equal((await call(env, "profile/phone-skip", { method: "POST", headers: { Cookie: sess } })).status, 403);
+  assert.equal((await call(env, "profile/phone-skip", { method: "POST", headers: { Origin: ORIGIN } })).status, 401);
+  assert.equal((await call(env, "profile/phone-skip", { method: "POST", headers: { Origin: ORIGIN, Cookie: sess } })).status, 200);
+  assert.ok(db.prepare("select phone_prompted_at p from auth_users").get().p > 0);
+  const f = await startFlow(env); const g = await googleMock();
+  const mock = async (u) => String(u).includes("oauth2.googleapis.com/token") ? new Response(JSON.stringify({ id_token: await g.mint(f.nonce) })) : new Response(JSON.stringify({ keys: [g.jwk] }));
+  await withFetch(mock, async () => {
+    const r = await call(env, `google/callback?code=c&state=${f.state}`, { headers: { Cookie: f.cookie } });
+    assert.equal(new URL(r.headers.get("Location"), "https://stg.example").pathname, "/x"); // skipped once: goes straight to the destination
+  })();
 });

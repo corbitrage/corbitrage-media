@@ -17,7 +17,7 @@
     .provider{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:52px;margin:12px 0;padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:600 15px inherit;text-decoration:none}
     .provider:hover{border-color:#8296a8;background:#f9fbfd}.provider:focus-visible,a:focus-visible{outline:3px solid #8ab4f8;outline-offset:3px}
     .g{font-size:19px;font-weight:800;color:#4285f4}.f{font-size:21px;font-weight:900;color:#1877f2}
-    .small{font-size:13px;line-height:1.55;margin-top:20px}.small a{color:var(--brand)}#status{font-size:14px;margin-top:16px;color:var(--muted);min-height:22px}
+    .email-form{margin:8px 0}.email-form label.l{display:block;font-size:14px;font-weight:650;margin-bottom:7px}.email-form input[type=email]{width:100%;min-height:48px;padding:11px 12px;border:1px solid var(--line);border-radius:9px;font:inherit}.email-form button{width:100%;min-height:48px;margin-top:10px}.consent{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:var(--muted);margin:12px 0}.consent input{margin-top:4px}.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;margin:18px 0}.or:before,.or:after{content:"";height:1px;background:var(--line);flex:1}.hp{position:absolute;left:-9999px}.small{font-size:13px;line-height:1.55;margin-top:20px}.small a{color:var(--brand)}#status{font-size:14px;margin-top:16px;color:var(--muted);min-height:22px}
     #signed-in{display:none}button{cursor:pointer;border:0;border-radius:8px;padding:11px 16px;background:var(--brand);color:white;font-weight:650}
     @media(max-width:480px){main{padding:25px 21px}}
   </style>
@@ -28,10 +28,19 @@
     <section id="sign-in">
       <h1>Sign in or create an account</h1>
       <p>Use an existing account to continue. Your account is optional; public website pages remain accessible without signing in.</p>
+      <form class="email-form" id="email-form">
+        <label class="l" for="email">Continue with email</label>
+        <input id="email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required>
+        <input class="hp" id="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label class="consent"><input id="consent" type="checkbox" required><span>I agree that Corbitrage may email me a one-time sign-in link and keep my email address for my website account. See the <a href="/privacy-terms.html">Privacy Policy</a>.</span></label>
+        <div id="ts"></div>
+        <button id="email-submit" type="submit">Send sign-in link</button>
+      </form>
+      <div class="or">OR</div>
       <a class="provider" id="google" href="/api/auth/google/start"><span class="g" aria-hidden="true">G</span> Continue with Google</a>
       <a class="provider" id="facebook" href="/api/auth/facebook/start"><span class="f" aria-hidden="true">f</span> Continue with Facebook</a>
       <div id="status" role="status" aria-live="polite"></div>
-      <p class="small">Signing in creates a basic website account only. It does not open an investment account, verify KYC, or collect PAN, Aadhaar, bank details, holdings or transaction data. See our <a href="/privacy-terms.html">Privacy Policy</a>.</p>
+      <p class="small">Signing in creates a basic website account only. It does not open an investment account, verify KYC, or collect PAN, Aadhaar, bank details, holdings or transaction data. Never share a PIN or OTP with anyone. See our <a href="/privacy-terms.html">Privacy Policy</a>.</p>
     </section>
     <section id="signed-in">
       <h1>You are signed in</h1>
@@ -44,16 +53,47 @@
     (() => {
       const params = new URLSearchParams(location.search);
       const next = params.get("next") || "/";
-      const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/";
+      const safeNext = next.startsWith("/") && !next.startsWith("//") && !next.includes("\\") ? next : "/";
       for (const id of ["google", "facebook"]) {
         document.getElementById(id).href = "/api/auth/" + id + "/start?next=" + encodeURIComponent(safeNext);
       }
       const status = document.getElementById("status");
-      if (params.has("error")) status.textContent = "Sign-in could not be completed. Please try again.";
+      const err = params.get("error");
+      if (err === "invalid-link" || err === "expired-link") status.textContent = "This sign-in link is invalid, expired or already used. Request a new link.";
+      else if (err) status.textContent = "Sign-in could not be completed. Please try again.";
+      let tsToken = "";
+      document.getElementById("email-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const button = document.getElementById("email-submit");
+        button.disabled = true; button.textContent = "Sending\u2026"; status.textContent = "";
+        try {
+          const response = await fetch("/api/auth/email/start", {
+            method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: document.getElementById("email").value, consent: document.getElementById("consent").checked, website: document.getElementById("hp").value, turnstileToken: tsToken })
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || "Could not send sign-in link.");
+          status.textContent = data.message;
+          document.getElementById("email").value = "";
+        } catch (e) {
+          status.textContent = e.message || "Email sign-in is temporarily unavailable.";
+        } finally {
+          button.disabled = false; button.textContent = "Send sign-in link";
+          if (window.turnstile) { try { turnstile.reset(); tsToken = ""; } catch (e) {} }
+        }
+      });
       fetch("/api/auth/session", { credentials: "same-origin", cache: "no-store" })
         .then(r => r.ok ? r.json() : { authenticated: false })
         .then(data => {
-          if (!data.authenticated) return;
+          if (!data.authenticated) {
+            if (data.turnstileSiteKey) {
+              const s = document.createElement("script");
+              s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true;
+              s.onload = () => turnstile.render("#ts", { sitekey: data.turnstileSiteKey, callback: (t) => { tsToken = t; } });
+              document.head.appendChild(s);
+            }
+            return;
+          }
           document.getElementById("sign-in").style.display = "none";
           document.getElementById("signed-in").style.display = "block";
           document.getElementById("account-email").textContent = data.email
