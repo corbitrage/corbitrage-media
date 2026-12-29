@@ -35,6 +35,35 @@ function json(body, status, headers) {
   });
 }
 
+// Optional signed-in context. Decided server-side from the session cookie (never from the request body),
+// so it cannot be spoofed. Sends only a yes/no flag and the sign-in method: no id, email, name or photo.
+// Any problem (no AUTH_DB, no cookie, expired session, query error) means "not linked"; a lead is never blocked by it.
+const SESSION_COOKIE = "__Host-corbitrage_session";
+async function sha256b64url(value) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  let bin = ""; for (const b of new Uint8Array(digest)) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+export async function accountContext(request, env) {
+  const none = { account_linked: false, account_method: "" };
+  try {
+    if (!env.AUTH_DB) return none;
+    let token = "";
+    for (const part of (request.headers.get("Cookie") || "").split(";")) {
+      const [k, ...r] = part.trim().split("=");
+      if (k === SESSION_COOKIE) token = r.join("=");
+    }
+    if (!token) return none;
+    const row = await env.AUTH_DB.prepare(
+      "SELECT (SELECT provider FROM auth_identities WHERE user_id=u.id LIMIT 1) AS provider FROM auth_sessions s JOIN auth_users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?"
+    ).bind(await sha256b64url(token), Math.floor(Date.now() / 1000)).first();
+    if (!row) return none;
+    return { account_linked: true, account_method: ["google", "facebook", "email"].includes(row.provider) ? row.provider : "other" };
+  } catch {
+    return none;
+  }
+}
+
 export function validate(data) {
   const errors = {};
   const clean = {};
@@ -92,8 +121,10 @@ export async function onRequest({ request, env }) {
     const { errors, clean, valid } = validate(data);
     if (!valid) return json({ error: "Validation failed", fields: errors }, 422, cors.headers);
 
+    const account = await accountContext(request, env);
     const payload = {
       ...clean,
+      ...account,
       consent: true,
       consent_text_version: "privacy-v2-2026-11-17",
       source: "corbitrage.com",
