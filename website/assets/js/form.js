@@ -45,6 +45,7 @@
     var FIELD_IDS = { name: "f-name", phone: "f-phone", email: "f-email", topic: "f-topic", consent: "f-consent" };
     var busy = false;
     var nextLabel = submitLabel;
+    var submittedName = "";
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     if (status) status.setAttribute("tabindex", "-1");
@@ -121,7 +122,10 @@
       if (o.kind === "confirmed") {
         f.reset();
         clearErrors();
-        say("ok", "Thank you. We have received your enquiry and will contact you.", false, true);
+        var firstName = submittedName.trim().split(/\s+/)[0];
+        var thanks = firstName ? "Thanks, " + firstName + ". " : "Thank you. ";
+        submittedName = "";
+        say("ok", thanks + "Your enquiry has been received. We will follow up using the contact details you provided.", false, true);
       } else if (o.kind === "preview") {
         say("bad", "Your enquiry has not been sent. Online enquiries are not switched on yet, so nothing was delivered.", true, true);
       } else if (o.kind === "unconfirmed") {
@@ -159,6 +163,7 @@
       }
 
       // Submitting
+      submittedName = v.name;
       busy = true;
       btn.disabled = true;
       btn.textContent = "Sending…";
