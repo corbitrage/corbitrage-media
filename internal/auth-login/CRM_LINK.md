@@ -1,25 +1,32 @@
-# CRM link (option A): consent-first, no automatic account sync
+# CRM link: consent-first, no automatic account sync
 
-Rule: a website account is never copied into Zoho CRM on its own. A CRM lead is created only when the visitor submits the lead form themselves (with the consent box ticked). Signed-in visitors get name/email/phone prefilled by `prefill.js`.
+Rule: a website account is never copied into Zoho CRM on its own. A CRM lead is created only when the visitor submits the lead form themselves and ticks the required enquiry-consent checkbox. Signed-in visitors may have their name, email and saved phone number prefilled; the fields remain editable.
 
-## What this branch changes
-`functions/api/lead.js` adds two fields to the payload sent to Make, decided server-side from the session cookie (a request body cannot set them):
+## What the website sends
+
+`functions/api/lead.js` decides these account-context fields server-side from the signed-in session cookie (they cannot be spoofed in the request body):
 - `account_linked`: true/false
-- `account_method`: google | facebook | email | other | "" (empty when not linked)
-No user id, email, name or photo goes across. If AUTH_DB is not bound (Production today) or anything fails, the lead is sent exactly as before with `account_linked:false`.
+- `account_method`: google | facebook | email | other | empty when not linked
 
-## Zoho CRM (done by the founder; nothing created automatically)
-The Leads module has only standard fields. Suggested custom fields:
-| Label | API name | Type |
-|---|---|---|
-| Website account | Website_Account | Checkbox |
-| Sign-in method | Account_Method | Single line |
-| Marketing consent | Marketing_Consent | Checkbox |
-| Consent text version | Consent_Version | Single line |
-| Consent time | Consent_Time | Date/Time |
+The lead payload also includes the enquiry-consent flag, optional marketing-consent flag, consent-text version, and submission timestamp. No user ID or profile photo is sent to Make. When auth storage is not configured or session lookup fails, the lead continues with `account_linked:false`.
 
-## Make mapping (scenario 8646802 stays OFF until approved)
-account_linked -> Website_Account; account_method -> Account_Method; marketing_consent -> Marketing_Consent; consent_text_version -> Consent_Version; submitted_at -> Consent_Time.
+## Zoho CRM — approved Option 1 (29 Dec 2026)
 
-## Not in this change
-Automatic contact creation, a "My requests" page (needs CRM reads), any investor data in the login store.
+Do not create custom fields or upgrade the Zoho edition. Map the consent evidence into the standard Leads **Description** field. The first line is structured and searchable:
+
+`Website account: {{account_linked}} ({{account_method}}) | Enquiry consent: {{consent}} | Marketing consent: {{marketing_consent}} | Consent text: {{consent_text_version}} | Submitted: {{submitted_at}}`
+
+Then include the enquiry topic and message on following lines. Enquiry consent and marketing consent remain separate; a sign-in does not imply marketing consent.
+
+Set the standard **Lead Source** field to `Website`.
+
+## Make scenario
+
+Scenario `8646802` — “Corbitrage: Website enquiry -> email alert + Zoho CRM Lead” — remains OFF until the production lead endpoint is configured and end-to-end tests pass. The Zoho CRM module mapping has been updated to use the standard Description field and Lead Source `Website`. No custom fields were created.
+
+## Not included
+
+- No automatic contact or lead creation merely because someone signs in.
+- No “My requests” page; that requires a separately reviewed CRM read integration.
+- No investor data in the login store.
+- No production activation, webhook dispatch, or change to the existing lead security checks.
