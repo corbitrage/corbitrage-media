@@ -10,68 +10,110 @@
   <style>
     :root{--ink:#142536;--muted:#607080;--line:#dce4eb;--brand:#102a43;--paper:#f4f7fa}
     *{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-items:center;padding:24px}
-    main{width:min(100%,520px);background:#fff;border:1px solid var(--line);border-radius:18px;padding:32px;box-shadow:0 16px 50px #102a4310}
+    main{width:min(100%,620px);background:#fff;border:1px solid var(--line);border-radius:18px;padding:32px;box-shadow:0 16px 50px #102a4310}
     .brand{font-size:14px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
-    h1{font-size:26px;margin:16px 0 4px}h2{font-size:16px;margin:26px 0 6px}p,li{color:var(--muted);font-size:14px}
-    .who{display:flex;gap:14px;align-items:center;margin:18px 0}.who img{width:56px;height:56px;border-radius:50%;object-fit:cover;background:var(--line)}
-    dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:14px}dt{color:var(--muted)}dd{margin:0;word-break:break-all}
+    h1{font-size:26px;margin:16px 0 4px}h2{font-size:17px;margin:22px 0 8px}p,li{color:var(--muted);font-size:14px}
+    .who{display:flex;gap:14px;align-items:center;margin:18px 0}.who img{width:60px;height:60px;border-radius:50%;object-fit:cover;background:var(--line)}
+    dl{margin:0;display:grid;grid-template-columns:minmax(115px,auto) 1fr;gap:8px 16px;font-size:14px}dt{color:var(--muted)}dd{margin:0;word-break:break-word}
     button,a.btn{cursor:pointer;border:0;border-radius:8px;padding:10px 16px;background:var(--brand);color:#fff;font-weight:650;text-decoration:none;font-size:14px;display:inline-block}
+    button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #6da8d6;outline-offset:2px}
     button.danger{background:#fff;color:#a12b2b;border:1px solid #e3b5b5}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-    .saved{border:1px dashed var(--line);border-radius:10px;padding:14px;margin-top:8px}#out{display:none}#msg{min-height:22px;font-size:14px;color:var(--muted)}.field{display:grid;gap:6px;margin:12px 0}.field input{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;font:inherit}.consent{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:var(--muted);margin:12px 0}.consent input{margin-top:4px}
+    .saved,.panel{border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:10px}
+    #out{display:none}#msg,#phoneMsg{min-height:22px;font-size:14px;color:var(--muted)}
+    .field{display:grid;gap:6px;margin:12px 0}.field input{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;font:inherit}
+    .consent{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:var(--muted);margin:12px 0}.consent input{margin-top:4px}
+    .tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);margin:22px 0 16px}
+    .tab{background:transparent;color:var(--muted);border-radius:8px 8px 0 0;padding:10px 14px;border-bottom:3px solid transparent}
+    .tab[aria-selected="true"]{color:var(--brand);border-bottom-color:var(--brand);background:#f4f7fa}
+    .tab-panel[hidden]{display:none}.hint{font-size:13px}.status{display:inline-block;border-radius:20px;padding:3px 9px;background:#eef4f8;color:var(--brand);font-size:12px;font-weight:650}
+    @media(max-width:520px){body{padding:12px}main{padding:22px}.tabs{gap:2px}.tab{padding:9px 10px;font-size:13px}}
   </style>
 </head>
 <body>
 <main>
   <div class="brand">Corbitrage</div>
-  <div id="anon"><h1>You are not signed in</h1><p>Signing in is optional.</p><a class="btn" href="/login.html?next=/account.html">Sign in</a></div>
+  <div id="anon"><h1>You are not signed in</h1><p>Signing in is optional. Sign in to view and manage your account profile.</p><a class="btn" href="/login.html?next=/account.html">Sign in</a></div>
   <div id="out">
     <h1>My account</h1>
-    <div class="who"><img id="pic" alt="" referrerpolicy="no-referrer" hidden><div><strong id="nm"></strong><br><span id="em"></span></div></div>
-    <dl><dt>Sign-in method</dt><dd id="pv"></dd><dt>Signed in</dt><dd id="si"></dd></dl>
-    <h2>Mobile number</h2>
-    <p id="phoneStatus">You can add a number so Corbitrage can contact you about your website account. This is optional.</p>
-    <form id="phoneForm">
-      <label class="field" for="phoneNumber">Phone number (include country code)
-        <input id="phoneNumber" name="phoneNumber" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210" maxlength="20">
-      </label>
-      <label class="consent"><input id="phoneConsent" type="checkbox" required><span>I agree that Corbitrage may store this phone number for account-related communication. I understand it is not verified yet and can be changed later.</span></label>
-      <button id="savePhone" type="submit">Save phone number</button> <button id="skipPhone" type="button" class="danger" style="border-color:var(--line);color:var(--muted)">Skip for now</button>
-      <p id="phoneMsg" role="status"></p>
-    </form>
-    <h2>Saved for you</h2>
-    <div class="saved"><p style="margin:0">Nothing saved yet. Saved calculator inputs and goals will appear here. We do not store PAN, bank, KYC, holdings or transaction details in this account.</p></div>
-    <div class="row"><button id="lo" type="button">Sign out</button><button id="del" class="danger" type="button">Delete my account</button></div>
-    <p id="msg" role="status"></p>
-    <p>Your name, email and profile photo link come from your sign-in provider and are used only to show your account. Deleting your account removes them and ends all your sessions. See the <a href="/privacy-terms.html">Privacy Policy</a>.</p>
+    <div class="who"><img id="pic" alt="Profile photo" referrerpolicy="no-referrer" hidden><div><strong id="nm"></strong><br><span id="em"></span></div></div>
+    <div class="tabs" role="tablist" aria-label="Account sections">
+      <button class="tab" id="profileTab" type="button" role="tab" aria-controls="profilePanel" aria-selected="true">Profile</button>
+      <button class="tab" id="securityTab" type="button" role="tab" aria-controls="securityPanel" aria-selected="false">Account &amp; security</button>
+    </div>
+    <section class="tab-panel" id="profilePanel" role="tabpanel" aria-labelledby="profileTab">
+      <h2>Personal information</h2>
+      <div class="panel"><dl>
+        <dt>Name</dt><dd id="profileName"></dd>
+        <dt>Email</dt><dd id="profileEmail"></dd>
+        <dt>Profile photo</dt><dd>Provided by Google</dd>
+      </dl><p class="hint">Your name, email and photo are supplied by Google. To change them, update your Google account. Corbitrage does not change your Google profile.</p></div>
+      <h2>Contact details</h2>
+      <p id="phoneStatus">Adding a mobile number is optional. It may be used for account-related communication.</p>
+      <form id="phoneForm">
+        <label class="field" for="phoneNumber">Mobile number (include country code)
+          <input id="phoneNumber" name="phoneNumber" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210" maxlength="20">
+        </label>
+        <label class="consent"><input id="phoneConsent" type="checkbox" required><span>I agree that Corbitrage may store this phone number for account-related communication. I understand it is not verified yet and can be changed later.</span></label>
+        <button id="savePhone" type="submit">Save mobile number</button>
+        <p id="phoneMsg" role="status" aria-live="polite"></p>
+      </form>
+      <h2>Saved for you</h2>
+      <div class="saved"><p style="margin:0">Nothing saved yet. Saved calculator inputs and goals will appear here. We do not store PAN, bank, KYC, holdings or transaction details in this account.</p></div>
+    </section>
+    <section class="tab-panel" id="securityPanel" role="tabpanel" aria-labelledby="securityTab" hidden>
+      <h2>Account information</h2>
+      <div class="panel"><dl>
+        <dt>Sign-in method</dt><dd id="pv"></dd>
+        <dt>Account created</dt><dd id="createdAt"></dd>
+        <dt>Current session</dt><dd id="si"></dd>
+        <dt>Session expiry</dt><dd id="expiresAt"></dd>
+        <dt>Account status</dt><dd><span class="status">Active</span></dd>
+      </dl></div>
+      <h2>Security</h2>
+      <p>Use Sign out to end this browser session. Delete account removes your Corbitrage website profile and signs out all active sessions. It does not delete your Google account.</p>
+      <div class="row"><button id="lo" type="button">Sign out</button><button id="del" class="danger" type="button">Delete my account</button></div>
+      <p id="msg" role="status" aria-live="polite"></p>
+    </section>
+    <p>Your account information is handled under the <a href="/privacy-terms.html">Privacy Policy</a>.</p>
   </div>
 </main>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)};
   function post(u){return fetch(u,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:"{}"})}
+  function displayDate(value){return value?new Date(value*1000).toLocaleString():"Not available"}
+  function selectTab(which){
+    var profile=which==="profile";
+    $("profileTab").setAttribute("aria-selected",profile?"true":"false");
+    $("securityTab").setAttribute("aria-selected",profile?"false":"true");
+    $("profilePanel").hidden=!profile;$("securityPanel").hidden=profile;
+  }
+  $("profileTab").onclick=function(){selectTab("profile")};
+  $("securityTab").onclick=function(){selectTab("security")};
   fetch("/api/auth/session",{credentials:"same-origin",cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(d){
     if(!d||!d.authenticated)return;
     $("anon").style.display="none";$("out").style.display="block";
-    $("nm").textContent=d.name||"Signed-in visitor";$("em").textContent=d.email||"No email provided";
+    var name=d.name||"Signed-in visitor",email=d.email||"No email provided";
+    $("nm").textContent=name;$("em").textContent=email;
+    $("profileName").textContent=name;$("profileEmail").textContent=email;
     $("pv").textContent=d.provider==="google"?"Google":d.provider==="facebook"?"Facebook":d.provider==="email"?"Email link":(d.provider||"");
-    $("si").textContent=d.signedInAt?new Date(d.signedInAt*1000).toLocaleString():"";
+    $("si").textContent=displayDate(d.signedInAt);
+    $("createdAt").textContent=displayDate(d.accountCreatedAt);
+    $("expiresAt").textContent=displayDate(d.expiresAt);
     if(d.picture){$("pic").src=d.picture;$("pic").hidden=false}
-    if(d.phoneNumber){$("phoneNumber").value=d.phoneNumber;$("phoneStatus").textContent=d.phoneVerified?"Phone number verified.":"Phone number saved but not verified."}
+    if(d.phoneNumber){$("phoneNumber").value=d.phoneNumber;$("phoneStatus").textContent=d.phoneVerified?"Mobile number verified.":"Mobile number saved but not verified."}
   }).catch(function(){});
-  var P=new URLSearchParams(location.search),n=P.get("next")||"/";
-  var NEXT=(n.charAt(0)==="/"&&n.charAt(1)!=="/"&&n.indexOf("\\")<0)?n:"/";
-  $("skipPhone").onclick=function(){post("/api/auth/profile/phone-skip").then(function(){location.href=P.get("complete")==="phone"?NEXT:"/account.html"})};
   $("phoneForm").onsubmit=function(e){
     e.preventDefault();$("phoneMsg").textContent="Saving…";
     fetch("/api/auth/profile/phone",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({phoneNumber:$("phoneNumber").value,consent:$("phoneConsent").checked})})
       .then(function(r){return r.json().then(function(d){return {ok:r.ok,data:d}})})
-      .then(function(x){$("phoneMsg").textContent=x.ok?"Phone number saved. It is not verified yet.":(x.data.error||"Could not save the number.");if(x.ok){$("phoneStatus").textContent="Phone number saved but not verified.";if(P.get("complete")==="phone")setTimeout(function(){location.href=NEXT},700)}})
+      .then(function(x){$("phoneMsg").textContent=x.ok?"Mobile number saved. It is not verified yet.":(x.data.error||"Could not save the number.");if(x.ok)$("phoneStatus").textContent="Mobile number saved but not verified."})
       .catch(function(){$("phoneMsg").textContent="Could not save the number. Please try again."});
   };
-  $("lo").onclick=function(){post("/api/auth/logout").then(function(){location.href="/"})};
+  $("lo").onclick=function(){post("/api/auth/logout").then(function(r){if(r.ok)location.href="/";else $("msg").textContent="Could not sign out. Please try again."}).catch(function(){$("msg").textContent="Could not sign out. Please try again."})};
   $("del").onclick=function(){
     if(!confirm("Delete your Corbitrage website account? This removes your saved details and signs you out everywhere. It cannot be undone."))return;
-    post("/api/auth/delete").then(function(r){if(r.ok){location.href="/"}else{$("msg").textContent="Could not delete the account. Please try again."}});
+    post("/api/auth/delete").then(function(r){if(r.ok){location.href="/"}else{$("msg").textContent="Could not delete the account. Please try again."}}).catch(function(){$("msg").textContent="Could not delete the account. Please try again."});
   };
 })();
 </script>
