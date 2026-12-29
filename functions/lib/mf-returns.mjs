@@ -43,7 +43,9 @@ export function calculatePointToPointReturns(latestNav, latestDate, history, max
     const date = toISODate(item?.date);
     const nav = Number(item?.nav);
     return date && Number.isFinite(nav) && nav > 0 ? { date, nav } : null;
-  }).filter(Boolean).sort((a,b) => a.date.localeCompare(b.date));
+  }).filter(Boolean).sort((a,b) => a.date.localeCompare(b.date))
+    // Keep the first NAV observation for each date; duplicate provider rows must not alter returns.
+    .filter((row,index,all) => index === 0 || row.date !== all[index - 1].date);
   const result = {};
   for (const years of [1,3,5]) {
     const target = anniversaryDate(asOf, years);

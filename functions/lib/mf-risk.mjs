@@ -44,10 +44,13 @@ function relativeMetrics(fundRows,indexRows){
   if(pairs.length<250)return null;
   const fr=[],ir=[];
   for(let i=1;i<pairs.length;i++){fr.push(pairs[i].fund/pairs[i-1].fund-1);ir.push(pairs[i].index/pairs[i-1].index-1);}
-  const active=fr.map((x,i)=>x-ir[i]),iv=stdev(ir),fv=stdev(fr),cov=mean(fr.map((x,i)=>(x-mean(fr))*(ir[i]-mean(ir))));
+  const active=fr.map((x,i)=>x-ir[i]),iv=stdev(ir),fv=stdev(fr),fm=mean(fr),im=mean(ir);
+  // Sample covariance uses N - 1, matching stdev() above.
+  const cov=ir.length>1?fr.reduce((sum,x,i)=>sum+(x-fm)*(ir[i]-im),0)/(ir.length-1):null;
   const beta=iv&&iv>0?cov/(iv*iv):null,te=stdev(active)*Math.sqrt(252),tracking=mean(active)*252;
-  const indexCagr=(pairs.at(-1).index/pairs[0].index)**(252/ir.length)-1;
-  const fundCagr=(pairs.at(-1).fund/pairs[0].fund)**(252/fr.length)-1;
+  const elapsedDays=(Date.parse(pairs.at(-1).date+"T00:00:00Z")-Date.parse(pairs[0].date+"T00:00:00Z"))/DAY_MS;
+  const indexCagr=elapsedDays>0?(pairs.at(-1).index/pairs[0].index)**(365.25/elapsedDays)-1:null;
+  const fundCagr=elapsedDays>0?(pairs.at(-1).fund/pairs[0].fund)**(365.25/elapsedDays)-1:null;
   return {benchmarkObservations:pairs.length,benchmarkCagr:pct(indexCagr),fundCagr:pct(fundCagr),annualisedActiveReturn:pct(tracking),trackingError:pct(te),beta:beta===null?null:Number(beta.toFixed(2)),informationRatio:te>0?Number((tracking/te).toFixed(2)):null};
 }
 export function calculateRiskProfile(navInput,benchmarkInput=[]){

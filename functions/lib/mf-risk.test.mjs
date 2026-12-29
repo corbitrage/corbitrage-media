@@ -7,3 +7,5 @@ test("withholds metrics when history is too short",()=>{assert.equal(calculateRi
 test("computes relative metrics only when benchmark observations overlap",()=>{const fund=series(1500),index=series(1500,100,0.0007);const result=calculateRiskProfile(fund,index);assert.ok(result.benchmark);assert.ok(result.benchmark.trackingError>=0);});
 
 test("withholds analysis when a possible unit split discontinuity appears",()=>{const rows=series(300);rows.push({date:"2022-02-01",nav:1});const result=calculateRiskProfile(rows);assert.equal(result.available,false);assert.match(result.reason,/unit split/i);});
+
+test("identical fund and benchmark histories produce exact beta of 1.00",()=>{const rows=series(1500);const result=calculateRiskProfile(rows,rows);assert.equal(result.benchmark.beta,1);});

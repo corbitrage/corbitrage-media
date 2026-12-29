@@ -31,3 +31,10 @@ test("withholds a period when the nearest earlier NAV is too far from its annive
   const result = calculatePointToPointReturns(100, "22-Dec-2026", rows);
   assert.equal(result["1Y"], null);
 });
+
+test("deduplicates repeated NAV dates before selecting anniversary values",()=>{const rows=[
+  {date:"22-12-2025",nav:"90"},
+  {date:"22-12-2025",nav:"999"},
+  {date:"22-12-2026",nav:"100"},
+  {date:"22-12-2026",nav:"200"}
+];const result=calculatePointToPointReturns(100,"22-Dec-2026",rows);assert.equal(result["1Y"],Number(((100/90)**(365.25/365)-1)*100).toFixed(2)*1);});
