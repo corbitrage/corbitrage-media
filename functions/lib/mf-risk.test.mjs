@@ -8,4 +8,4 @@ test("computes relative metrics only when benchmark observations overlap",()=>{c
 
 test("withholds analysis when a possible unit split discontinuity appears",()=>{const rows=series(300);rows.push({date:"2022-02-01",nav:1});const result=calculateRiskProfile(rows);assert.equal(result.available,false);assert.match(result.reason,/unit split/i);});
 
-test("identical fund and benchmark histories produce exact beta of 1.00",()=>{const rows=series(1500);const result=calculateRiskProfile(rows,rows);assert.equal(result.benchmark.beta,1);});
+test("identical fund and benchmark histories produce exact beta of 1.00",()=>{const rows=[];let value=100;let n=0;const d=new Date("2021-01-01T00:00:00Z");for(let i=0;i<1500;i++){d.setUTCDate(d.getUTCDate()+1);if(d.getUTCDay()!==0&&d.getUTCDay()!==6){value*=1+[0.001,0.002,0.0005,0.0015,0.0008][n%5];rows.push({date:d.toISOString().slice(0,10),nav:value});n++;}}const result=calculateRiskProfile(rows,rows);assert.equal(result.benchmark.beta,1);});
