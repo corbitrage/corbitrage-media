@@ -130,3 +130,21 @@ html[data-theme="light"] #partners .feature-card h3{color:#142033}
   .calc-summary>div:nth-of-type(2),
   .calc-summary>div:nth-of-type(3){gap:10px}
 }
+
+
+/* Keep the optional account control on the same compact mobile header row. */
+@media(max-width:680px){
+  header.site .wrap{grid-template-columns:minmax(0,1fr) auto auto auto}
+  header.site .wrap>.acct-signin,
+  header.site .wrap>.acct-chip{
+    grid-column:3;grid-row:1;margin:0!important;max-width:76px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.76rem!important
+  }
+  header.site .wrap>a.btn{grid-column:4;grid-row:1}
+  html:not([data-theme="light"]) details.distributor-area>summary{color:var(--space-ink)}
+  html[data-theme="light"] details.distributor-area>summary{color:#142033}
+}
+@media(max-width:360px){
+  header.site .wrap>.acct-signin,
+  header.site .wrap>.acct-chip{max-width:60px;font-size:.7rem!important}
+}
