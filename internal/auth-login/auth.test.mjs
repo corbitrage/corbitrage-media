@@ -311,3 +311,13 @@ test("phone step: first sign-in goes to account page once with next; skip is rem
     assert.equal(new URL(r.headers.get("Location"), "https://stg.example").pathname, "/x"); // skipped once: goes straight to the destination
   })();
 });
+
+test("session reports which providers are configured (no secrets)", async () => {
+  const { env } = makeEnv();
+  const d = await (await call(env, "session")).json();
+  assert.equal(d.authenticated, false);
+  assert.equal(d.providers.email, false);
+  assert.equal(d.providers.facebook, false);
+  assert.equal(d.providers.google, true);
+  assert.ok(!JSON.stringify(d).includes("secret"));
+});

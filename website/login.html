@@ -85,6 +85,12 @@
       fetch("/api/auth/session", { credentials: "same-origin", cache: "no-store" })
         .then(r => r.ok ? r.json() : { authenticated: false })
         .then(data => {
+          if (data.providers) {
+            const hide = (id) => { const e = document.getElementById(id); if (e) e.style.display = "none"; };
+            if (!data.providers.email) { hide("email-form"); document.querySelectorAll(".or").forEach(e => e.style.display = "none"); }
+            if (!data.providers.facebook) hide("facebook");
+            if (!data.providers.google) hide("google");
+          }
           if (!data.authenticated) {
             if (data.turnstileSiteKey) {
               const s = document.createElement("script");
