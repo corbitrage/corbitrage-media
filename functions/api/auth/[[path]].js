@@ -431,16 +431,21 @@ export async function onRequest({ request, env }) {
     if (request.method === "POST" && path === "email/consume") return await consumeEmailLogin(request, env);
 
     if (request.method === "GET" && path === "session") {
+      const providers = {
+        google: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
+        facebook: Boolean(env.FACEBOOK_APP_ID && env.FACEBOOK_APP_SECRET && env.FACEBOOK_GRAPH_VERSION),
+        email: Boolean(env.ZOHO_CPAAS_API_KEY && env.ZOHO_CPAAS_FROM_EMAIL)
+      };
       const token = cookieValue(request, SESSION_COOKIE);
-      if (!token) return json({ authenticated: false, turnstileSiteKey: env.TURNSTILE_SITE_KEY || null });
+      if (!token) return json({ authenticated: false, providers, turnstileSiteKey: env.TURNSTILE_SITE_KEY || null });
       const hash = await sha256(token);
       const now = Math.floor(Date.now() / 1000);
       const session = await env.AUTH_DB.prepare(
         "SELECT u.id, u.email, u.email_verified, u.name, u.picture_url, u.phone_number, u.phone_verified, s.created_at, s.expires_at, (SELECT provider FROM auth_identities WHERE user_id=u.id LIMIT 1) AS provider FROM auth_sessions s JOIN auth_users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?"
       ).bind(hash, now).first();
       return session
-        ? json({ authenticated: true, email: session.email, emailVerified: session.email_verified === 1, name: session.name, picture: session.picture_url, phoneNumber: session.phone_number, phoneVerified: session.phone_verified === 1, provider: session.provider, signedInAt: session.created_at })
-        : json({ authenticated: false, turnstileSiteKey: env.TURNSTILE_SITE_KEY || null });
+        ? json({ authenticated: true, providers, email: session.email, emailVerified: session.email_verified === 1, name: session.name, picture: session.picture_url, phoneNumber: session.phone_number, phoneVerified: session.phone_verified === 1, provider: session.provider, signedInAt: session.created_at })
+        : json({ authenticated: false, providers, turnstileSiteKey: env.TURNSTILE_SITE_KEY || null });
     }
 
     if (request.method === "POST" && path === "profile/phone") {
