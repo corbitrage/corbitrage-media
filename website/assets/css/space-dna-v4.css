@@ -199,3 +199,29 @@ html:not([data-theme="light"]) .result[id*="sip"] .disclaimer{
 @media(min-width:900px){
   .hero{padding-top:28px}
 }
+
+
+/* PR #32 final screenshot-QA fixes: calculator metric contrast and compact desktop hero. */
+html:not([data-theme="light"]) .calc-metric{
+  background:rgba(16,30,51,.85)!important;
+  border-color:rgba(183,199,220,.22)!important;
+  color:#F1F5F9!important;
+}
+html:not([data-theme="light"]) .calc-summary>.calc-metric:first-child{
+  background:transparent!important;
+  border:0!important;
+  padding:0!important;
+}
+html:not([data-theme="light"]) .corb-ad-label{
+  background:#173C3A!important;
+  color:#B8F4E9!important;
+  border-color:#347B72!important;
+}
+@media(min-width:900px){
+  .hero{padding-top:16px!important;padding-bottom:20px!important}
+  .hero-grid{padding-top:12px!important;padding-bottom:12px!important;gap:24px}
+  .hero h1{font-size:clamp(2.2rem,3.6vw,3.15rem)!important;line-height:1.06;margin-bottom:12px}
+  .hero p.lead{font-size:1.02rem;line-height:1.5}
+  .hero-disclosure{margin-top:10px}
+  .cta-row{margin-top:14px}
+}
