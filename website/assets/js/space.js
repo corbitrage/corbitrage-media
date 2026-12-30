@@ -1,114 +1,14 @@
-/* Space motion: a drifting, twinkling star field with scroll parallax and an occasional shooting star,
-   plus planets orbiting the hero card. Decorative only. Static when the visitor prefers reduced motion. */
-(function () {
-  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  // Orbiting planets inside the hero card (CSS animates them; static under reduced motion)
-  var hv = document.querySelector(".hero-visual");
-  if (hv && !hv.querySelector(".space-orbit")) {
-    var o = document.createElement("div");
-    o.className = "space-orbit";
-    o.setAttribute("aria-hidden", "true");
-    o.innerHTML = '<span class="so-ring so-1"></span><span class="so-ring so-2"></span><span class="so-ring so-3"></span>';
-    hv.insertBefore(o, hv.firstChild);
-  }
-
-  var c = document.createElement("canvas");
-  c.className = "space-bg";
-  c.setAttribute("aria-hidden", "true");
-  document.body.insertBefore(c, document.body.firstChild);
-  var ctx = c.getContext("2d");
-  if (!ctx) return;
-
-  var W = 0, H = 0, dpr = 1, stars = [], shoot = null, nextShoot = 0;
-  var scrollY = window.pageYOffset || 0, last = 0, raf = 0;
-  var COLORS = ["15,107,110", "200,135,26", "86,104,112"];
-
-  function rnd(a, b) { return a + Math.random() * (b - a); }
-
-  function build() {
-    var n = Math.round(Math.min(95, Math.max(30, (W * H) / 17000)));
-    stars = [];
-    for (var i = 0; i < n; i++) {
-      var z = Math.random();                         // depth: 0 far, 1 near
-      stars.push({
-        x: rnd(0, W), y: rnd(0, H), z: z,
-        r: 0.7 + z * 1.9,
-        a: 0.3 + z * 0.34,
-        vx: -(3 + z * 11),                           // px per second, drifts left
-        vy: 1.5 + z * 4,                             // and slowly down
-        tw: rnd(0.6, 1.8), ph: rnd(0, 6.28),
-        c: COLORS[(Math.random() * 3) | 0]
-      });
-    }
-  }
-
-  function size() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = window.innerWidth; H = window.innerHeight;
-    c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    build();
-    draw(performance.now(), 0);
-  }
-
-  function draw(t, dt) {
-    ctx.clearRect(0, 0, W, H);
-    for (var i = 0; i < stars.length; i++) {
-      var s = stars[i];
-      if (!reduce) {
-        s.x += s.vx * dt; s.y += s.vy * dt;
-        if (s.x < -4) s.x = W + 4;
-        if (s.y > H + 4) s.y = -4;
-      }
-      var py = s.y - scrollY * (0.03 + s.z * 0.14);  // parallax on scroll
-      py = ((py % H) + H) % H;
-      var tw = reduce ? 1 : 0.6 + 0.4 * Math.sin(t / 1000 * s.tw + s.ph);
-      var al = s.a * tw;
-      ctx.fillStyle = "rgba(" + s.c + "," + al.toFixed(3) + ")";
-      ctx.beginPath(); ctx.arc(s.x, py, s.r, 0, 6.2832); ctx.fill();
-      if (s.z > 0.82) {                               // faint halo on the nearest stars
-        ctx.strokeStyle = "rgba(" + s.c + "," + (al * 0.45).toFixed(3) + ")";
-        ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.arc(s.x, py, s.r + 3.2, 0, 6.2832); ctx.stroke();
-      }
-    }
-    if (!reduce) {
-      if (!shoot && t > nextShoot) {
-        shoot = { x: rnd(W * 0.45, W * 0.95), y: rnd(0, H * 0.35), life: 0, len: rnd(90, 150) };
-      }
-      if (shoot) {
-        shoot.life += dt;
-        var p = shoot.life / 0.9;
-        if (p >= 1) { shoot = null; nextShoot = t + rnd(8000, 14000); }
-        else {
-          var hx = shoot.x - 520 * shoot.life, hy = shoot.y + 300 * shoot.life;
-          var tx = hx + shoot.len * 0.86, ty = hy - shoot.len * 0.5;
-          var g = ctx.createLinearGradient(hx, hy, tx, ty);
-          var fade = Math.sin(p * Math.PI);
-          g.addColorStop(0, "rgba(200,135,26," + (0.7 * fade).toFixed(3) + ")");
-          g.addColorStop(1, "rgba(200,135,26,0)");
-          ctx.strokeStyle = g; ctx.lineWidth = 1.6; ctx.lineCap = "round";
-          ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, ty); ctx.stroke();
-        }
-      }
-    }
-  }
-
-  function frame(now) {
-    raf = requestAnimationFrame(frame);
-    if (now - last < 22) return;                      // about 45 fps cap
-    var dt = Math.min((now - last) / 1000, 0.1);
-    last = now;
-    draw(now, dt);
-  }
-
-  function start() { if (!reduce && !raf) { last = performance.now(); nextShoot = last + 4000; raf = requestAnimationFrame(frame); } }
-  function stop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
-
-  window.addEventListener("scroll", function () { scrollY = window.pageYOffset || 0; if (reduce) draw(performance.now(), 0); }, { passive: true });
-  window.addEventListener("resize", size);
-  document.addEventListener("visibilitychange", function () { if (document.hidden) stop(); else start(); });
-  size();
-  start();
+/* Corbitrage Space × DNA v4 — low-cost progressive enhancement */
+(function(){"use strict";var root=document.documentElement,media=window.matchMedia?window.matchMedia("(prefers-color-scheme: light)"):null,key="corbitrage-theme-v4";
+function stored(){try{return localStorage.getItem(key)}catch(e){return null}}function save(v){try{localStorage.setItem(key,v)}catch(e){}}
+function apply(v){var t=v==="light"?"light":"dark";root.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="dark"?"#070B14":"#F7F9FC";var b=document.querySelector(".space-theme-toggle");if(b){b.setAttribute("aria-pressed",String(t==="light"));b.setAttribute("aria-label",t==="dark"?"Switch to light appearance":"Switch to dark appearance");b.innerHTML=t==="dark"?"<svg viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.7'><circle cx='12' cy='12' r='4'/><path d='M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42'/></svg><span>Light</span>":"<svg viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.7'><path d='M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.6 8.6 0 1 0 20.5 14.2Z'/></svg><span>Dark</span>"}}
+var pref=stored();apply(pref||(media&&media.matches?"light":"dark"));var header=document.querySelector("header.site .wrap");
+if(header&&!document.querySelector(".space-theme-toggle")){var toggle=document.createElement("button");toggle.type="button";toggle.className="space-theme-toggle";toggle.addEventListener("click",function(){var n=root.getAttribute("data-theme")==="dark"?"light":"dark";save(n);apply(n)});var wa=header.querySelector('a[href*="wa.me"]');if(wa)header.insertBefore(toggle,wa);else header.appendChild(toggle);apply(root.getAttribute("data-theme"))}
+if(media&&media.addEventListener)media.addEventListener("change",function(e){if(!stored())apply(e.matches?"light":"dark")});
+if(!document.querySelector(".space-mobile-actions")){var bar=document.createElement("nav");bar.className="space-mobile-actions";bar.setAttribute("aria-label","Quick actions");bar.innerHTML='<a href="/start-investing.html">Start SIP</a><a href="https://wa.me/918332904448">WhatsApp</a>';document.body.appendChild(bar)}
+var visual=document.querySelector(".hero-visual");if(visual&&!visual.querySelector(".dna-orbit-art")){var art=document.createElement("img");art.className="dna-orbit-art";art.src="/assets/img/space-dna-v4.svg";art.alt="";art.setAttribute("aria-hidden","true");art.width=420;art.height=320;art.decoding="async";visual.insertBefore(art,visual.firstChild)}
+var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;if(!reduce&&"CanvasRenderingContext2D"in window){var c=document.createElement("canvas");c.className="space-stars";c.setAttribute("aria-hidden","true");document.body.prepend(c);var x=c.getContext("2d",{alpha:true}),stars=[];
+function draw(){var d=Math.min(window.devicePixelRatio||1,1.25),w=window.innerWidth,h=window.innerHeight,y=window.scrollY||0;c.width=Math.round(w*d);c.height=Math.round(h*d);x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);if(!stars.length)for(var i=0;i<46;i++)stars.push({x:i*97.31%w,y:i*173.17%h,r:.45+i%4*.18,a:.18+i%5*.045,z:.025+i%6*.012});for(var j=0;j<stars.length;j++){var s=stars[j],py=(s.y-y*s.z+h*2)%(h+2);x.fillStyle="rgba(205,220,238,"+s.a+")";x.beginPath();x.arc(s.x,py,s.r,0,Math.PI*2);x.fill()}}
+var scheduled=false;window.addEventListener("scroll",function(){if(scheduled)return;scheduled=true;requestAnimationFrame(function(){draw();scheduled=false})},{passive:true});window.addEventListener("resize",draw,{passive:true});draw()}
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href="/te/"],a[href="/"]');if(!a)return;var target=a.getAttribute("href"),hash=location.hash;if(!hash){var nodes=document.querySelectorAll("main [id]"),best=null,top=-Infinity;for(var i=0;i<nodes.length;i++){var y=nodes[i].getBoundingClientRect().top;if(y<=150&&y>top){top=y;best=nodes[i]}}if(best)hash="#"+encodeURIComponent(best.id)}if(hash){e.preventDefault();location.href=target+hash}});
 })();

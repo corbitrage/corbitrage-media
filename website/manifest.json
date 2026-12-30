@@ -3,8 +3,8 @@
   "short_name": "Corbitrage",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f5f8f8",
-  "theme_color": "#102a43",
+  "background_color": "#070B14",
+  "theme_color": "#070B14",
   "icons": [
     {
       "src": "/favicon.svg",
