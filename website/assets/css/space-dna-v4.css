@@ -148,3 +148,54 @@ html[data-theme="light"] #partners .feature-card h3{color:#142033}
   header.site .wrap>.acct-signin,
   header.site .wrap>.acct-chip{max-width:60px;font-size:.7rem!important}
 }
+
+
+/* Final PR #32 visual-audit fixes: dark disclosure contrast and calculator rows. */
+html:not([data-theme="light"]) details>summary,
+html:not([data-theme="light"]) details.distributor-area>summary,
+html:not([data-theme="light"]) details.distributor-area>summary span,
+html:not([data-theme="light"]) .corb-ad-panel-heading h2{
+  color:#F1F5F9
+}
+html:not([data-theme="light"]) #calc-sip .result,
+html:not([data-theme="light"]) .result[id*="sip"],
+html:not([data-theme="light"]) .calc-summary{
+  background:#101E33!important;
+  color:#F1F5F9!important;
+  border:1px solid rgba(183,199,220,.24)
+}
+html:not([data-theme="light"]) #calc-sip .result *,
+html:not([data-theme="light"]) .result[id*="sip"] *{
+  color:#F1F5F9
+}
+html:not([data-theme="light"]) #calc-sip .result .small,
+html:not([data-theme="light"]) #calc-sip .result small,
+html:not([data-theme="light"]) #calc-sip .result .disclaimer,
+html:not([data-theme="light"]) .result[id*="sip"] .small,
+html:not([data-theme="light"]) .result[id*="sip"] small,
+html:not([data-theme="light"]) .result[id*="sip"] .disclaimer{
+  color:#94A3B8
+}
+.calc-summary>.calc-metric:first-child,
+.calc-summary>div:nth-of-type(2),
+.calc-summary>div:nth-of-type(3),
+.result>.calc-row,
+.result>div,
+.result>p{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  min-width:0
+}
+.calc-summary>.calc-metric:first-child,
+.calc-summary>div:nth-of-type(2),
+.calc-summary>div:nth-of-type(3),
+.result>.calc-row,
+.result>div,
+.result>p{
+  flex-wrap:nowrap
+}
+@media(min-width:900px){
+  .hero{padding-top:28px}
+}
