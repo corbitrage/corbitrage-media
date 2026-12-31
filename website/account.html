@@ -17,7 +17,9 @@
     dl{margin:0;display:grid;grid-template-columns:minmax(115px,auto) 1fr;gap:8px 16px;font-size:14px}dt{color:var(--muted)}dd{margin:0;word-break:break-word}
     button,a.btn{cursor:pointer;border:0;border-radius:8px;padding:10px 16px;background:var(--brand);color:#fff;font-weight:650;text-decoration:none;font-size:14px;display:inline-block}
     button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #6da8d6;outline-offset:2px}
-    button.danger{background:#fff;color:#a12b2b;border:1px solid #e3b5b5}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+    button.danger{background:#fff;color:#a12b2b;border:1px solid #e3b5b5}
+    button.secondary{background:#fff;color:var(--muted);border:1px solid var(--line)}
+    .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
     .saved,.panel{border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:10px}
     #out{display:none}#msg,#phoneMsg{min-height:22px;font-size:14px;color:var(--muted)}
     .field{display:grid;gap:6px;margin:12px 0}.field input{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;font:inherit}
@@ -37,16 +39,16 @@
     <h1>My account</h1>
     <div class="who"><img id="pic" alt="Profile photo" referrerpolicy="no-referrer" hidden><div><strong id="nm"></strong><br><span id="em"></span></div></div>
     <div class="tabs" role="tablist" aria-label="Account sections">
-      <button class="tab" id="profileTab" type="button" role="tab" aria-controls="profilePanel" aria-selected="true">Profile</button>
-      <button class="tab" id="securityTab" type="button" role="tab" aria-controls="securityPanel" aria-selected="false">Account &amp; security</button>
+      <button class="tab" id="profileTab" type="button" role="tab" aria-controls="profilePanel" aria-selected="true" tabindex="0">Profile</button>
+      <button class="tab" id="securityTab" type="button" role="tab" aria-controls="securityPanel" aria-selected="false" tabindex="-1">Account &amp; security</button>
     </div>
     <section class="tab-panel" id="profilePanel" role="tabpanel" aria-labelledby="profileTab">
       <h2>Personal information</h2>
       <div class="panel"><dl>
         <dt>Name</dt><dd id="profileName"></dd>
         <dt>Email</dt><dd id="profileEmail"></dd>
-        <dt>Profile photo</dt><dd>Provided by Google</dd>
-      </dl><p class="hint">Your name, email and photo are supplied by Google. To change them, update your Google account. Corbitrage does not change your Google profile.</p></div>
+        <dt>Profile photo</dt><dd id="photoSource">Not provided</dd>
+      </dl><p class="hint" id="profileHint">Your name, email and profile photo come from your sign-in provider. Corbitrage does not modify that account.</p></div>
       <h2>Contact details</h2>
       <p id="phoneStatus">Adding a mobile number is optional. It may be used for account-related communication.</p>
       <form id="phoneForm">
@@ -54,7 +56,7 @@
           <input id="phoneNumber" name="phoneNumber" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210" maxlength="20">
         </label>
         <label class="consent"><input id="phoneConsent" type="checkbox" required><span>I agree that Corbitrage may store this phone number for account-related communication. I understand it is not verified yet and can be changed later.</span></label>
-        <button id="savePhone" type="submit">Save mobile number</button> <button id="skipPhone" type="button" class="danger">Skip for now</button>
+        <button id="savePhone" type="submit">Save mobile number</button> <button id="skipPhone" type="button" class="secondary">Skip for now</button>
         <p id="phoneMsg" role="status" aria-live="polite"></p>
       </form>
       <h2>Saved for you</h2>
@@ -70,7 +72,7 @@
         <dt>Account status</dt><dd><span class="status">Active</span></dd>
       </dl></div>
       <h2>Security</h2>
-      <p>Use Sign out to end this browser session. Delete account removes your Corbitrage website profile and signs out all active sessions. It does not delete your Google account.</p>
+      <p id="securityHint">Use Sign out to end this browser session. Delete account removes your Corbitrage website profile and signs out all active sessions. It does not delete your external sign-in provider account.</p>
       <div class="row"><button id="lo" type="button">Sign out</button><button id="del" class="danger" type="button">Delete my account</button></div>
       <p id="msg" role="status" aria-live="polite"></p>
     </section>
@@ -80,35 +82,59 @@
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)};
+  var P=new URLSearchParams(location.search),rawNext=P.get("next")||"/";
+  var NEXT=(rawNext.charAt(0)==="/"&&rawNext.charAt(1)!=="/"&&rawNext.indexOf("\\")<0)?rawNext:"/";
+  var COMPLETE_PHONE=P.get("complete")==="phone";
   function post(u){return fetch(u,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:"{}"})}
   function displayDate(value){return value?new Date(value*1000).toLocaleString():"Not available"}
-  function selectTab(which){
+  function providerLabel(p){return p==="google"?"Google":p==="facebook"?"Facebook":p==="email"?"Email link":(p||"Your sign-in provider")}
+  var tabs=[$("profileTab"),$("securityTab")];
+  function selectTab(which,focusTab){
     var profile=which==="profile";
     $("profileTab").setAttribute("aria-selected",profile?"true":"false");
+    $("profileTab").tabIndex=profile?0:-1;
     $("securityTab").setAttribute("aria-selected",profile?"false":"true");
+    $("securityTab").tabIndex=profile?-1:0;
     $("profilePanel").hidden=!profile;$("securityPanel").hidden=profile;
+    if(focusTab)$(profile?"profileTab":"securityTab").focus();
   }
-  $("profileTab").onclick=function(){selectTab("profile")};
-  $("securityTab").onclick=function(){selectTab("security")};
+  tabs.forEach(function(tab,idx){
+    tab.onclick=function(){selectTab(idx===0?"profile":"security",false)};
+    tab.onkeydown=function(e){
+      var nextIdx=null;
+      if(e.key==="ArrowRight"||e.key==="ArrowLeft")nextIdx=idx===0?1:0;
+      else if(e.key==="Home")nextIdx=0;
+      else if(e.key==="End")nextIdx=1;
+      if(nextIdx!==null){e.preventDefault();selectTab(nextIdx===0?"profile":"security",true);}
+    };
+  });
   fetch("/api/auth/session",{credentials:"same-origin",cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(d){
     if(!d||!d.authenticated)return;
     $("anon").style.display="none";$("out").style.display="block";
-    var name=d.name||"Signed-in visitor",email=d.email||"No email provided";
+    var name=d.name||"Signed-in visitor",email=d.email||"No email provided",pvLabel=providerLabel(d.provider);
     $("nm").textContent=name;$("em").textContent=email;
     $("profileName").textContent=name;$("profileEmail").textContent=email;
-    $("pv").textContent=d.provider==="google"?"Google":d.provider==="facebook"?"Facebook":d.provider==="email"?"Email link":(d.provider||"");
+    $("pv").textContent=pvLabel;
+    $("photoSource").textContent=d.picture?("Provided by "+pvLabel):"Not provided";
+    if(d.provider==="email"){
+      $("profileHint").textContent="Your email address is used for your Corbitrage website account.";
+      $("securityHint").textContent="Use Sign out to end this browser session. Delete account removes your Corbitrage website profile and signs out all active sessions. It does not delete your email mailbox.";
+    }else if(d.provider==="google"||d.provider==="facebook"){
+      $("profileHint").textContent="Your name, email and profile photo are supplied by "+pvLabel+". To change them, update your "+pvLabel+" account. Corbitrage does not modify it.";
+      $("securityHint").textContent="Use Sign out to end this browser session. Delete account removes your Corbitrage website profile and signs out all active sessions. It does not delete your "+pvLabel+" account.";
+    }
     $("si").textContent=displayDate(d.signedInAt);
     $("createdAt").textContent=displayDate(d.accountCreatedAt);
     $("expiresAt").textContent=displayDate(d.expiresAt);
     if(d.picture){$("pic").src=d.picture;$("pic").hidden=false}
     if(d.phoneNumber){$("phoneNumber").value=d.phoneNumber;$("phoneStatus").textContent=d.phoneVerified?"Mobile number verified.":"Mobile number saved but not verified."}
   }).catch(function(){});
-  $("skipPhone").onclick=function(){post("/api/auth/profile/phone-skip").then(function(r){if(r.ok){$("phoneMsg").textContent="You can add a mobile number later."}else{$("phoneMsg").textContent="Could not save this choice. Please try again."}}).catch(function(){$("phoneMsg").textContent="Could not save this choice. Please try again."})};
+  $("skipPhone").onclick=function(){post("/api/auth/profile/phone-skip").then(function(r){if(r.ok){$("phoneMsg").textContent="You can add a mobile number later.";if(COMPLETE_PHONE)location.href=NEXT}else{$("phoneMsg").textContent="Could not save this choice. Please try again."}}).catch(function(){$("phoneMsg").textContent="Could not save this choice. Please try again."})};
   $("phoneForm").onsubmit=function(e){
     e.preventDefault();$("phoneMsg").textContent="Saving…";
     fetch("/api/auth/profile/phone",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({phoneNumber:$("phoneNumber").value,consent:$("phoneConsent").checked})})
       .then(function(r){return r.json().then(function(d){return {ok:r.ok,data:d}})})
-      .then(function(x){$("phoneMsg").textContent=x.ok?"Mobile number saved. It is not verified yet.":(x.data.error||"Could not save the number.");if(x.ok)$("phoneStatus").textContent="Mobile number saved but not verified."})
+      .then(function(x){$("phoneMsg").textContent=x.ok?"Mobile number saved. It is not verified yet.":(x.data.error||"Could not save the number.");if(x.ok){$("phoneStatus").textContent="Mobile number saved but not verified.";if(COMPLETE_PHONE)setTimeout(function(){location.href=NEXT},700)}})
       .catch(function(){$("phoneMsg").textContent="Could not save the number. Please try again."});
   };
   $("lo").onclick=function(){post("/api/auth/logout").then(function(r){if(r.ok)location.href="/";else $("msg").textContent="Could not sign out. Please try again."}).catch(function(){$("msg").textContent="Could not sign out. Please try again."})};
