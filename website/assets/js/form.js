@@ -33,7 +33,18 @@
     return { kind: "error", status: httpStatus };
   }
 
-  window.CorbForm = { validate: validate, interpret: interpret };
+  var CHANNELS = ["sippu", "divine", "gmb", "wa", "referral", "direct"];
+
+  function readChannel(search) {
+    try {
+      var raw = (new URLSearchParams(search || "").get("ch") || "").trim().toLowerCase();
+      return CHANNELS.indexOf(raw) !== -1 ? raw : "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  window.CorbForm = { validate: validate, interpret: interpret, readChannel: readChannel };
   if (typeof document === "undefined") return;
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -46,6 +57,7 @@
     var busy = false;
     var nextLabel = submitLabel;
     var submittedName = "";
+    var channel = readChannel(window.location && window.location.search);
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     if (status) status.setAttribute("tabindex", "-1");
@@ -113,6 +125,7 @@
         message: (d.get("message") || "").trim(),
         consent: d.get("consent") === "on",
         marketing_consent: d.get("marketing") === "on",
+        channel: channel,
         website: d.get("website") || ""
       };
     }
