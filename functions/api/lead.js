@@ -6,6 +6,8 @@
  * explicit consent required (DPDP Act 2023). Only whitelisted fields are forwarded.
  */
 
+import { sanitizeMessage } from "../lib/pii-redact.mjs";
+
 const MAX_BODY = 5000;
 const NAME_RE = /^[\p{L}\p{M}.' -]{2,80}$/u;
 const PHONE_RE = /^(?:\+?91)?[6-9]\d{9}$/;
@@ -82,7 +84,9 @@ export function validate(data) {
   clean.topic = s(data.topic);
   if (!TOPICS.includes(clean.topic)) errors.topic = "Please choose a topic.";
 
-  clean.message = s(data.message).slice(0, 1000);
+  const sanitized = sanitizeMessage(s(data.message), 500);
+  clean.message = sanitized.text;
+  clean.message_redacted = sanitized.redacted;
 
   clean.marketing_consent = data.marketing_consent === true;
 
